@@ -1,0 +1,188 @@
+openspec/changes/archive/2026-10-05-fix-testng-ctrf-import-deduplication/specs/report-import-test-identity/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-34
+.codex/skills/mvc-boundary-review/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-add-custom-skill-package-management/.openspec.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-add-custom-skill-package-management/specs/skills-hub-artifacts/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-74
+.codex/skills/prompts-testing/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-redesign-assign-issue-modal/.openspec.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/specs/analysis-category-source-of-truth/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-103
+openspec/specs/skill-package-persistence/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 4,46-105
+.codex/skills/jest-test-patterns/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-deprecate-raw-skill-downloads/specs/skill-archive-downloads/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-20
+openspec/changes/archive/2026-10-05-fix-testng-ctrf-import-deduplication/tasks.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-31
+.codex/skills/openapi-contract-update/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+.codex/skills/docker-runtime-debugging/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-deprecate-raw-skill-downloads/.openspec.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+.codex/skills/prisma-migration-review/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+.codex/skills/create-branch-db/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 5-7
+openspec/changes/archive/2026-10-05-add-custom-skill-package-management/proposal.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-36
+.codex/skills/backend-code-review/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+.codex/skills/backend-behavior-review/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-add-dashboard-timed-out-metrics/tasks.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-27
+openspec/changes/archive/2026-10-05-redesign-assign-issue-modal/specs/assign-issue-modal/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-102
+openspec/changes/archive/2026-10-05-add-dashboard-timed-out-metrics/proposal.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-31
+openspec/changes/archive/2026-10-05-enable-execution-type/.openspec.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-analysis-category-source-of-truth/.openspec.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+.codex/skills/backend-code-review/SKILL.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-158
+docs/CODEX_MCP_SETUP.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-73
+openspec/changes/archive/2026-10-05-add-custom-skill-package-management/tasks.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-38
+openspec/changes/archive/2026-10-05-analysis-category-source-of-truth/proposal.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-32
+openspec/changes/archive/2026-10-05-enable-execution-type/design.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-94
+openspec/changes/archive/2026-10-05-fix-testng-ctrf-import-deduplication/proposal.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-32
+openspec/changes/archive/2026-10-05-analysis-category-source-of-truth/design.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-89
+openspec/specs/result-error-modal-context/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-46
+.codex/skills/release/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/specs/report-import-test-identity/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-39
+openspec/changes/archive/2026-10-05-enable-execution-type/specs/execution-type-filtering/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-90
+openspec/changes/archive/2026-10-05-redesign-assign-issue-modal/tasks.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-50
+openspec/changes/archive/2026-10-05-redesign-assign-issue-modal/specs/result-error-modal-context/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-41
+openspec/changes/archive/2026-10-05-deprecate-raw-skill-downloads/design.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-57
+openspec/changes/archive/2026-10-05-fix-testng-ctrf-import-deduplication/.openspec.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-add-dashboard-timed-out-metrics/specs/dashboard-execution-metrics/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-49
+openspec/specs/skills-hub-artifacts/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 4,13,16,25,40,44-45,47-119
+openspec/changes/archive/2026-10-05-deprecate-raw-skill-downloads/specs/skills-hub-artifacts/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-46
+openspec/changes/archive/2026-10-05-add-custom-skill-package-management/specs/skill-archive-downloads/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-16
+openspec/changes/archive/2026-10-05-add-custom-skill-package-management/specs/skill-package-persistence/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-61
+openspec/changes/archive/2026-10-05-redesign-assign-issue-modal/proposal.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-34
+openspec/changes/archive/2026-10-05-add-custom-skill-package-management/design.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-85
+.codex/skills/mcp-tool-contract-review/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-redesign-assign-issue-modal/design.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-106
+.gitignore
+  s_db4767c3912a76::t_bc5119cb9d58b5 91-93
+.codex/config.toml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1,7,14,21
+  h_fb7eb706e816d1 2-3
+  s_db4767c3912a76::t_18a3c94547bbfb 22-23
+openspec/specs/dashboard-execution-metrics/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-54
+openspec/changes/archive/2026-10-05-fix-testng-ctrf-import-deduplication/design.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-63
+openspec/specs/execution-type-filtering/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-95
+openspec/changes/archive/2026-10-05-analysis-category-source-of-truth/specs/analysis-category-source-of-truth/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-98
+.codex/skills/auth-security-review/agents/openai.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-analysis-category-source-of-truth/tasks.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-33
+openspec/changes/archive/2026-10-05-deprecate-raw-skill-downloads/tasks.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-19
+openspec/changes/archive/2026-10-05-redesign-assign-issue-modal/specs/issue-similarity-suggestions/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-49
+openspec/specs/issue-similarity-suggestions/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-54
+openspec/specs/skill-archive-downloads/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 4,7,20-23,42-56
+openspec/changes/archive/2026-10-05-enable-execution-type/tasks.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-43
+docs/engineering/backend-conventions.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-180
+.codex/skills/backend-behavior-review/SKILL.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-126
+openspec/changes/archive/2026-10-05-add-dashboard-timed-out-metrics/design.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-62
+openspec/changes/archive/2026-10-05-deprecate-raw-skill-downloads/proposal.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-30
+openspec/specs/assign-issue-modal/spec.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-107
+.docker/mcp-profile.json
+  s_db4767c3912a76::t_bc5119cb9d58b5 3-4
+openspec/changes/archive/2026-10-05-add-dashboard-timed-out-metrics/.openspec.yaml
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-2
+openspec/changes/archive/2026-10-05-enable-execution-type/proposal.md
+  s_db4767c3912a76::t_bc5119cb9d58b5 1-28
+.agents/skills/.openspec-target
+  s_db4767c3912a76::t_3dfae9b09a6e24 1
+.agents/skills/cartodex/agents/openai.yaml
+  s_db4767c3912a76::t_28f8d91eca2abb 1-2
+.agents/skills/openspec-apply-change/SKILL.md
+  s_db4767c3912a76::t_e6e2c5cc2a7036 3-4,10,15-28,37,39,47,59,61-63,66-68,72-86,94-96,111-113,119,159,190-191,193-198
+.agents/skills/openspec-apply-change/agents/openai.yaml
+  s_db4767c3912a76::t_f330a377b64b6c 1-2
+.agents/skills/openspec-archive-change/SKILL.md
+  s_db4767c3912a76::t_96ae1cb90eefcb 3-4,10,15-29,34,36-39,41,44-71,79-80,82,84,89-102,106,109,113-116,119-124,126,129-167,171,173,176,180,183,197,202-203,205,209,214-215,217-221
+.agents/skills/openspec-archive-change/agents/openai.yaml
+  s_db4767c3912a76::t_0fe2936f775ed2 1-2
+.agents/skills/openspec-explore/SKILL.md
+  s_db4767c3912a76::t_54005e19d58098 3-4,10,15,19-31,45-68,93-106,109-111,132,135-148,156-164,169-172,180-189,220,223-230,242-262,269,294-296,299-301,304-306,319,336,346,350-351
+.agents/skills/openspec-explore/agents/openai.yaml
+  s_db4767c3912a76::t_a68e49a060e5e8 1-2
+.agents/skills/openspec-propose/SKILL.md
+  s_db4767c3912a76::t_0edff3a2f9d37b 3-4,10,15-17,19,23-25,29-41,46,48,55-81,86-92,98-99,101,103,117-118,120-126,130,132-138,141,144,153-155,159-160,169-172
+.agents/skills/openspec-propose/agents/openai.yaml
+  s_db4767c3912a76::t_2e1de727fe64df 1-2
+.agents/skills/openspec-sync-specs/SKILL.md
+  s_db4767c3912a76::t_8dba44ecc1e6cf 2-4,10,13,15,17,19,21,23,25-26,28,30,32,34,36,38-41,43,45,47,49-52,54-232,234,236,238-239,241-242,244,246-247,249-251,254,256-259,261,263-264,266,268-270,272-274,276,280-290
+.agents/skills/openspec-sync-specs/agents/openai.yaml
+  s_db4767c3912a76::t_580d867dfe2871 1-2
+AGENTS.md
+  s_db4767c3912a76::t_d7c0c06095ca11 18-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "e6f73ff1fa1a047bdb83264795ef68b812daa4db",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  },
+  "sessions": {
+    "s_db4767c3912a76": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a144e8-57d6-74e0-a3a4-dc4f70b67b52",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
