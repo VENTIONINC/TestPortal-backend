@@ -1,0 +1,19 @@
+openspec/specs/error-formatting/spec.md
+  s_4b3784572aca33::t_c92f0f449661b7 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "091d6b06df7b259acd5d2e907f1b2c1a066c9b09",
+  "prompts": {},
+  "sessions": {
+    "s_4b3784572aca33": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a14559-91b2-7950-aa35-e441baba2a17",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
