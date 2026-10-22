@@ -1,0 +1,16 @@
+src/mcp/server.ts
+  h_fb7eb706e816d1 44,142
+docs/MCP_TOOLS.md
+  h_fb7eb706e816d1 32-41,292-298,305
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "b4cb678eca7b9b5e3db7e040ef802aea0a4b1bb9",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
