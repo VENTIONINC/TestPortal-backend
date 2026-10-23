@@ -1,0 +1,87 @@
+__tests__/controllers/testScenarioController.test.ts
+  s_d8e4e2365f770e::t_7f0f7a72432f01 57-58,87,143,149
+__tests__/lib/openapi/testScenarios.test.ts
+  s_d8e4e2365f770e::t_e74a4f1ca3eb0b 7-25
+__tests__/lib/testScenarioMarkdown.test.ts
+  s_d8e4e2365f770e::t_7722c553371694 15-16,25,31-34,39-41,50-51,55,68-84
+__tests__/manual-test-runs/manualTestRunPostgresIntegration.test.ts
+  s_d8e4e2365f770e::t_e297854f48d670 32,127,149,361,369-370
+__tests__/mcp/mcpTestScenarioHandler.test.ts
+  s_d8e4e2365f770e::t_34d7908c30c82e 83-86
+__tests__/mcp/serverRegistration.test.ts
+  s_d8e4e2365f770e::t_9cc7a505bfb258 6,14,23,32-34,36-38
+__tests__/mcp/testScenarioMcpWorkflow.test.ts
+  s_d8e4e2365f770e::t_c8e97955f75fd1 10-11,32-35,48-59,67,86-105,117-125,127-139,146-148,151-156,160-162,168-177,182-186
+__tests__/mcp/testScenarioMetadataContract.test.ts
+  s_d8e4e2365f770e::t_7ae5081873f893 1-49
+__tests__/mcp/testScenarioSchemas.test.ts
+  s_d8e4e2365f770e::t_7305d872c7dfeb 48-81,86-91,96,98,113-126
+__tests__/mcp/testScenarioTools.test.ts
+  s_d8e4e2365f770e::t_e007f799cbee7c 15-20,27,36,55-58,95-116,205,212,214,220
+__tests__/models/manualTestRunModel.test.ts
+  s_d8e4e2365f770e::t_bed9cc8c41d58a 114-124
+__tests__/models/testScenarioModel.test.ts
+  s_d8e4e2365f770e::t_e67fe0dd30fba6 67-68,137-155,199,204,225,227
+__tests__/prisma/testScenarioMigration.test.ts
+  s_d8e4e2365f770e::t_6e31c971a3e93c 132,153-165
+__tests__/schemas/testScenarioSchemas.test.ts
+  s_d8e4e2365f770e::t_d69da7dbab26d4 22,28,48,50,74-94
+__tests__/services/manualTestRunService.test.ts
+  s_d8e4e2365f770e::t_5f54dd41f460b1 54-56
+__tests__/services/testScenarioService.test.ts
+  s_d8e4e2365f770e::t_4f76bc5b65a20d 73-74,109-110,120-121,148-173,244-245,248-249
+__tests__/test-scenarios/testScenarioIntegrationWorkflow.test.ts
+  s_d8e4e2365f770e::t_d16ac2921a0206 65-74,85-94,97-152,230-234,236-240,248-252,255-258,266-270,273-279,285-301,303-399,404-418,420-443,453-456,458-460,464-473,483-487,495-502,506-515,534,545-551,553-559,563-567,571-573,586-595
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_d8e4e2365f770e::t_c46762db1d642b 86-87,91,288,294,596-597,600,617-618,621
+__tests__/test-scenarios/testScenarioWorkflow.test.ts
+  s_d8e4e2365f770e::t_7e683e9df2525f 10-15,19-21,48-49,51-52,73-75,84-88,91-97,99-105,107-109,113-129
+__tests__/test-scenarios/tmsFieldMigrationPostgresIntegration.test.ts
+  s_d8e4e2365f770e::t_0a066f39ff1a00 1-62
+docs/API_DOCUMENTATION.md
+  s_d8e4e2365f770e::t_9636c8c11a31c5 134-136,142-146
+docs/MCP_TOOLS.md
+  s_d8e4e2365f770e::t_38b4b006c6fff6 234-241,267,276,278-280,282,307
+prisma/migrations/20261023120000_tms_scenario_metadata/migration.sql
+  s_d8e4e2365f770e::t_16aed4a50db9ab 1-14
+prisma/schema.prisma
+  s_d8e4e2365f770e::t_96b21ae1e435df 242-247,254-255
+src/handlers/mcpTestScenarioHandler.ts
+  s_d8e4e2365f770e::t_7b5250d8545c39 8,20-24
+src/lib/openapi/manualTestRuns.ts
+  s_d8e4e2365f770e::t_e9b37a94bfa13f 40-45,48-89,97-112,136-151,203-217,238-245,256-263,298-300,313-316,321-328,346,352-354,378-384,395-401,412-418,445-447,464-469,472-478,490-495,498-504,516-521,524-530
+src/lib/openapi/testScenarios.ts
+  s_d8e4e2365f770e::t_95a45113efec64 9-22,35-36,71-78,82-83,121-128,132-133,202-257,261,268-279,293-332,334-342,345-359,361-368,373-378,385-390,1041-1044,1047-1068,1079-1143,1145
+src/lib/testScenarioMarkdown.ts
+  s_d8e4e2365f770e::t_19cf09ef794714 4,16-17,21,43-44,53-59
+src/mcp/schemas/testScenarioSchemas.ts
+  s_d8e4e2365f770e::t_d1f9b332cdf058 6-49,79-103,107-118,148-149
+src/mcp/server.ts
+  s_d8e4e2365f770e::t_535feea1ee95aa 39,172-182,184-215
+src/mcp/tools/test-scenarios.ts
+  s_d8e4e2365f770e::t_27551935f636ab 7,21-38
+src/models/testScenarioModel.ts
+  s_d8e4e2365f770e::t_8b62b0e3678d1d 135-136,262-263,297-298,480-481,489
+src/schemas/testScenarioSchemas.ts
+  s_d8e4e2365f770e::t_4d18c4d7c02c31 11-20,37-38,53-54
+src/services/testScenarioService.ts
+  s_d8e4e2365f770e::t_056605aa0d5126 4,35-36,40-53,225-226,362-365
+src/types/testScenarios.ts
+  s_d8e4e2365f770e::t_0b738b24597f34 4-5,28-29,85-86,101-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "2aa2a765a2338a085941f8545bab7edcfead1722",
+  "prompts": {},
+  "sessions": {
+    "s_d8e4e2365f770e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16829-1398-7073-a717-61faa481e94d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
