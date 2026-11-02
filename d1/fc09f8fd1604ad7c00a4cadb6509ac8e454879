@@ -1,0 +1,24 @@
+src/controllers/testScenarioController.ts
+  h_fb7eb706e816d1 13,76,78
+src/lib/openapi/testScenarios.ts
+  h_fb7eb706e816d1 202-205,278-279,305-307,309-316,980
+src/models/testScenarioModel.ts
+  h_fb7eb706e816d1 65,68-71,111-112,144-146,465-500
+src/schemas/testScenarioSchemas.ts
+  h_fb7eb706e816d1 10-20,123,138-146,148,155-158,161
+src/services/testScenarioService.ts
+  h_fb7eb706e816d1 5,116-128,273,289-292,321,345-377,383-386,402
+src/types/testScenarios.ts
+  h_fb7eb706e816d1 153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d1fc09f8fd1604ad7c00a4cadb6509ac8e454879",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
