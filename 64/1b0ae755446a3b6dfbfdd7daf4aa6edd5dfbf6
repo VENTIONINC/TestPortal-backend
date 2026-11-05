@@ -1,0 +1,19 @@
+__tests__/lib/openapi/testScenarios.test.ts
+  s_8d5d9b54dfaea7::t_848476949c8326 74-77,95-100,113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "641b0ae755446a3b6dfbfdd7daf4aa6edd5dfbf6",
+  "prompts": {},
+  "sessions": {
+    "s_8d5d9b54dfaea7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1aafc-3f34-7eb1-93da-7065ea5cee83",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
