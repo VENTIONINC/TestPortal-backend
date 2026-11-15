@@ -1,0 +1,41 @@
+__tests__/lib/openapi/manualTestRuns.test.ts
+  s_af9446b774267b::t_96af692c4ef02c 14-15,50-54,71-76,80-81,83-86,91-92,111-112,114-117
+__tests__/prisma/manualTestRunMigration.test.ts
+  s_af9446b774267b::t_d15118c04178e6 14-16,47-67
+__tests__/schemas/manualTestRunSchemas.test.ts
+  s_af9446b774267b::t_81f932aedbc3c1 7,11,22-24,26,32,47,54,62,65,69,76,146,150-195
+prisma/migrations/20261115120000_manual_run_phase_two_fields/migration.sql
+  s_af9446b774267b::t_82aced31ad9f0a 1-32
+prisma/schema.prisma
+  s_af9446b774267b::t_42d6ab242f6221 371-377,424-425,427-428,450-454
+src/lib/openapi/manualTestRuns.ts
+  s_af9446b774267b::t_ac6bef063f641a 15-24,37-41,57-58,60-61,80,100-101,120-121,168-169,174,224-241,285-286,299-300,310,323,339,355,365,375-400,413,427,441,455,488
+src/schemas/manualTestRunSchemas.ts
+  s_af9446b774267b::t_a6fea0c7ade0f5 45-51,58,61,73-95
+src/models/manualTestRunMutationModel.ts
+  s_5c460b7f30efa5::t_f0d33ddf5521fa 10-12,15,21-22,25-49,99-280
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c6ce53a467918680f8e0e918892cf5d888a6295f",
+  "prompts": {},
+  "sessions": {
+    "s_5c460b7f30efa5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e0ff-5246-78d2-9527-fc8ca872aabc",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    },
+    "s_af9446b774267b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e0ef-6a6e-7431-9e31-744c00515600",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
