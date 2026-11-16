@@ -1,0 +1,21 @@
+__tests__/manual-test-runs/manualTestRunAggregateCreationPostgresIntegration.test.ts
+  s_0de27542bb296e::t_13f3cdacb79859 969-990
+__tests__/models/manualTestRunLifecycleModel.test.ts
+  s_0de27542bb296e::t_847c1c7dfed1f1 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cd41032f663bef8ac6c91ade564df879d7c5431d",
+  "prompts": {},
+  "sessions": {
+    "s_0de27542bb296e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e5db-a707-7cb0-9065-b48a019d1046",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
