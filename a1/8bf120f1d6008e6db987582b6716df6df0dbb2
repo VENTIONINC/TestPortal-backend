@@ -1,0 +1,33 @@
+__tests__/test-scenarios/scenarioEditorSavePostgresIntegration.test.ts
+  s_ccdb1836e99bbc::t_af0b799aefb9c1 121-134,136-140
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_ccdb1836e99bbc::t_953f6b2b4bc31d 21,184,244,256,649-669,704,738-741,744-750
+__tests__/manual-test-runs/manualTestRunAggregateCreationPostgresIntegration.test.ts
+  s_ccdb1836e99bbc::t_f59333aa8c304c 1066-1070,1084
+__tests__/manual-test-runs/ManualRunsMigrationPostgresIntegration.test.ts
+  s_af9446b774267b::t_4cfc545fc5519b 1-195
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a18bf120f1d6008e6db987582b6716df6df0dbb2",
+  "prompts": {},
+  "sessions": {
+    "s_af9446b774267b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e0ef-6a6e-7431-9e31-744c00515600",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    },
+    "s_ccdb1836e99bbc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f411-a4e2-73b1-9ba1-c6af1dce2870",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
