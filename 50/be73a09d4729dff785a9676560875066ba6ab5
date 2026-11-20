@@ -1,0 +1,29 @@
+__tests__/routes/manual-test-runs.test.ts
+  s_8e5be669bf5555::t_fbeea7f21d0526 4,31,34,66,70,76-94
+__tests__/controllers/manualTestRunCreationController.test.ts
+  s_8e5be669bf5555::t_2401933952a8ef 6,102-105,119-127
+  s_8e5be669bf5555::t_cda5f9a6ab71f7 106-108
+  s_8e5be669bf5555::t_aa4f6077c66b03 112
+  s_8e5be669bf5555::t_29ba1376bd44c9 116-118
+  s_8e5be669bf5555::t_e992ae3e491b1a 8,14-17,26-34,56,59-71,90-96,109-111,113-115
+src/controllers/manualTestRunCreationController.ts
+  s_8e5be669bf5555::t_5688465c40664a 5,58-59
+  s_8e5be669bf5555::t_3225a5d1468433 18-19
+  s_8e5be669bf5555::t_2df0c2e7182661 20-23,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "50be73a09d4729dff785a9676560875066ba6ab5",
+  "prompts": {},
+  "sessions": {
+    "s_8e5be669bf5555": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f87b-3c95-7953-bf09-14d21372bb02",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
