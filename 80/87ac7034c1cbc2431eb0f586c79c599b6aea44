@@ -1,0 +1,23 @@
+__tests__/controllers/manualTestRunCreationController.test.ts
+  s_8e5be669bf5555::t_e992ae3e491b1a 7,21-29,51,54-66,85-91
+__tests__/routes/manual-test-runs.test.ts
+  s_8e5be669bf5555::t_fbeea7f21d0526 4,31,34,66,70,76-94
+src/controllers/manualTestRunCreationController.ts
+  s_8e5be669bf5555::t_2df0c2e7182661 20-23,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8087ac7034c1cbc2431eb0f586c79c599b6aea44",
+  "prompts": {},
+  "sessions": {
+    "s_8e5be669bf5555": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f87b-3c95-7953-bf09-14d21372bb02",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
