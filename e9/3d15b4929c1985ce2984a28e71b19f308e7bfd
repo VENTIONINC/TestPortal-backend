@@ -1,0 +1,45 @@
+src/controllers/manualTestRunCreationController.ts
+  s_8e5be669bf5555::t_5688465c40664a 5,58-59
+  s_8e5be669bf5555::t_2df0c2e7182661 20-23,31
+  s_8e5be669bf5555::t_3225a5d1468433 18-19
+__tests__/routes/manual-test-runs.test.ts
+  s_8e5be669bf5555::t_fbeea7f21d0526 4,31,34,66,70,76-94
+__tests__/controllers/manualTestRunCreationController.test.ts
+  s_8e5be669bf5555::t_e992ae3e491b1a 8,14-17,26-34,56,59-71,90-96,109-111,113-115
+  s_8e5be669bf5555::t_cda5f9a6ab71f7 106-108
+  s_8e5be669bf5555::t_aa4f6077c66b03 112
+  s_8e5be669bf5555::t_29ba1376bd44c9 116-118
+  s_8e5be669bf5555::t_2401933952a8ef 6,102-105,119-127
+__tests__/controllers/testScenarioIntegrationController.test.ts
+  s_8e5be669bf5555::t_905b38a9aedcc8 6,19-22,179-180,186-190
+__tests__/controllers/manualTestRunHistoryController.test.ts
+  s_8e5be669bf5555::t_7f372a719b872e 6,16-19,96-117
+__tests__/controllers/testScenarioController.test.ts
+  s_8e5be669bf5555::t_1afc30e6e9d9ff 6-10,93-94,103-106,115-116,120-123
+__tests__/routes/test-scenarios.test.ts
+  s_8e5be669bf5555::t_96c2b0d08caa54 96
+__tests__/test-scenarios/testScenarioWorkflow.test.ts
+  s_8e5be669bf5555::t_8fc3a0111d4604 6-10,93-94,102-105,129-136
+src/controllers/manualTestRunHistoryController.ts
+  s_8e5be669bf5555::t_668dc2fcd59856 5,18-19,28-30
+src/controllers/testScenarioController.ts
+  s_8e5be669bf5555::t_4126de40fd2b1b 5,43-48,88-90,115
+src/routes/test-scenarios.ts
+  s_8e5be669bf5555::t_1633492392f5a3 5-8,16-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e93d15b4929c1985ce2984a28e71b19f308e7bfd",
+  "prompts": {},
+  "sessions": {
+    "s_8e5be669bf5555": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f87b-3c95-7953-bf09-14d21372bb02",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
