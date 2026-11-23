@@ -1,0 +1,21 @@
+.gitattributes
+  s_739ef704f3e161::t_69c851932e64bf 1
+eslint.config.js
+  s_739ef704f3e161::t_ea34489b31ddb7 101-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d49a4e93d2302925757204926fcbc237f0fb4881",
+  "prompts": {},
+  "sessions": {
+    "s_739ef704f3e161": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208da-14ad-7fe3-a1ff-d981e6c81291",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
