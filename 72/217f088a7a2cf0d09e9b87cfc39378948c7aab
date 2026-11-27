@@ -1,0 +1,257 @@
+.codex/skills/testportal-backend-auth-security-review/SKILL.md
+  s_8822ad17bc3e1a::t_75a6b8a25b2fdc 2
+.codex/skills/testportal-backend-auth-security-review/agents/openai.yaml
+  s_8822ad17bc3e1a::t_62c80c9363dcdb 1-4
+.codex/skills/testportal-backend-behavior-review/SKILL.md
+  s_8822ad17bc3e1a::t_fb3b70023ba145 2
+.codex/skills/testportal-backend-behavior-review/agents/openai.yaml
+  s_8822ad17bc3e1a::t_0621ea87e12d72 1-2
+.codex/skills/testportal-backend-code-review/SKILL.md
+  s_8822ad17bc3e1a::t_2e31b45f9db2b2 2
+.codex/skills/testportal-backend-code-review/agents/openai.yaml
+  s_8822ad17bc3e1a::t_36de64fde2718d 1-2
+.codex/skills/testportal-backend-create-branch-db/SKILL.md
+  s_8822ad17bc3e1a::t_195ae9ec4bd36a 2,12-13
+.codex/skills/testportal-backend-create-branch-db/agents/openai.yaml
+  s_8822ad17bc3e1a::t_bfc14a8a39098a 2,4
+.codex/skills/testportal-backend-docker-runtime-debugging/SKILL.md
+  s_8822ad17bc3e1a::t_17f3d1e610c8d8 2
+.codex/skills/testportal-backend-docker-runtime-debugging/agents/openai.yaml
+  s_8822ad17bc3e1a::t_96cdcd94f325b2 1-4
+.codex/skills/testportal-backend-handoff-apply/SKILL.md
+  s_8822ad17bc3e1a::t_2d043792159b34 2,14
+.codex/skills/testportal-backend-handoff-apply/agents/openai.yaml
+  s_8822ad17bc3e1a::t_68531f9f48dbe4 2,4
+.codex/skills/testportal-backend-handoff/SKILL.md
+  s_8822ad17bc3e1a::t_313b49c7415809 2
+.codex/skills/testportal-backend-handoff/agents/openai.yaml
+  s_8822ad17bc3e1a::t_2c54b20677d290 2,4
+.codex/skills/testportal-backend-jest-test-patterns/SKILL.md
+  s_8822ad17bc3e1a::t_237a7e9e443ab6 2
+.codex/skills/testportal-backend-jest-test-patterns/agents/openai.yaml
+  s_8822ad17bc3e1a::t_0360f0b1828e10 1-4
+.codex/skills/testportal-backend-mcp-tool-contract-review/SKILL.md
+  s_8822ad17bc3e1a::t_38b362485a6a38 2
+.codex/skills/testportal-backend-mcp-tool-contract-review/agents/openai.yaml
+  s_8822ad17bc3e1a::t_635a43d6b33f53 1-4
+.codex/skills/testportal-backend-mvc-boundary-review/SKILL.md
+  s_8822ad17bc3e1a::t_cc008882e1e783 2
+.codex/skills/testportal-backend-mvc-boundary-review/agents/openai.yaml
+  s_8822ad17bc3e1a::t_d0b21f3d9865bf 1-4
+.codex/skills/testportal-backend-openapi-contract-update/SKILL.md
+  s_8822ad17bc3e1a::t_71458f80ce95ba 2
+.codex/skills/testportal-backend-openapi-contract-update/agents/openai.yaml
+  s_8822ad17bc3e1a::t_b4ba033c1c3870 1-4
+.codex/skills/testportal-backend-prisma-migration-review/SKILL.md
+  s_8822ad17bc3e1a::t_09e6decbf16439 2
+.codex/skills/testportal-backend-prisma-migration-review/agents/openai.yaml
+  s_8822ad17bc3e1a::t_6f7e8853660281 1-4
+.codex/skills/testportal-backend-prompts-testing/SKILL.md
+  s_8822ad17bc3e1a::t_f62c35ad81385b 2
+.codex/skills/testportal-backend-prompts-testing/agents/openai.yaml
+  s_8822ad17bc3e1a::t_ba1e2aede95436 1-2
+.codex/skills/testportal-backend-release/SKILL.md
+  s_8822ad17bc3e1a::t_65ad62aed25181 2
+.codex/skills/testportal-backend-release/agents/openai.yaml
+  s_8822ad17bc3e1a::t_47033484addca6 1-2
+.codex/skills/testportal-backend-review/SKILL.md
+  s_8822ad17bc3e1a::t_9fd43a788bad11 2,26-31
+.codex/skills/testportal-backend-review/agents/openai.yaml
+  s_8822ad17bc3e1a::t_cc344888e4c3f3 4
+__tests__/controllers/promptController.test.ts
+  s_8822ad17bc3e1a::t_1f52321ed60f52 5,140-160
+__tests__/lib/openapi/prompts.test.ts
+  s_8822ad17bc3e1a::t_9833302de6d15f 1-32
+__tests__/lib/openapi/users.test.ts
+  s_8822ad17bc3e1a::t_2312192ad6063a 9-25
+__tests__/mcp/actionCatalog.test.ts
+  s_8822ad17bc3e1a::t_4ecc1cbf2ff3a3 1-145
+__tests__/mcp/actionDiscovery.test.ts
+  s_8822ad17bc3e1a::t_7eb200963113d5 1-196
+__tests__/mcp/actionExecution.test.ts
+  s_8822ad17bc3e1a::t_b319ccc6656eb2 1-75
+__tests__/mcp/actionIdentity.test.ts
+  s_8822ad17bc3e1a::t_6f2121ffdd7c6a 1-147
+__tests__/mcp/actionPayload.test.ts
+  s_8822ad17bc3e1a::t_70afd8cde225f3 1-86
+__tests__/mcp/actionSchemas.test.ts
+  s_8822ad17bc3e1a::t_b6387d7be3d760 1-69
+__tests__/mcp/actionTransport.test.ts
+  s_8822ad17bc3e1a::t_98dd18153e9c84 1-77
+__tests__/mcp/manualRunEnvironmentProfile.test.ts
+  s_8822ad17bc3e1a::t_a8e11ffcab80e6 1-125
+__tests__/mcp/manualTestRunMcpTransport.test.ts
+  s_8822ad17bc3e1a::t_9c26288b604b7c 1-602
+__tests__/mcp/manualTestRunSchemas.test.ts
+  s_8822ad17bc3e1a::t_ee6c67ab2b7e42 1-201
+__tests__/mcp/mcpManualTestRunHandler.test.ts
+  s_8822ad17bc3e1a::t_94d17bc681efe5 1-135
+__tests__/mcp/mcpTestScenarioHandler.test.ts
+  s_8822ad17bc3e1a::t_7e7691472b4ba3 16-19,39-54,80-83,94,161-164,263-301
+__tests__/mcp/mcpTransport.test.ts
+  s_8822ad17bc3e1a::t_d703937112db0d 8-14,19,21-24,28,43-49,64,73-173
+__tests__/mcp/normalizePromptRequest.test.ts
+  s_8822ad17bc3e1a::t_8c02226acc9559 1-43
+__tests__/mcp/serverRegistration.test.ts
+  s_8822ad17bc3e1a::t_1dfcfaf1f4876d 6-8,10,18-51,56,58-61,63-68
+__tests__/mcp/specActions.test.ts
+  s_8822ad17bc3e1a::t_af7c0b1b509b74 1-65
+__tests__/mcp/testScenarioMcpTransport.test.ts
+  s_8822ad17bc3e1a::t_ea8dbd46684730 1-453
+__tests__/mcp/testScenarioMcpWorkflow.test.ts
+  s_8822ad17bc3e1a::t_06e41eae0da6ec 13-20,29-32,44-45,47-48,50,52,54,58,94,113-114,117-184,241-252,255-262,266-268,273-279,281-285,287,306-408
+__tests__/mcp/testScenarioOrganizationSchemas.test.ts
+  s_8822ad17bc3e1a::t_f3cc92a3cf9245 1-111
+__tests__/mcp/testScenarioOrganizationTools.test.ts
+  s_8822ad17bc3e1a::t_0ed3f7bce8afa0 1-169
+__tests__/mcp/testScenarioSchemas.test.ts
+  s_8822ad17bc3e1a::t_44b911f48b5029 6-9,14,18,21-42,186-293
+__tests__/mcp/testScenarioSpecLinkActions.test.ts
+  s_8822ad17bc3e1a::t_7a4bd8d276466e 1-113
+__tests__/mcp/testScenarioTools.test.ts
+  s_8822ad17bc3e1a::t_0a754723271924 24-27,36-39,49-52,54,58,153-156,249-253,256-353
+__tests__/mcp/tmsPromptHttp.test.ts
+  s_8822ad17bc3e1a::t_9193e90311bd59 1-232
+__tests__/mcp/tmsWorkflowPrompt.test.ts
+  s_8822ad17bc3e1a::t_24c3b28e54086d 1-131
+__tests__/models/specModel.test.ts
+  s_8822ad17bc3e1a::t_3dbca025c3c2e8 1-58
+__tests__/models/userModel.test.ts
+  s_8822ad17bc3e1a::t_2e5c24429d7377 1-36
+__tests__/routes/promptRoutes.test.ts
+  s_8822ad17bc3e1a::t_56124e2e529b90 1-67
+__tests__/routes/users.test.ts
+  s_8822ad17bc3e1a::t_2cb48999d1746c 108-115,477,624-629,644-649,678-711
+__tests__/services/promptParameterService.test.ts
+  s_8822ad17bc3e1a::t_dab73239c1ec26 5-6,11,14,35,43-47,107-136,367
+__tests__/services/specService.test.ts
+  s_8822ad17bc3e1a::t_00a9fc4576122f 1-107
+__tests__/services/userService.test.ts
+  s_8822ad17bc3e1a::t_d69c158e208c59 62-131,325,334-337,348,363-378,415-417,438,458,494,506
+__tests__/test-scenarios/testScenarioIntegrationWorkflow.test.ts
+  s_8822ad17bc3e1a::t_fce8558a13d32b 191-192,405-451
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_8822ad17bc3e1a::t_f8bdb83886418f 14-17,20-21,174-668,769-1022,1197-1238,1271-1298,1407-1845
+__tests__/users/mcpCredentialPostgresIntegration.test.ts
+  s_8822ad17bc3e1a::t_362d72e90401ab 1-320
+docs/API_DOCUMENTATION.md
+  s_8822ad17bc3e1a::t_a58a4982ab9f65 115,285-290,459
+docs/CARTODEX_MAP.md
+  s_8822ad17bc3e1a::t_93f9df5458b6b0 289
+docs/INSPECT_MCP_SERVER.md
+  s_8822ad17bc3e1a::t_7c5785fa9300dd 34-41,50-51,76,78-83,89,92-102,111,119,124
+docs/MCP_TOOLS.md
+  s_8822ad17bc3e1a::t_5266162f7f43df 3,5-17,21,24,34,47,51,57,65-66,69,78,103,121-130,142,157,170,182,194,203,211,219,231-239,251-264,269,275,277,286-288,291-292,294,307-309,322-326,328-332,341-389,392-421,434-435,443-447
+docs/TESTING.md
+  s_8822ad17bc3e1a::t_a2082bf97eb4bc 31
+docs/TMS_WORKFLOW_PROMPT_VERIFICATION.md
+  s_8822ad17bc3e1a::t_46792fc75bbcaf 1-16
+package-lock.json
+  s_8822ad17bc3e1a::t_6a129556025428 3,9,44-45,49,2011-2062
+package.json
+  s_8822ad17bc3e1a::t_d3f4a2eb8969ae 3,70-71,75
+postman/MCP_API.postman_collection.json
+  s_8822ad17bc3e1a::t_e8ad9cacb2fe40 84,89,146,151,206,211,217,247,252,258,288,293,299-545,576,581,609,614,636,641,672,677,703,708,736,741,785
+prisma/migrations/20261104110000_clear_inactive_mcp_tokens/migration.sql
+  s_8822ad17bc3e1a::t_e2a70cfbe00142 1-4
+src/controllers/promptController.ts
+  s_8822ad17bc3e1a::t_7b297fc3465300 5,81-93
+src/handlers/mcpManualRunEnvironmentProfileHandler.ts
+  s_8822ad17bc3e1a::t_2e5d23b3ba2500 1-34
+src/handlers/mcpManualTestRunHandler.ts
+  s_8822ad17bc3e1a::t_3caad7de4a641b 1-85
+src/handlers/mcpSpecHandler.ts
+  s_8822ad17bc3e1a::t_277cecb855e0a2 4-8,12-14
+src/handlers/mcpTestScenarioHandler.ts
+  s_8822ad17bc3e1a::t_657d01919547bb 9-11,18,94-117
+src/handlers/mcpTestScenarioOrganizationHandler.ts
+  s_8822ad17bc3e1a::t_e1950709cab9cf 1-46
+src/handlers/mcpTestScenarioSpecLinkHandler.ts
+  s_8822ad17bc3e1a::t_3347a5c966bfd4 1-31
+src/lib/openapi/prompts.ts
+  s_8822ad17bc3e1a::t_30d2078b34e7e2 14,41-46,49-57,72,122,185,207,210
+src/lib/openapi/users.ts
+  s_8822ad17bc3e1a::t_35153705f44bed 281,328-329,362,416-417,422-423
+src/mcp/actionCatalog.ts
+  s_8822ad17bc3e1a::t_7715c9813755c9 1-123
+src/mcp/actionDiscovery.ts
+  s_8822ad17bc3e1a::t_f241c0ecd06a22 1-163
+src/mcp/actionExecution.ts
+  s_8822ad17bc3e1a::t_21abc3048e426b 1-52
+src/mcp/actionMetadata.ts
+  s_8822ad17bc3e1a::t_365eac7dd7d0ac 1-301
+src/mcp/actionSchemas.ts
+  s_8822ad17bc3e1a::t_4d1ad8005352f4 1-30
+src/mcp/helpers/mcpHelpers.ts
+  s_8822ad17bc3e1a::t_c4732b36c602b9 77-85
+src/mcp/middleware/auth.ts
+  s_8822ad17bc3e1a::t_7fe4f49f0d32e2 6-9,47,51,84-102
+src/mcp/normalizePromptRequest.ts
+  s_8822ad17bc3e1a::t_3d7801a084c68a 1-23
+src/mcp/prompts/developer-code-assistant/v1.1.0.ts
+  s_8822ad17bc3e1a::t_5d2ce88c03c5f1 40,56,68,74,93
+src/mcp/prompts/tms-workflow-assistant/v1.0.0.ts
+  s_8822ad17bc3e1a::t_ddc960d3cde422 1-60
+src/mcp/schemas/manualRunEnvironmentProfileSchemas.ts
+  s_8822ad17bc3e1a::t_5737c00e5b7fae 1-54
+src/mcp/schemas/manualTestRunSchemas.ts
+  s_8822ad17bc3e1a::t_04161231c02049 1-167
+src/mcp/schemas/specSchemas.ts
+  s_8822ad17bc3e1a::t_ed4ad6b8a20903 14-23
+src/mcp/schemas/testScenarioOrganizationSchemas.ts
+  s_8822ad17bc3e1a::t_dc5d88864b252c 1-82
+src/mcp/schemas/testScenarioSchemas.ts
+  s_8822ad17bc3e1a::t_a4e77cb5582218 5-9,55-67,81-98,136,190-230
+src/mcp/schemas/testScenarioSpecLinkSchemas.ts
+  s_8822ad17bc3e1a::t_109dab3596134e 1-18
+src/mcp/server.ts
+  s_8822ad17bc3e1a::t_11480d11c481b1 4,17-18,20-24,28,30,54-178,193,204-208,249,251
+src/mcp/tools/manual-run-environment-profiles.ts
+  s_8822ad17bc3e1a::t_2313383ba198eb 1-56
+src/mcp/tools/manual-test-runs.ts
+  s_8822ad17bc3e1a::t_9ee4d47f9cf9e3 1-92
+src/mcp/tools/specs.ts
+  s_8822ad17bc3e1a::t_adfa771c810726 6-10,18-26
+src/mcp/tools/test-scenario-organization.ts
+  s_8822ad17bc3e1a::t_623361752f1349 1-121
+src/mcp/tools/test-scenario-spec-links.ts
+  s_8822ad17bc3e1a::t_47393cd4966143 1-36
+src/mcp/tools/test-scenarios.ts
+  s_8822ad17bc3e1a::t_6c8ba44168c2d1 8-9,14-15,19-20,25-28,34,51,62,74,99-162
+src/middleware/json-body.ts
+  s_8822ad17bc3e1a::t_3993781caf1289 50
+src/models/manualTestRunHistoryModel.ts
+  s_8822ad17bc3e1a::t_f7bd06e6802ef9 60-63
+src/models/specModel.ts
+  s_8822ad17bc3e1a::t_93bbfdca93e2ec 4,8-33,35-55
+src/models/userModel.ts
+  s_8822ad17bc3e1a::t_a3592ff6e23a5b 15,28-47
+src/services/manualTestRunHistoryService.ts
+  s_8822ad17bc3e1a::t_dde6625eb9277e 38,70,73-74,129-131
+src/services/promptParameterService.ts
+  s_8822ad17bc3e1a::t_88935a36fcee21 9-11,28,35-57
+src/services/specService.ts
+  s_8822ad17bc3e1a::t_3d0e0a66f3fd9e 4,12-32,34-61
+src/services/userService.ts
+  s_8822ad17bc3e1a::t_1f52c5fa5af168 101-105,304-313,325,479,485
+src/test-utils/testUuid.ts
+  s_8822ad17bc3e1a::t_4ba735020a3859 1-10
+src/types/manualTestRuns.ts
+  s_8822ad17bc3e1a::t_1a51c982c87c31 207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "72217f088a7a2cf0d09e9b87cfc39378948c7aab",
+  "prompts": {},
+  "sessions": {
+    "s_8822ad17bc3e1a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21d23-93d9-7261-9e74-388d48559e7e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
