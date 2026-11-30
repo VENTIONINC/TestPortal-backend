@@ -5,13 +5,19 @@ import { z } from "@/lib/openapi/zod";
 
 const uuid = z.string().uuid().toLowerCase();
 
+const tagName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120, "Tag name must be at most 120 characters");
+
 export const tagProjectParams = z.object({ projectId: uuid });
 export const tagItemParams = tagProjectParams.extend({
   tagId: uuid,
 });
 export const tagFields = z
   .object({
-    name: z.string().trim().min(1),
+    name: tagName,
     description: z.string().trim().optional(),
   })
   .strict();
@@ -43,13 +49,9 @@ const assignTarget = z.object({
 });
 export const assignmentBody = z.union([
   assignTarget.extend({ tagId: uuid }).strict(),
-  assignTarget
-    .extend({ name: z.string().trim().min(1), present: z.literal(true) })
-    .strict(),
+  assignTarget.extend({ name: tagName, present: z.literal(true) }).strict(),
 ]);
-export const inlineTagBody = z
-  .object({ name: z.string().trim().min(1) })
-  .strict();
+export const inlineTagBody = z.object({ name: tagName }).strict();
 export const selectedScenarioIds = z
   .object({ scenarioIds: z.array(uuid).min(1) })
   .strict();
