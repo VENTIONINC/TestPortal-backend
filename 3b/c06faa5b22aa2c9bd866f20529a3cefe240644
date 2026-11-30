@@ -1,0 +1,56 @@
+src/routes/test-scenarios.ts
+  s_b93f354025eb0f::t_03dedd5d930b14 9-12,18-22
+__tests__/test-scenarios/scenarioSearchPostgresIntegration.test.ts
+  s_b93f354025eb0f::t_52a7ad44de2b5d 20,138-191,195-200,217-222,226-240,243-244
+  s_b93f354025eb0f::t_03dedd5d930b14 192-194,201-216,223-225
+  s_b93f354025eb0f::t_1ba4dc5ee212f0 241-242
+src/services/scenarioSearchService.ts
+  s_b93f354025eb0f::t_03dedd5d930b14 47-48
+  s_b93f354025eb0f::t_422b21784f3aaf 7,17,20-21,29-39,42-46,49-51
+__tests__/routes/test-scenarios.test.ts
+  s_b93f354025eb0f::t_52a7ad44de2b5d 71
+src/controllers/scenarioSearchController.ts
+  s_b93f354025eb0f::t_422b21784f3aaf 8-12,42-53,56-68,70,86-87
+  s_b93f354025eb0f::t_03dedd5d930b14 14-17,54-55
+__tests__/test-scenarios/testScenarioSnapshotPostgresIntegration.test.ts
+  s_b93f354025eb0f::t_92ecdfd86e6628 67-68,79-81,88-89,107-121
+  s_b93f354025eb0f::t_36cd4d2a63b973 82-87
+  s_b93f354025eb0f::t_518204bfe7524f 148-149,151-153
+  s_b93f354025eb0f::t_3c5de63025d46f 125-147,150,154-162
+  s_b93f354025eb0f::t_2dd43cc854988e 122
+README.md
+  s_b93f354025eb0f::t_3c5de63025d46f 150-160
+  s_b93f354025eb0f::t_422b21784f3aaf 174-190
+__tests__/test-scenarios/scenarioStructuredText.test.ts
+  s_b93f354025eb0f::t_ccc1223db5596d 4-30
+  s_b93f354025eb0f::t_9284d30bffe7e1 1-3
+src/models/testScenarioSnapshotModel.ts
+  s_b93f354025eb0f::t_ccc1223db5596d 6,16,27,52-59
+  s_b93f354025eb0f::t_36cd4d2a63b973 71-97
+scripts/export-scenario-snapshot.ts
+  s_b93f354025eb0f::t_518204bfe7524f 35-39
+  s_b93f354025eb0f::t_3c5de63025d46f 13,18,25,34,40-41,48,59-60
+src/lib/scenarioSearchClient.ts
+  s_b93f354025eb0f::t_422b21784f3aaf 20-27,33-34,38,46-47,51-83,85,89-93
+  s_b93f354025eb0f::t_03dedd5d930b14 28-32,35-37,48-50
+src/models/scenarioStructuredText.ts
+  s_b93f354025eb0f::t_36cd4d2a63b973 14-16,27-29
+  s_b93f354025eb0f::t_ccc1223db5596d 4-13,17-26,30-34
+  s_b93f354025eb0f::t_9284d30bffe7e1 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3bc06faa5b22aa2c9bd866f20529a3cefe240644",
+  "prompts": {},
+  "sessions": {
+    "s_b93f354025eb0f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22c01-77ee-7160-8ed4-a72d76fbd31f",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
