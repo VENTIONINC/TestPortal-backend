@@ -17,6 +17,7 @@ const describePostgres =
 
 describePostgres("internal related scenario operation", () => {
   const route = "/internal/v1/scenarios/related";
+  const benchmarkRoute = "/internal/v1/scenarios/benchmark";
   const projectId = randomUUID();
   const otherProjectId = randomUUID();
   const userId = randomUUID();
@@ -130,6 +131,113 @@ describePostgres("internal related scenario operation", () => {
           body: JSON.stringify(query),
         }),
       );
+    } finally {
+      process.env = originalEnvironment;
+    }
+  });
+
+  it("validates the benchmark caller, query, and source project before delegation", async () => {
+    const search = jest.spyOn(globalThis, "fetch");
+    const token = jwtService.generateAccessToken({ userId, email });
+    const inactiveToken = jwtService.generateAccessToken({
+      userId: inactiveId,
+      email: inactiveEmail,
+    });
+    const config = { projectId, representation: "markdown", ranker: "hybrid" };
+    const sourceQuery = { ...config, sourceScenarioId };
+    await request(app).post(benchmarkRoute).send(sourceQuery).expect(401);
+    await request(app)
+      .post(benchmarkRoute)
+      .set("Authorization", `Bearer ${inactiveToken}`)
+      .send(sourceQuery)
+      .expect(403);
+
+    for (const input of [
+      config,
+      { ...sourceQuery, text: "both" },
+      { ...config, text: " \n " },
+      { ...sourceQuery, projectId: "invalid" },
+      { ...sourceQuery, sourceScenarioId: "invalid" },
+      { ...sourceQuery, representation: "invalid" },
+      { ...sourceQuery, ranker: "invalid" },
+    ]) {
+      await request(app)
+        .post(benchmarkRoute)
+        .set("Authorization", `Bearer ${token}`)
+        .send(input)
+        .expect(400);
+    }
+
+    for (const query of [
+      { ...sourceQuery, projectId: otherProjectId },
+      { ...config, projectId: randomUUID(), text: "search" },
+    ]) {
+      await request(app)
+        .post(benchmarkRoute)
+        .set("Authorization", `Bearer ${token}`)
+        .send(query)
+        .expect(404);
+    }
+    expect(search).not.toHaveBeenCalled();
+  });
+
+  it("forwards both benchmark query types over HTTPS and preserves the search outcome", async () => {
+    const originalEnvironment = process.env;
+    process.env = {
+      ...originalEnvironment,
+      SCENARIO_SEARCH_URL: "https://search.example.test",
+      SCENARIO_SEARCH_TOKEN: "test-service-token",
+    };
+    try {
+      const matches = [
+        { scenarioId: randomUUID(), revision: 7, excerpt: "Indexed text" },
+      ];
+      const search = jest
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValueOnce(Response.json(matches))
+        .mockResolvedValueOnce(Response.json([]))
+        .mockResolvedValueOnce(Response.json({}, { status: 503 }));
+      const token = jwtService.generateAccessToken({ userId, email });
+      const sourceQuery = {
+        projectId,
+        representation: "markdown",
+        ranker: "bm25",
+        sourceScenarioId,
+      };
+      const textQuery = {
+        projectId,
+        representation: "structured",
+        ranker: "hybrid",
+        text: " Error text ",
+      };
+      for (const [query, expected] of [
+        [sourceQuery, matches],
+        [textQuery, []],
+      ] as const) {
+        await request(app)
+          .post(benchmarkRoute)
+          .set("Authorization", `Bearer ${token}`)
+          .send(query)
+          .expect(200, expected);
+        expect(search).toHaveBeenLastCalledWith(
+          new URL(
+            "https://search.example.test/internal/v1/scenarios/benchmark",
+          ),
+          expect.objectContaining({
+            method: "POST",
+            headers: {
+              Authorization: "Bearer test-service-token",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(query),
+          }),
+        );
+      }
+      await request(app)
+        .post(benchmarkRoute)
+        .set("Authorization", `Bearer ${token}`)
+        .send(textQuery)
+        .expect(503, { error: "Scenario search is unavailable" });
     } finally {
       process.env = originalEnvironment;
     }

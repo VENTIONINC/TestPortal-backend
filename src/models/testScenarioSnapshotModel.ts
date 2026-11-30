@@ -3,6 +3,7 @@
 
 import { Prisma } from "@prisma/client";
 import { dbClient } from "@/prisma/client";
+import { renderScenarioStructuredText } from "@/models/scenarioStructuredText";
 
 interface ScenarioSnapshotRecord {
   projectId: string;
@@ -12,6 +13,7 @@ interface ScenarioSnapshotRecord {
   folderId: string | null;
   suiteIds: string[];
   contentMd: string;
+  structuredText?: string;
 }
 
 interface ScenarioSnapshot {
@@ -22,6 +24,7 @@ interface ScenarioSnapshot {
 
 export async function readTestScenarioSnapshot(
   projectId: string,
+  includeStructuredText = false,
 ): Promise<ScenarioSnapshot | null> {
   return dbClient.$transaction(
     async (transaction) => {
@@ -46,6 +49,14 @@ export async function readTestScenarioSnapshot(
           scenarioKey: true,
           folderId: true,
           contentMd: true,
+          title: includeStructuredText,
+          details: includeStructuredText,
+          preconditions: includeStructuredText,
+          testData: includeStructuredText,
+          steps: includeStructuredText && {
+            orderBy: { position: "asc" },
+            select: { action: true, expectedResult: true },
+          },
           suiteMemberships: {
             where: { suite: { projectId: project.id } },
             orderBy: { suiteId: "asc" },
@@ -57,11 +68,33 @@ export async function readTestScenarioSnapshot(
       return {
         projectId: project.id,
         snapshotTime: clock.snapshotTime,
-        scenarios: scenarios.map(({ id, suiteMemberships, ...scenario }) => ({
-          ...scenario,
-          scenarioId: id,
-          suiteIds: suiteMemberships.map(({ suiteId }) => suiteId),
-        })),
+        scenarios: scenarios.map(
+          ({
+            id,
+            suiteMemberships,
+            title,
+            details,
+            preconditions,
+            testData,
+            steps,
+            ...scenario
+          }) => ({
+            ...scenario,
+            scenarioId: id,
+            suiteIds: suiteMemberships.map(({ suiteId }) => suiteId),
+            ...(includeStructuredText
+              ? {
+                  structuredText: renderScenarioStructuredText({
+                    title,
+                    details,
+                    preconditions,
+                    testData,
+                    steps,
+                  }),
+                }
+              : {}),
+          }),
+        ),
       };
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },

@@ -64,6 +64,8 @@ describePostgres("project scenario snapshots", () => {
       scenarioNumber: 1,
       scenarioKey: "TEST-001",
       folderId: folder.id,
+      details: 'Response: "Not authorized"\r\nERR_AUTH',
+      relatedIssueUrl: "https://example.test/hidden",
       contentMd: "# Exact markdown\r\n\r\n**Erreur** 🧪  \n",
       contentMdHash: "0".repeat(64),
     };
@@ -73,6 +75,17 @@ describePostgres("project scenario snapshots", () => {
     });
     await dbClient.testSuiteMember.create({
       data: { testScenarioId: scenario.id, suiteId: suite.id, position: 0 },
+    });
+    await dbClient.testScenarioStep.createMany({
+      data: [
+        { testScenarioId: scenario.id, position: 2, action: "Retry" },
+        {
+          testScenarioId: scenario.id,
+          position: 1,
+          action: "Submit",
+          expectedResult: "ERR_AUTH",
+        },
+      ],
     });
 
     expect(await readTestScenarioSnapshot(projectId)).toEqual({
@@ -91,37 +104,62 @@ describePostgres("project scenario snapshots", () => {
       ],
     });
 
+    const benchmark = await readTestScenarioSnapshot(projectId, true);
+    expect(benchmark?.scenarios).toEqual([
+      expect.objectContaining({
+        scenarioId: scenario.id,
+        structuredText: [
+          "Title: Saved snapshot title",
+          'Details: Response: "Not authorized"\r\nERR_AUTH',
+          "Step 1\nAction: Submit\nExpected result: ERR_AUTH",
+          "Step 2\nAction: Retry",
+        ].join("\n\n"),
+      }),
+    ]);
+    expect(Buffer.from(benchmark?.scenarios[0]?.contentMd ?? "")).toEqual(
+      Buffer.from(saved.contentMd),
+    );
+
     const temp = await mkdtemp(join(tmpdir(), "testportal-snapshot-test-"));
-    const output = join(temp, "snapshot");
     try {
-      execFileSync(process.execPath, [
-        "--import",
-        "tsx",
-        "scripts/export-scenario-snapshot.ts",
-        "--project-id",
-        projectId,
-        "--dir",
-        output,
-      ]);
-      const jsonl = await readFile(join(output, "scenarios.jsonl"));
-      const manifest = JSON.parse(
-        await readFile(join(output, "manifest.json"), "utf8"),
-      );
-      const records = jsonl
-        .toString("utf8")
-        .trimEnd()
-        .split("\n")
-        .map((line) => JSON.parse(line));
-      expect(records).toEqual(
-        (await readTestScenarioSnapshot(projectId))?.scenarios,
-      );
-      expect(manifest).toEqual({
-        formatVersion: 1,
-        projectId,
-        snapshotTime: expect.stringMatching(/Z$/),
-        scenarioCount: records.length,
-        sha256: createHash("sha256").update(jsonl).digest("hex"),
-      });
+      for (const formatVersion of [1, 2]) {
+        const output = join(temp, `snapshot-${formatVersion}`);
+        const benchmarkFormat = formatVersion === 2;
+        execFileSync(process.execPath, [
+          "--import",
+          "tsx",
+          "scripts/export-scenario-snapshot.ts",
+          "--project-id",
+          projectId,
+          "--dir",
+          output,
+          ...(benchmarkFormat ? ["--format", "benchmark"] : []),
+        ]);
+        const jsonl = await readFile(join(output, "scenarios.jsonl"));
+        const manifest = JSON.parse(
+          await readFile(join(output, "manifest.json"), "utf8"),
+        );
+        const records = jsonl
+          .toString("utf8")
+          .trimEnd()
+          .split("\n")
+          .map((line) => JSON.parse(line));
+        expect(records).toEqual(
+          (await readTestScenarioSnapshot(projectId, benchmarkFormat))
+            ?.scenarios,
+        );
+        expect(Buffer.from(records[0].contentMd)).toEqual(
+          Buffer.from(saved.contentMd),
+        );
+        expect(manifest).toEqual({
+          formatVersion,
+          ...(benchmarkFormat ? { projectionVersion: 1 } : {}),
+          projectId,
+          snapshotTime: expect.stringMatching(/Z$/),
+          scenarioCount: 1,
+          sha256: createHash("sha256").update(jsonl).digest("hex"),
+        });
+      }
     } finally {
       await rm(temp, { recursive: true, force: true });
     }

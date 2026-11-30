@@ -147,6 +147,17 @@ the format version, project UUID, database snapshot time, scenario count, and
 SHA-256 of the JSONL bytes. Treat the exported Markdown as project data and
 provide the directory to the TestPortal-search operator import command.
 
+For the retrieval benchmark, export format version 2 explicitly:
+
+```sh
+npm run export-scenario-snapshot -- --project-id <uuid> --dir ./benchmark-snapshot --format benchmark
+```
+
+Each benchmark record contains the exact saved `contentMd` and deterministic
+`structuredText` for the same scenario and revision. The manifest also records
+the structured text `projectionVersion`. The invocation without `--format`
+continues to export version 1.
+
 ## Configure private related-scenario retrieval
 
 Set `SCENARIO_SEARCH_URL` to the private HTTPS origin of TestPortal Search and
@@ -159,6 +170,23 @@ An authorized internal workflow can call
 the JSON fields `projectId` and `sourceScenarioId`. The response is a ranked
 array of up to ten objects with `scenarioId`, `revision`, and `excerpt`. An
 empty result is HTTP 200 with `[]`. A search dependency failure is HTTP 503.
+
+For the retrieval benchmark, send `POST /api/internal/v1/scenarios/benchmark`
+with the same Test Portal bearer token. Select `markdown` or `structured` and
+`bm25`, `dense`, or `hybrid`. Provide one query input:
+
+```json
+{"projectId":"3bc76ead-9eba-430f-b48f-2a9726f4d6c0","representation":"markdown","ranker":"hybrid","sourceScenarioId":"2cbfeec8-0501-49fb-a30b-899628025795"}
+```
+
+```json
+{"projectId":"3bc76ead-9eba-430f-b48f-2a9726f4d6c0","representation":"structured","ranker":"dense","text":"Payment gateway declines an expired authorization"}
+```
+
+The operation returns the same array shape and result limit, with excerpts and
+revisions from the selected index. An invalid request returns HTTP 400. A
+missing project or a source outside the project returns HTTP 404. Search or
+embedding failures return HTTP 503.
 
 ## Development
 
