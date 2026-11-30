@@ -68,6 +68,7 @@ describe("test-scenario routes", () => {
 
     expect(routes).toEqual([
       "post /internal/v1/scenarios/related",
+      "post /internal/v1/scenarios/benchmark",
       "post /v2/test-scenarios",
       "get /v2/test-scenarios",
       "get /v2/test-scenarios/authors",
