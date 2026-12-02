@@ -16,7 +16,7 @@ export const errorHandler = (
   res: Response,
   next: NextFunction,
 ): void => {
-  logger.error(err.message);
+  logger.error(err);
 
   if (res.headersSent) {
     next(err);
@@ -28,7 +28,10 @@ export const errorHandler = (
   res.status(statusCode).send({
     success: false,
     error: {
-      message: err.message ?? "Internal Server Error",
+      message:
+        statusCode >= 500
+          ? "Internal Server Error"
+          : (err.message ?? "Internal Server Error"),
       status: statusCode,
     },
   });
