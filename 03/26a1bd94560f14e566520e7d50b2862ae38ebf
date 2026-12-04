@@ -1,0 +1,21 @@
+package.json
+  s_65a4bc8fa453f7::t_ec891a406b1381 22
+scripts/seed-retrieval-benchmark.ts
+  s_65a4bc8fa453f7::t_9667da00d2cb18 1-367
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0326a1bd94560f14e566520e7d50b2862ae38ebf",
+  "prompts": {},
+  "sessions": {
+    "s_65a4bc8fa453f7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23663-89c4-7a72-9153-ab6523caaab4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
