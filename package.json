@@ -19,6 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
     "export-scenario-snapshot": "node --import tsx scripts/export-scenario-snapshot.ts",
+    "seed:retrieval-benchmark": "node --import tsx scripts/seed-retrieval-benchmark.ts",
     "seed": "tsx prisma/seed/index.ts",
     "db:generate": "prisma generate",
     "studio": "npx prisma studio",
