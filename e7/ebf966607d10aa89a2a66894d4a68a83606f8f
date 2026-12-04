@@ -1,0 +1,79 @@
+__tests__/controllers/testScenarioController.test.ts
+  s_267793e0141e74::t_34938a1dfb6305 53
+__tests__/mcp/mcpTestScenarioHandler.test.ts
+  s_267793e0141e74::t_51019b27f8353f 74,126,149
+__tests__/mcp/testScenarioMcpWorkflow.test.ts
+  s_267793e0141e74::t_a17e9c37de19f1 40
+__tests__/mcp/testScenarioTools.test.ts
+  s_267793e0141e74::t_7ccd8ed7789a9e 46,129,160
+__tests__/models/testScenarioModel.test.ts
+  s_267793e0141e74::t_3a903e93c261ad 96,232,242,253,287-288
+__tests__/routes/scenarioTagsPostgresIntegration.test.ts
+  s_267793e0141e74::t_68225ac7525ff4 1-503
+__tests__/services/testScenarioService.test.ts
+  s_267793e0141e74::t_eb19dceb253f04 71
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_267793e0141e74::t_93ae927d52f159 259
+__tests__/test-scenarios/testScenarioWorkflow.test.ts
+  s_267793e0141e74::t_06ae082e53143c 44
+prisma/migrations/20261123120000_project_scenario_tags/migration.sql
+  s_267793e0141e74::t_1577fdd8f7e6dc 1-63
+prisma/schema.prisma
+  s_267793e0141e74::t_fbb4a644b56f7c 60-61,207,284-286,294-330
+src/controllers/scenarioTagController.ts
+  s_267793e0141e74::t_b66df889be91e4 1-112
+src/lib/openapi/index.ts
+  s_267793e0141e74::t_4d716786ea8c3d 29-30,59-60
+src/lib/openapi/manualTestRuns.ts
+  s_267793e0141e74::t_b561d7614b9509 4,57
+src/lib/openapi/scenarioTags.ts
+  s_267793e0141e74::t_ace5bf4bc284db 1-112
+src/lib/openapi/testScenarios.ts
+  s_267793e0141e74::t_c9c8fc22e6a9ad 5,39,90,122,258,272,329,338,342-343
+src/mcp/schemas/testScenarioSchemas.ts
+  s_267793e0141e74::t_3dd891907df072 69
+src/middleware/json-body.ts
+  s_267793e0141e74::t_4bbefb977687ea 25-32,44
+src/models/manualTestRunCreationModel.ts
+  s_267793e0141e74::t_58e6e1a56612e0 19,74-84,91
+src/models/scenarioTagAssignment.ts
+  s_267793e0141e74::t_d4963fbf059130 1-91
+src/models/scenarioTagDeletion.ts
+  s_267793e0141e74::t_b1eaf925d66364 1-158
+src/models/scenarioTagModel.ts
+  s_267793e0141e74::t_23c3833e127da4 1-55
+src/models/testScenarioModel.ts
+  s_267793e0141e74::t_18c8c163dc0114 25,43-46,48,67,90,94,139-143,273,473-482,514,521,526,553-554,578,582,595-602
+src/routes/index.ts
+  s_267793e0141e74::t_181fc5f3b16549 23-24,56-57
+src/routes/scenario-tags.ts
+  s_267793e0141e74::t_10a8dd1e0d7f2b 1-31
+src/schemas/scenarioTagSchemas.ts
+  s_267793e0141e74::t_63f46bc34038c4 1-55
+src/schemas/testScenarioSchemas.ts
+  s_267793e0141e74::t_ca4b1e415629c7 78,178,182-183,211,215,218
+src/services/scenarioTagService.ts
+  s_267793e0141e74::t_f6c5ee60e39500 1-40
+src/services/testScenarioService.ts
+  s_267793e0141e74::t_57166ba2450d7f 248,273,305-306,337-340,369,373,381,402,412,432,447,466,500
+src/types/manualTestRuns.ts
+  s_267793e0141e74::t_aaecd58eab9909 4-5,63
+src/types/testScenarios.ts
+  s_267793e0141e74::t_ea843c0068398c 4-5,20-21,23,56,98,182-183,205
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e7ebf966607d10aa89a2a66894d4a68a83606f8f",
+  "prompts": {},
+  "sessions": {
+    "s_267793e0141e74": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2083d-ac1d-7642-b864-62bc60504f3b",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

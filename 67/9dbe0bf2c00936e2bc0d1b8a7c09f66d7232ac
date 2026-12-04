@@ -1,0 +1,21 @@
+__tests__/controllers/manualRunEnvironmentProfileController.test.ts
+  s_c0dd93a93f8cc3::t_c68a3f2925652c 50,55-56
+__tests__/services/manualRunEnvironmentProfileService.test.ts
+  s_c0dd93a93f8cc3::t_c68a3f2925652c 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "679dbe0bf2c00936e2bc0d1b8a7c09f66d7232ac",
+  "prompts": {},
+  "sessions": {
+    "s_c0dd93a93f8cc3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16283-b9a3-7aa2-8cc1-6a926a2e22af",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

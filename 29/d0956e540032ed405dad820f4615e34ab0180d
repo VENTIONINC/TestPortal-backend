@@ -1,0 +1,57 @@
+__tests__/lib/openapi/testScenarios.test.ts
+  s_6892edbf716987::t_69b891b5992992 55-56,59-60,90-94,100-109,176
+__tests__/models/testScenarioModel.test.ts
+  s_6892edbf716987::t_25cbf8a00d6000 22,223,267-339
+__tests__/routes/test-scenarios.test.ts
+  s_6892edbf716987::t_e3f5aed6df040b 16-17,71-72
+__tests__/schemas/testScenarioOrganizationSchemas.test.ts
+  s_6892edbf716987::t_77559991463384 4,25-32
+__tests__/schemas/testScenarioSchemas.test.ts
+  s_6892edbf716987::t_689db4e559f975 9,213-224
+__tests__/services/testScenarioService.test.ts
+  s_6892edbf716987::t_1b0dd262b32fef 35,44,112-117
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_6892edbf716987::t_52c5d23c315ebc 675-676,681-687,692-696
+docs/API_DOCUMENTATION.md
+  s_6892edbf716987::t_3303cca1a825d6 115-117
+prisma/migrations/20261030120000_add_test_scenario_folder_description/migration.sql
+  s_6892edbf716987::t_12ffff9c72bffe 1-2
+prisma/schema.prisma
+  s_6892edbf716987::t_f0a7baba61b4a7 293
+src/controllers/testScenarioController.ts
+  s_6892edbf716987::t_c7abc50d8d04f7 12-13,85-98
+src/controllers/testScenarioOrganizationController.ts
+  s_6892edbf716987::t_d08c8116afb110 29-30
+src/lib/openapi/testScenarios.ts
+  s_6892edbf716987::t_7d9ac8463a23f7 113,240,254-261,300-302,304-305,331-343,350,356,391,404,600-602,1011-1030
+src/models/testScenarioModel.ts
+  s_6892edbf716987::t_c815103be24b22 70,86,89-151,171-174,540,542-543,575-583,585-622
+src/routes/test-scenarios.ts
+  s_6892edbf716987::t_41bf6f06490d2e 20-21
+src/schemas/testScenarioOrganizationSchemas.ts
+  s_6892edbf716987::t_ca729e1944ca63 8,10-11
+src/schemas/testScenarioSchemas.ts
+  s_6892edbf716987::t_39c62e7f49e313 12-22,171-215
+src/services/testScenarioOrganizationService.ts
+  s_6892edbf716987::t_e78788269b4e6f 47,60-61,66,82-83
+src/services/testScenarioService.ts
+  s_6892edbf716987::t_6dc3a4afb64e49 12,36,118-130,258,313-314,337-345,382-383,412-483
+src/types/testScenarios.ts
+  s_6892edbf716987::t_cf1fc823db4c44 57,180-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29d0956e540032ed405dad820f4615e34ab0180d",
+  "prompts": {},
+  "sessions": {
+    "s_6892edbf716987": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a18e74-6591-7202-9244-9009c4b26aa8",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

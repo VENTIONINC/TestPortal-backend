@@ -1,0 +1,21 @@
+__tests__/routes/manual-test-runs.test.ts
+  s_8cd30575eccb28::t_56463f67296f6b 203
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_8cd30575eccb28::t_fbac331ad90a8e 670-676
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "49c6b6ed66bff50a83208a2774b8674c80c12ef7",
+  "prompts": {},
+  "sessions": {
+    "s_8cd30575eccb28": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d3e-3675-75f0-89e8-fed5eca766b1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

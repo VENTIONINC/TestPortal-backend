@@ -1,0 +1,21 @@
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_7bcd41083d9cf3::t_cfa8dee022676b 656-657,659
+src/models/testScenarioOrganizationWrites.ts
+  s_7bcd41083d9cf3::t_ec39b7374dbf66 77,259,266-278,280-314,437,453-456,479-495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2d6b517d465354a299a3395e5a96059f4f22b53d",
+  "prompts": {},
+  "sessions": {
+    "s_7bcd41083d9cf3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b0c9-cba5-7632-9ef3-df4748e6a21c",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

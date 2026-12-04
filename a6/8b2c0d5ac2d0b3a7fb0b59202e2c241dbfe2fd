@@ -1,0 +1,19 @@
+docs/CARTODEX_MAP.md
+  s_b1bceab837f32f::t_e69c129b4eed9b 289
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a68b2c0d5ac2d0b3a7fb0b59202e2c241dbfe2fd",
+  "prompts": {},
+  "sessions": {
+    "s_b1bceab837f32f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a218f8-7c95-7520-aa2e-17d0e55d2a27",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

@@ -1,0 +1,98 @@
+src/services/manualTestRunCreationService.ts
+  s_1bd849138f2ec5::t_023c4b76a37b8e 1-95
+__tests__/schemas/manualTestRunSchemas.test.ts
+  s_56d97ff4a827ad::t_b83245d655c6fb 6,8-9,13,16-23,25-36,39,41-52,54-63,66-69,73-75,77-78,80,84,88-89,91-97,101-102,108-109,115-117,122,124-136
+__tests__/services/manualTestRunCreationService.test.ts
+  s_1bd849138f2ec5::t_041a62f45d177a 7-93
+src/services/manualTestRunLifecycleService.ts
+  s_a3c5b2906441c8::t_f78634dbd24855 1-88
+  s_a3c5b2906441c8::t_d7c056aa95d94c 89-91
+__tests__/lib/manualTestRunPeriod.test.ts
+  s_1bd849138f2ec5::t_904386153986e8 1-53
+__tests__/services/manualTestRunMutationService.test.ts
+  s_1bd849138f2ec5::t_1f05812e550101 5-117,119
+docs/API_DOCUMENTATION.md
+  s_a3c5b2906441c8::t_de355821b6c225 205-251,264-269
+__tests__/manual-test-runs/manualTestRunAggregateCreationPostgresIntegration.test.ts
+  s_a3c5b2906441c8::t_29804d2ab9f474 6-754
+  s_a3c5b2906441c8::t_033f2166cfcc5e 755-757
+src/routes/manual-test-runs.ts
+  s_a3c5b2906441c8::t_858519c7c75f70 5-8,14,16,19,21,24,26,28,31,33-34,36,38-44,46,49,51,56-61
+src/controllers/manualTestRunCreationController.ts
+  s_1bd849138f2ec5::t_168c43fab0dc46 1-66
+src/models/manualTestRunHistoryModel.ts
+  s_1bd849138f2ec5::t_f858c4382856ee 1-214
+src/models/manualTestRunMutationModel.ts
+  s_56d97ff4a827ad::t_a11899830ffb78 1-195
+src/services/manualTestRunMutationService.ts
+  s_1bd849138f2ec5::t_f6bf152a6551b7 1-163
+__tests__/lib/openapi/manualTestRuns.test.ts
+  s_a3c5b2906441c8::t_5106d6f267136b 7,10,13-20,22,33,35-42,45-47,49-52,54,57-60,62-63,65-74,80-90,93,100-119,121-123
+src/lib/openapi/manualTestRuns.ts
+  s_a3c5b2906441c8::t_b2bcf3caf04957 5,10,12-16,19,21,29-51,53,67,71-78,80-81,88-91,93-104,120-151,158-174,176,178,180,186,188,191-192,194,197-198,200,203-204,206-208,211-218,223-227,229-230,232-235,238-256,260,262,265,270,279,281-282,286,295,297-298,302-303,311,313,316,320-326,328-329,331,335,338,342-343,345,349,352,356-357,359,361,363,366,370-371,373,375,377,380,383-416,424
+src/controllers/manualTestRunLifecycleController.ts
+  s_a3c5b2906441c8::t_c3e97308d603b2 1-100
+  s_a3c5b2906441c8::t_b3d06c55ee2016 101-103
+src/controllers/manualTestRunMutationController.ts
+  s_1bd849138f2ec5::t_2dcd81b5d7941e 1-186
+src/controllers/manualTestRunHistoryController.ts
+  s_1bd849138f2ec5::t_9931bd73b66ca1 1-2,4-76
+prisma/schema.prisma
+  s_1bd849138f2ec5::t_0d657e951f2b7d 31,34-35,43-50,57-63,65-66,109,120-143,205-213,215,251-271,273-274,276-277,280,288-295,297-298,307-317,324-327,329,338-339,341-342,361-384,386-387,389,411-431,434-462
+src/models/manualTestRunLifecycleModel.ts
+  s_a3c5b2906441c8::t_3545bb22f2c157 1-157
+  s_a3c5b2906441c8::t_80fbb21aa4d7de 158-159
+__tests__/controllers/manualTestRunHistoryController.test.ts
+  s_1bd849138f2ec5::t_486eeb5311f984 1-91
+__tests__/controllers/manualTestRunLifecycleController.test.ts
+  s_a3c5b2906441c8::t_2116400a181fc3 5-85
+__tests__/controllers/manualTestRunCreationController.test.ts
+  s_56d97ff4a827ad::t_20d9019f2f4f7d 1-89
+__tests__/routes/manual-test-runs.test.ts
+  s_a3c5b2906441c8::t_f309e7899ed565 5,7,9-10,12-15,17-18,21-25,31,33,36-47,49-54,61,69,71
+__tests__/controllers/manualTestRunMutationController.test.ts
+  s_1bd849138f2ec5::t_74d29c14f70db7 1-98
+src/types/manualTestRuns.ts
+  s_56d97ff4a827ad::t_bb50c2c552dc6f 4-11,15,18-19,24-25,27,29,35,40-58,74,78-81,83,90,94-115,125-133,136,145-152,155,158-160,163,166-173,176,179-182,188-194
+__tests__/services/manualTestRunLifecycleService.test.ts
+  s_a3c5b2906441c8::t_40dc978b3e746b 1-81
+src/schemas/manualTestRunSchemas.ts
+  s_56d97ff4a827ad::t_97354b56ce93b5 6,9-10,20-43,46-54,56-65,67-69,71-75,77,85,87-111,114-138,141-142,144-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6a01644a4736b2d187c49e82765750022fddb778",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  },
+  "sessions": {
+    "s_1bd849138f2ec5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1cfdb-847f-7610-b574-f6ab03e6693e",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    },
+    "s_56d97ff4a827ad": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d057-a92d-7770-8bf9-12bf54ba8e4a",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    },
+    "s_a3c5b2906441c8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d41c-3e85-7043-ab40-83637931d011",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

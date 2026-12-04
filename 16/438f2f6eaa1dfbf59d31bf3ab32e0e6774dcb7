@@ -1,0 +1,37 @@
+__tests__/lib/openapi/testScenarios.test.ts
+  s_23b90f6bef3c00::t_7b4445591a557f 100-102
+__tests__/routes/test-scenarios.test.ts
+  s_23b90f6bef3c00::t_05b2eb97eff6b0 17,73
+__tests__/schemas/testScenarioOrganizationSchemas.test.ts
+  s_23b90f6bef3c00::t_057e7d91d3f169 4,28-38
+__tests__/test-scenarios/scenarioOrganizationRevisionPostgresIntegration.test.ts
+  s_23b90f6bef3c00::t_57da193f3eb783 224-234
+src/controllers/testScenarioOrganizationController.ts
+  s_23b90f6bef3c00::t_d09c1a20318d06 43
+src/lib/openapi/testScenarios.ts
+  s_23b90f6bef3c00::t_55d960ef87cde2 382-383
+src/models/testScenarioEditorModel.ts
+  s_23b90f6bef3c00::t_b111bfd28b3ee4 83,85
+src/models/testScenarioOrganizationWrites.ts
+  s_23b90f6bef3c00::t_4c7770eea98d3d 117,194,346,366-367,384,394,417
+src/schemas/testScenarioOrganizationSchemas.ts
+  s_23b90f6bef3c00::t_017e72d31ec889 19-20,22
+src/services/testScenarioOrganizationService.ts
+  s_23b90f6bef3c00::t_8ba99d596314d0 156-157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "16438f2f6eaa1dfbf59d31bf3ab32e0e6774dcb7",
+  "prompts": {},
+  "sessions": {
+    "s_23b90f6bef3c00": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ac30-c407-74d3-a6dd-5bc0ca9d01d3",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

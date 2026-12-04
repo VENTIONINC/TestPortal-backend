@@ -1,0 +1,560 @@
+src/mcp/tools/projects.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-17
+docs/DASHBOARD_DATA_PLAN.md
+  s_0a0b232e15557e::t_a4c02af797310d 3-6,105-108,112-114,143,148-151,157-158,160,168,170-172,174,178,181,187,190
+src/routes/test-scenarios.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-81
+src/controllers/manualTestRunController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-282
+__tests__/prisma/testScenarioMigration.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-153
+src/controllers/issueController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 8,16-30,48,83,113,122,132,158,167,177
+.docker/mcp-profile.json
+  s_0a0b232e15557e::t_a4c02af797310d 1-2022
+postman/docs/Manual_Test_Runs_API.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-13
+__tests__/services/issueService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 6,8-30,33-41,44-48,51-52,54-90,93-108,110-111,114-128,130-132,134-137,139-140,142-154,157-162,164-166,169,172-188,190-193,196-204,206-210,212-213,215-221,224-253
+src/controllers/assumptionController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 6,58-64,68
+docs/engineering/backend-conventions.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-180
+src/services/errorFormatterService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 10,21-24,51-57,75,121,126-127,144,150-155,157
+docs/DATABASE_SETUP_OPTIONS.md
+  s_0a0b232e15557e::t_a4c02af797310d 35,62-64
+__tests__/lib/openapi/manualTestRuns.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-84
+__tests__/controllers/dashboardController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 6,42-43,46-105,108-172
+  s_0a0b232e15557e::t_ac6e12baae09fd 40-41,44-45
+docs/CTRF_DIAGNOSTIC_ROLLOUT.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-28
+src/schemas/errorFormatterSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5-23,42
+__tests__/services/assumptionConfirmationSync.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-255
+__tests__/models/projectModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 7,11-13,25,31-32,37
+src/models/testScenarioSpecLinkModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-124
+src/types/ctrf.ts
+  s_0a0b232e15557e::t_a4c02af797310d 34-35,37,39-43,47-61,71,84-85
+impl-spec-ai-insights.md
+  s_0a0b232e15557e::t_a4c02af797310d 5,18-23,30,34,112
+docs/MCP_TOOLS.md
+  s_0a0b232e15557e::t_a4c02af797310d 12,22,32-41,45-47,49-50,54,57-59,62-63,66-68,71-72,79-87,89,100,118,130-131,134-135,141-142,145-147,158,170,182-183,191,199,207,219,228-286,292-299,305
+__tests__/schemas/testScenarioOrganizationSchemas.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-25
+__tests__/models/issueModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-90
+src/controllers/manualRunEnvironmentProfileController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-49
+src/lib/openapi/errorFormatter.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5,9-19,25-26,39-40,107
+postman/Report_API.postman_collection.json
+  s_0a0b232e15557e::t_a4c02af797310d 30,43
+src/lib/openapi/reports.ts
+  s_0a0b232e15557e::t_a4c02af797310d 138-139,189-190
+__tests__/services/dashboardService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 98,144,146-175,193,195
+src/models/manualRunEnvironmentProfileModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-37
+__tests__/services/resultService.feedback.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 8,12-16,29-31,160-166
+src/models/projectModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 111-120,205,207-208
+src/services/assumptionService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 4-5,7-8,22-48,61-70,75-80,87-97,103,118-178
+__tests__/models/testScenarioModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-222
+src/schemas/errorSuggestionSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 11-14
+src/types/resultCategory.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-24
+__tests__/manual-test-runs/manualTestRunPostgresIntegration.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-695
+.codex/skills/backend-behavior-review/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+.codex/skills/docker-runtime-debugging/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+package.json
+  s_0a0b232e15557e::t_a4c02af797310d 23-28
+postman/Manual_Test_Runs_API.postman_collection.json
+  s_0a0b232e15557e::t_a4c02af797310d 1-90
+prisma/migrations/20260917120200_add_test_scenario_details/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+src/models/resultModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5-10,26,74-154,205,226,304-310,316-330,392,401,419,422,501-507,513-527,562-682,790-791,793,796-801,804,807,809-819,845-847,851,859,863-891,898-900,902-903,917-918,920-934
+docs/CODEX_MCP_SETUP.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-73
+__tests__/routes/issue.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 87-88,99,143-158,172,181-185,193-209
+__tests__/lib/openapi/issues.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-69
+src/schemas/testScenarioIntegrationSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-70
+src/mcp/schemas/testScenarioSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-95
+__tests__/controllers/jsonReportController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 44-116
+  s_0a0b232e15557e::t_257d3951b44ca7 117-119
+__tests__/controllers/manualRunEnvironmentProfileController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-59
+src/handlers/mcpTestScenarioHandler.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-84
+src/services/testScenarioService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-481
+__tests__/controllers/assumptionController.test.ts
+  s_0a0b232e15557e::t_ac6e12baae09fd 45
+  s_0a0b232e15557e::t_a4c02af797310d 46-89
+  s_0a0b232e15557e::t_183f5b8af595ba 90-91
+__tests__/services/dashboardService.aggregation.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 192,200,206-207,213,219-220
+.codex/skills/jest-test-patterns/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+src/controllers/resultController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 133
+src/mcp/server.ts
+  s_0a0b232e15557e::t_a4c02af797310d 4,12-15,26,29,38-44,57,67,88,96-99,104-113,120,142,156,171-188,304,317-320
+__tests__/lib/openapi/testScenarios.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-123
+__tests__/services/errorFormatterService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 86-93,153-154,194-225,264,286,291-323,344-346,348-349
+src/lib/openapi/issues.ts
+  s_0a0b232e15557e::t_ac6e12baae09fd 146,247,301,345,400,409
+  s_0a0b232e15557e::t_a4c02af797310d 8-19,23-32,36-92,97,102-105,112,120-126,128-138,150,156,159,183-242,262,265,314,317,361,364,421,455-465
+src/mcp/schemas/issueSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5-13,18,22,33,43,45
+src/routes/manual-test-runs.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-51
+prisma/migrations/20260917120600_add_editable_test_management_keys/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-9
+__tests__/routes/test-scenarios.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-153
+src/lib/playwrightDiagnostics.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-153
+src/models/manualTestRunModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-582
+src/prompts/insights/v1.0.0.ts
+  s_0a0b232e15557e::t_a4c02af797310d 90
+src/models/executionModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 17-26
+scripts/run-integration-tests.mjs
+  s_0a0b232e15557e::t_a4c02af797310d 1-77
+src/lib/openapi/testScenarios.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-955
+src/schemas/testScenarioSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-138
+.codex/skills/openapi-contract-update/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+__tests__/lib/resultErrorModalContext.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-231
+prisma/migrations/20260917120100_add_test_scenario_spec_links/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-19
+src/handlers/mcpIssueHandler.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5,9,13-14,19,29,37,51-60,67-68,76
+src/prompts/error-solution/v1.0.0.ts
+  s_0a0b232e15557e::t_a4c02af797310d 12,18-20,38-39,55-56,66
+docs/API_DOCUMENTATION.md
+  s_0a0b232e15557e::t_a4c02af797310d 31,111-290,353-383,435
+__tests__/lib/openapi/results.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-100
+prisma/migrations/20260917120000_add_test_scenarios/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-27
+src/controllers/resultErrorController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5-10,13,46-129,134-140,143,152,154,159,161-162
+src/lib/openapi/results.ts
+  s_0a0b232e15557e::t_a4c02af797310d 7,98-102,112-128,134-141,178,181-182,216-218,234-238,272-275,342,630
+src/services/ctrfService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5-6,43-51,53-59,61-83,90,97,122,126-127,157,164,178-242,272-274
+__tests__/mcp/testScenarioSchemas.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-111
+__tests__/services/testScenarioIntegrationService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-234
+docs/environment-request-usage.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-115
+src/models/userModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 96-105
+prisma/migrations/20260917120500_cascade_project_scenarios_and_manual_runs/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-8
+src/controllers/ctrfController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 10-13,79-82,107-110
+src/services/resultService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 10,24,34,41-69,84,111,116-119,122,125-128,143,155-156,158-167,169-170,172-182,185-200,347-361
+  s_0a0b232e15557e::t_4a69bd8f2608da 362-363
+postman/Issue_API.postman_collection.json
+  s_0a0b232e15557e::t_a4c02af797310d 4,9,14-37,40,42-43,45,47,50,54,57-70,73,76,80,83-85,91,94,96,98,102,105-107,113,116,119,123,126-128,132,134-137,143
+src/routes/test-scenario-organization.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-22
+.codex/skills/testportal-create-issue/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-4
+README.md
+  s_0a0b232e15557e::t_a4c02af797310d 1,3,5,7,9-14,16,18,20-25,27-35,37,39,41-42,44,46-51,53,55,57-62,64,66,68,70,72-75,77,79,81,84,86-88,90,92,94-96,98,100-103,106,108-110,112,114,116,118-125,127,129,131-142,144,146,148,150-153,155,157,159,163
+__tests__/test-scenarios/resultScenarioDetailPostgresIntegration.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-229
+src/types/api.ts
+  s_0a0b232e15557e::t_a4c02af797310d 55,65-112,196-202
+src/lib/openapi/projects.ts
+  s_0a0b232e15557e::t_a4c02af797310d 61-67,142,183-230,445-454,508
+.codex/skills/mcp-tool-contract-review/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+__tests__/lib/testScenarioMarkdown.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-70
+__tests__/controllers/testScenarioController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-187
+.codex/skills/backend-code-review/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+.codex/skills/testportal-create-issue/SKILL.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-56
+__tests__/models/executionModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-41
+.gitignore
+  s_0a0b232e15557e::t_a4c02af797310d 70,86
+__tests__/mcp/sessionAuthorization.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-57
+__tests__/services/ctrfService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 9,11,16,27-44,82-117,335-500
+prisma/migrations/20260917120400_add_manual_test_runs/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-86
+postman/Issue_API_README.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-43
+src/controllers/errorFormatterController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 6-7,18,28-30,34,37
+.codex/skills/mvc-boundary-review/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+__tests__/routes/manual-test-runs.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-108
+src/lib/openapi/resultErrors.ts
+  s_0a0b232e15557e::t_a4c02af797310d 7-8,55-164,177-297,510-513
+prisma/migrations/20260903120000_normalize_issue_categories/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-10
+src/services/userService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 432-437
+src/types/testScenarioIntegration.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-92
+test-upload-json-report.sh
+  s_0a0b232e15557e::t_a4c02af797310d 3-4,6-8,10-12
+src/types/mcp.ts
+  s_0a0b232e15557e::t_a4c02af797310d 7,11-13
+.codex/skills/testportal-handoff-apply/SKILL.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-43
+postman/docs/User_API.md
+  s_0a0b232e15557e::t_a4c02af797310d 86-109,261
+__tests__/models/testScenarioEvidenceModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-116
+docs/TESTING.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-42
+src/controllers/reportController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 21
+__tests__/lib/openapi/reportUploads.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-56
+src/routes/result-errors.ts
+  s_0a0b232e15557e::t_a4c02af797310d 10-19,40-44
+docs/DASHBOARD_METRICS_SUMMARY.md
+  s_0a0b232e15557e::t_a4c02af797310d 60
+__tests__/lib/openapi/resultErrors.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-114
+__tests__/lib/resultCategory.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-148
+docs/INSPECT_MCP_SERVER.md
+  s_0a0b232e15557e::t_a4c02af797310d 8-13,25,38-81
+  s_0a0b232e15557e::t_159d1d72b5d2b1 82
+src/services/manualTestRunService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-393
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-747
+prisma/migrations/20260917120300_add_structured_test_scenario_authoring/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-32
+__tests__/mcp/assumptionTools.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-46
+src/mcp/schemas/ctrfSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 11-27,34-35,53,62-63,65,67-71,83
+src/controllers/userController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 315-326
+prisma/migrations/migration_lock.toml
+  s_0a0b232e15557e::t_a4c02af797310d 3
+.codex/skills/prompts-testing/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+.docker/README.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-82
+__tests__/services/jsonReportService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 15,17,21,23,27,39,41,45,47,51,53-55,105-115,124,128,138-139,288,290-295,299-673
+__tests__/mcp/testScenarioMcpWorkflow.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-136
+__tests__/services/resultErrorModalContext.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-185
+__tests__/lib/reportTimestampWarnings.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-89
+__tests__/routes/resultErrorRoutes.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-44
+__tests__/prisma/manualTestRunMigration.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-60
+src/routes/projects.ts
+  s_0a0b232e15557e::t_a4c02af797310d 21-27
+src/lib/openapi/index.ts
+  s_0a0b232e15557e::t_a4c02af797310d 29-31,57-59,97-105
+.codex/skills/release/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+__tests__/controllers/reportUploadControllers.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-57
+src/services/testScenarioIntegrationService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-261
+src/handlers/mcpProjectHandler.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-16
+__tests__/lib/openapi/errorFormatter.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-51
+__tests__/lib/params-builder.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 4-33,47-76
+src/lib/reportTimestampWarnings.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-101
+src/lib/testScenarioMarkdown.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-82
+postman/Test_Scenario_Organization_API.postman_collection.json
+  s_0a0b232e15557e::t_a4c02af797310d 1-17
+src/services/testScenarioOrganizationService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-161
+__tests__/lib/ctrfTestPortalExtension.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-32
+src/controllers/testScenarioOrganizationController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-38
+src/schemas/index.ts
+  s_0a0b232e15557e::t_a4c02af797310d 11-12,33-51
+__tests__/schemas/testScenarioIntegrationSchemas.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-46
+.codex/skills/prisma-migration-review/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+__tests__/mcp/serverRegistration.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-35
+__tests__/routes/README.md
+  s_0a0b232e15557e::t_a4c02af797310d 30-31,34,36-38
+src/lib/openapi/users.ts
+  s_0a0b232e15557e::t_a4c02af797310d 36-44,80,94-119
+  s_0a0b232e15557e::t_8e1633a9527267 120
+__tests__/models/testScenarioSpecLinkModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-149
+__tests__/services/userService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 51-57
+__tests__/test-scenarios/testScenarioWorkflow.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-107
+src/routes/manual-run-environment-profiles.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-14
+__tests__/test-scenarios/testScenarioIntegrationWorkflow.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-393
+__tests__/services/resultErrorIssueWorkflow.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-414
+__tests__/models/manualTestRunModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-454
+prisma/migrations/20261005120204_commit/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+__tests__/services/projectService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 6,10,91-114
+  s_0a0b232e15557e::t_009a0d789e20a4 115-116
+CONTRIBUTING.md
+  s_0a0b232e15557e::t_a4c02af797310d 73-77
+__tests__/services/manualTestRunService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-193
+__tests__/mcp/issueSchemas.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-32
+__tests__/controllers/resultController.test.ts
+  s_0a0b232e15557e::t_ab6e8fdc20bd6d 17,32
+postman/README.md
+  s_0a0b232e15557e::t_a4c02af797310d 22-26,39-47,57-58,81,143-150,200
+.codex/skills/testportal-handoff/SKILL.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-52
+src/lib/ctrfTestPortalExtension.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-56
+.codex/skills/testportal-review/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-4
+postman/GETTING_STARTED.md
+  s_0a0b232e15557e::t_a4c02af797310d 18-20,33-34,66
+.codex/skills/backend-behavior-review/SKILL.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-126
+prisma/migrations/20260819110000_add_result_error_modal_context/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-4
+src/types/manualTestRuns.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-194
+__tests__/controllers/projectController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 140-163
+  s_0a0b232e15557e::t_ac6e12baae09fd 134-139
+  s_0a0b232e15557e::t_cdebd29a7fd3b3 164
+src/models/testScenarioModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-656
+.codex/skills/backend-code-review/SKILL.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-158
+.codex/skills/testportal-review/SKILL.md
+  s_0a0b232e15557e::t_a4c02af797310d 1-76
+src/schemas/manualTestRunSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-175
+__tests__/models/resultModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 9,17-19,28-31,33-35,83-126,210-536
+postman/docs/Issue_API.md
+  s_0a0b232e15557e::t_a4c02af797310d 1,3-5,7-14,16,20-23,27,31-39,43-46,48,50-54,56-59
+src/schemas/manualRunEnvironmentProfileSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-20
+__tests__/controllers/resultErrorController.test.ts
+  s_0a0b232e15557e::t_ac6e12baae09fd 236
+  s_0a0b232e15557e::t_a4c02af797310d 10-139,237-317
+__tests__/mcp/projectTools.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-32
+src/lib/resultErrorModalContext.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-127
+__tests__/services/manualRunEnvironmentProfileService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-50
+__tests__/mcp/mcpTestScenarioHandler.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-223
+src/types/index.ts
+  s_0a0b232e15557e::t_a4c02af797310d 11-14,18,76,88
+src/controllers/projectController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 18-37
+.codex/skills/create-branch-db/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 5-7
+__tests__/mcp/testScenarioTools.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-206
+src/lib/openapi/manualTestRuns.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-382
+postman/Test_Portal_Environment.postman_environment.json
+  s_0a0b232e15557e::t_a4c02af797310d 56-68,85
+src/models/resultErrorModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 4-5,11-65,67-81
+docs/CARTODEX_MAP.md
+  s_0a0b232e15557e::t_a4c02af797310d 52-54,56,194
+__tests__/models/resultErrorModel.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-50
+src/types/testScenarios.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-222
+src/services/projectService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5,61-70,122
+__tests__/mcp/mcpTransport.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-56
+src/controllers/jsonReportController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 16-20,191-194,220-223,251-256,260-267,310,323-332
+  s_0a0b232e15557e::t_22b8a226686f27 333-334
+src/lib/jsonPayloads.ts
+  s_0a0b232e15557e::t_a4c02af797310d 13-16,102-103
+src/lib/openapi/manualRunEnvironmentProfiles.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-30
+__tests__/lib/openapi/users.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-28
+src/mcp/middleware/auth.ts
+  s_0a0b232e15557e::t_a4c02af797310d 12-41
+src/services/manualRunEnvironmentProfileService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-37
+src/routes/users.ts
+  s_0a0b232e15557e::t_a4c02af797310d 25
+__tests__/routes/users.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 96-101,317-344
+  s_0a0b232e15557e::t_91c0aa09092e4f 345-346
+jest.main.config.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-62
+src/services/jsonReportService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 4-5,15-16,40,44-52,59,87-90,98-101,104-106,126-127,133,165,213,219-220,233,258-260,266-310,312-418,430,520-537,539,556-559,574,586-596
+__tests__/services/resultService.jsonPayloads.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 7,9,12,19-21,108-192,280-305,324-369
+  s_0a0b232e15557e::t_6a80580eea5100 370
+src/handlers/mcpResultHandler.ts
+  s_0a0b232e15557e::t_a4c02af797310d 15
+prisma/schema.prisma
+  s_0a0b232e15557e::t_a4c02af797310d 29-44,46-51,62-66,86,108,112,131,133,146-148,152-170,180,182,184-186,190-192,194,198-199,201,203-204,207-213,228,231-234,242-418,427,461
+docs/DASHBOARD_ARCHITECTURE.md
+  s_0a0b232e15557e::t_a4c02af797310d 19-24,86,89-90,92,103,105-109,123-128,132,136-139
+.codex/skills/testportal-handoff/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-6
+__tests__/lib/openapi/ctrf.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-33
+__tests__/services/testScenarioService.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-336
+src/controllers/dashboardController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5,16-30,33,39-49,53-54,68-69,76-77,84,92-93,101-102
+__tests__/schemas/manualTestRunSchemas.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-101
+src/lib/resultCategory.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-86
+.codex/config.toml
+  s_0a0b232e15557e::t_a4c02af797310d 1-3,5-31
+__tests__/controllers/reportController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 80
+eslint.config.js
+  s_0a0b232e15557e::t_a4c02af797310d 73,95-97
+src/routes/index.ts
+  s_0a0b232e15557e::t_a4c02af797310d 23-26,53-56
+src/schemas/testScenarioOrganizationSchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-17
+src/mcp/tools/issues.ts
+  s_0a0b232e15557e::t_a4c02af797310d 11,15,19-20,30,40,51,62,74
+src/schemas/testManagementKeySchemas.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-20
+prisma/migrations/20261006120000_add_scenario_folders_and_suites/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-48
+src/mcp/tools/test-scenarios.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-62
+src/services/issueService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 4-11,13,16-17,19,21,26,30-32,35-40,47,59,63,70,83,95,103-178,191-194,197-203,221-224,227-229,239,244-245,249-256,262,267-268,272-310,317-321,323,334-335,337,339-346,353,362,380,388,390-398,400-402,405-409,429,437,439-447,449-451,453-454,479,488-500
+src/handlers/mcpAssumptionHandler.ts
+  s_0a0b232e15557e::t_a4c02af797310d 28,30-34
+__tests__/controllers/errorFormatterController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-157
+__tests__/controllers/testScenarioIntegrationController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-191
+src/types/database.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5,67-69,77-83,185-188,191-192,306,315-318,320
+prisma/migrations/20260907120000_cascade_project_deletion/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-48
+src/services/dashboardService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 13,168,195,197,200,256-258
+src/prompts/error-formatter/v1.0.0.ts
+  s_0a0b232e15557e::t_a4c02af797310d 27-29,31
+__tests__/schemas/testScenarioSchemas.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-128
+__tests__/controllers/resultController.detail.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-82
+prisma/migrations/20261009120000_manual_run_environments/migration.sql
+  s_0a0b232e15557e::t_a4c02af797310d 1-18
+src/lib/openapi/ctrf.ts
+  s_0a0b232e15557e::t_a4c02af797310d 32-72,85-86,88,90-94,109-112,129-130,142-144,194,203-204,256,265-266
+.codex/skills/testportal-handoff-apply/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-6
+src/services/resultErrorService.ts
+  s_0a0b232e15557e::t_a4c02af797310d 6-11,13-14,19-20,22-24,47-96,117-494,510,535
+__tests__/controllers/manualTestRunController.test.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-121
+src/lib/params-builder.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5-14,19,25,28,34-35,51,56-59,75-94,104-106
+src/models/issueModel.ts
+  s_0a0b232e15557e::t_a4c02af797310d 5-9,14,24-58,62,66,68,80,84,86,102,104,106,113-177,206-264
+  s_0a0b232e15557e::t_ae21eed1ede2cc 265
+src/mcp/tools/assumptions.ts
+  s_0a0b232e15557e::t_a4c02af797310d 40-50,52-66
+src/controllers/testScenarioController.ts
+  s_0a0b232e15557e::t_a4c02af797310d 1-450
+.codex/skills/auth-security-review/agents/openai.yaml
+  s_0a0b232e15557e::t_a4c02af797310d 1-2
+.agents/skills/cartodex/agents/openai.yaml
+  s_0a0b232e15557e::t_999c874dc4b8a0 1-2
+AGENTS.md
+  s_0a0b232e15557e::t_c27dd9204ffd49 18-20
+package-lock.json
+  s_0a0b232e15557e::t_b8f73b84df9e5c 77-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "7972273723583af4832c7c66962e42a267030f55",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  },
+  "sessions": {
+    "s_0a0b232e15557e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a163f4-667c-7ba3-a4b4-03b89f868aab",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

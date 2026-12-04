@@ -1,0 +1,28 @@
+__tests__/models/testScenarioModel.test.ts
+  h_fb7eb706e816d1 245-265
+__tests__/services/testScenarioService.test.ts
+  s_7b8d05f4687817::t_8854ff4354b928 35,44,104-109
+src/services/testScenarioService.ts
+  s_7b8d05f4687817::t_63b5edcb3b8102 398
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b875d7195489a02d9252ba9b84317dfeda596f78",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  },
+  "sessions": {
+    "s_7b8d05f4687817": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a19bfb-ed99-75a0-8b22-51376c9129df",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

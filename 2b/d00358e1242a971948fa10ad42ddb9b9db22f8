@@ -1,0 +1,38 @@
+__tests__/controllers/manualTestRunMutationController.test.ts
+  s_7557b17252f2d2::t_b8332c752b1cda 6,16-19,74-98
+src/controllers/manualTestRunLifecycleController.ts
+  s_7557b17252f2d2::t_145bed058ffe6d 5,20-21,59-61
+  s_7557b17252f2d2::t_07b953ff753c1c 73-76
+__tests__/controllers/manualTestRunLifecycleController.test.ts
+  s_7557b17252f2d2::t_2b16d530682f09 6,15-18,75,102-121
+__tests__/lib/openapi/manualTestRuns.test.ts
+  s_7557b17252f2d2::t_c89b9c97b9b98a 117-119
+__tests__/schemas/manualTestRunSchemas.test.ts
+  s_7557b17252f2d2::t_a100ee8b640f1a 196-222
+__tests__/services/manualTestRunLifecycleService.test.ts
+  s_7557b17252f2d2::t_83842269c48218 57,59-61
+src/controllers/manualTestRunMutationController.ts
+  s_7557b17252f2d2::t_c642d07c29d7a7 8,28-29,38-40
+src/lib/openapi/manualTestRuns.ts
+  s_7557b17252f2d2::t_a9b1443b70b135 6,263-266
+src/schemas/manualTestRunSchemas.ts
+  s_7557b17252f2d2::t_db46c0b88d9666 81-82,89-100
+src/services/manualTestRunLifecycleService.ts
+  s_7557b17252f2d2::t_b66b3bb0cda5f1 19,26-34,60,76,91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2bd00358e1242a971948fa10ad42ddb9b9db22f8",
+  "prompts": {},
+  "sessions": {
+    "s_7557b17252f2d2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f8ac-d5b2-7fc1-9759-5fb558cd665d",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

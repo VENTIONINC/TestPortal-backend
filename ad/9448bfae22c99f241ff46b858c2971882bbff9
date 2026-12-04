@@ -1,0 +1,25 @@
+__tests__/mcp/manualTestRunMcpTransport.test.ts
+  s_f9554c08916cbc::t_a03af9b3751d28 217-268
+docs/MCP_TOOLS.md
+  s_f9554c08916cbc::t_4de7491b521f6c 373-374
+src/mcp/server.ts
+  s_f9554c08916cbc::t_bd009d07c6ef26 4,193
+src/middleware/json-body.ts
+  s_f9554c08916cbc::t_390d5f3f14277c 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad9448bfae22c99f241ff46b858c2971882bbff9",
+  "prompts": {},
+  "sessions": {
+    "s_f9554c08916cbc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21907-8b2f-7980-bd45-b93df05d422e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

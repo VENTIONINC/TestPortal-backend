@@ -1,0 +1,19 @@
+prisma/migrations/20261120120100_drop_redundant_manual_run_scenario_unique_constraint/migration.sql
+  s_7557b17252f2d2::t_e89e6c4ecdbd5b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5ba635a9cdb96e0b0289526441640cd74088fa7a",
+  "prompts": {},
+  "sessions": {
+    "s_7557b17252f2d2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f8ac-d5b2-7fc1-9759-5fb558cd665d",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

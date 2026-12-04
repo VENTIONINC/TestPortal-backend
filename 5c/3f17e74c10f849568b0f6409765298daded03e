@@ -1,0 +1,19 @@
+prisma/migrations/20261120120000_drop_redundant_manual_run_scenario_step_index/migration.sql
+  s_7557b17252f2d2::t_0dc0132ac373ef 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5c3f17e74c10f849568b0f6409765298daded03e",
+  "prompts": {},
+  "sessions": {
+    "s_7557b17252f2d2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f8ac-d5b2-7fc1-9759-5fb558cd665d",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

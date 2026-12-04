@@ -1,0 +1,38 @@
+__tests__/mcp/projectTools.test.ts
+  s_4510475e82d0c5::t_ab9bb7abf46aff 1-3
+  s_4510475e82d0c5::t_c453ee7284dbbc 12,15,17-18,22
+  s_4510475e82d0c5::t_f35ad4e7ea969d 14
+  s_4510475e82d0c5::t_c46066e5113526 7,20
+  s_4510475e82d0c5::t_5ed2abfec994ec 4-6,8-11,13,16,19,21,23-32
+src/mcp/tools/projects.ts
+  s_4510475e82d0c5::t_c46066e5113526 8-17
+  s_4510475e82d0c5::t_3820e7f66ab495 4-7
+  s_4510475e82d0c5::t_097eb8deb547e2 1-3
+src/handlers/mcpProjectHandler.ts
+  s_4510475e82d0c5::t_097eb8deb547e2 1-3
+  s_4510475e82d0c5::t_c46066e5113526 12-13
+  s_4510475e82d0c5::t_3820e7f66ab495 4-11,14-16
+src/mcp/server.ts
+  s_4510475e82d0c5::t_c46066e5113526 38,135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "a8b2a9c220c00078545374e6ccaa42ea9e8d3455",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  },
+  "sessions": {
+    "s_4510475e82d0c5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a15e91-eb4a-7e22-81c6-f70366a58e95",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

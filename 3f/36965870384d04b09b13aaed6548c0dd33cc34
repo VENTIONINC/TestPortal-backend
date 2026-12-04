@@ -1,0 +1,19 @@
+__tests__/routes/manual-test-runs.test.ts
+  s_8cd30575eccb28::t_56463f67296f6b 203
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3f36965870384d04b09b13aaed6548c0dd33cc34",
+  "prompts": {},
+  "sessions": {
+    "s_8cd30575eccb28": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d3e-3675-75f0-89e8-fed5eca766b1",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

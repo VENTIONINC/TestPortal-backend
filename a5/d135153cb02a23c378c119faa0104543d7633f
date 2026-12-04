@@ -1,0 +1,82 @@
+src/controllers/testScenarioOrganizationController.ts
+  s_7557b17252f2d2::t_4696110a120a80 5,8-28,30-34,36-41,46-53,58-59,80,84,105-110,192,196,217-222,350-356
+  h_fb7eb706e816d1 65-66,68,75-76,78-79,81-83,85-88,95,99,103,119-120,124,135-136,140,150-151,155,165-166,168,175-176,179,187-188,190-191,193-195,197-200,207,211,215,231-232,236,247-248,252,264-265,269,281-282,286,297-298,302,313-314,318,328-329,333,343-344,348,365-366,370
+src/controllers/testScenarioController.ts
+  h_fb7eb706e816d1 96-108,113-125,130-140
+src/lib/openapi/manualTestRuns.ts
+  s_7557b17252f2d2::t_a9b1443b70b135 6,263-266
+  s_7557b17252f2d2::t_eac7840b066ff2 314-324,360,371,439,446,475,482,493,500
+src/routes/manual-test-runs.ts
+  s_7557b17252f2d2::t_75e944e962dfbc 4,13,16,18-19,21,40-41,43,51-52,54,57-58,60
+src/models/testScenarioOrganizationWrites.ts
+  s_781cf01602d8b9::t_1cefc4c0c51f87 44-45,60,67,81-82,91-99,102-106,109-115,120-128,139-143,146-155,158-163,165,167-170,172-173,175-206,208-221,223-231,243-244,247-255,257,259-262,264-265,267-283,285-298,300-303,324-341,344-368,370-376,379-381,383-426,428-444,446-462,474-495,498-507,509-523,525-531,534-551,553-558,560-578,580-589,593-760,766-778,780-782,784-900,902-910,912-919,921-946,948-949,951-957,959-991,993-997,999-1002,1004-1116
+docs/DEVELOPMENT_GUIDE.md
+  h_fb7eb706e816d1 536
+__tests__/controllers/manualTestRunLifecycleController.test.ts
+  s_7557b17252f2d2::t_2b16d530682f09 6,15-18,75,102-121
+__tests__/lib/openapi/manualTestRuns.test.ts
+  s_7557b17252f2d2::t_c89b9c97b9b98a 117-119
+__tests__/routes/manual-test-runs.test.ts
+  s_7557b17252f2d2::t_ebfd97710c74a7 5,7,33-34,102-208
+  s_8e5be669bf5555::t_fbeea7f21d0526 94
+src/controllers/manualTestRunLifecycleController.ts
+  s_7557b17252f2d2::t_145bed058ffe6d 5,20-21,59-61
+  s_7557b17252f2d2::t_07b953ff753c1c 73-76
+__tests__/services/manualTestRunLifecycleService.test.ts
+  s_7557b17252f2d2::t_83842269c48218 57,59-61
+src/schemas/testScenarioOrganizationSchemas.ts
+  h_fb7eb706e816d1 8-13,15-39,41-243
+src/schemas/manualTestRunSchemas.ts
+  s_7557b17252f2d2::t_db46c0b88d9666 81-82,89-100
+src/controllers/manualTestRunMutationController.ts
+  s_7557b17252f2d2::t_c642d07c29d7a7 5,25-26,35-37
+__tests__/schemas/manualTestRunSchemas.test.ts
+  s_7557b17252f2d2::t_a100ee8b640f1a 196-222
+__tests__/controllers/manualTestRunMutationController.test.ts
+  s_7557b17252f2d2::t_b8332c752b1cda 6,16-19,74-98
+src/services/manualTestRunLifecycleService.ts
+  s_7557b17252f2d2::t_b66b3bb0cda5f1 16,23-31,57,73,88
+index.ts
+  s_7557b17252f2d2::t_17053b200a27a9 10,27
+src/middleware/json-body.ts
+  s_7557b17252f2d2::t_13f080fe5e3e33 1-44
+src/models/testScenarioTransactions.ts
+  s_781cf01602d8b9::t_d6ba04a6abedb4 52,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a5d135153cb02a23c378c119faa0104543d7633f",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  },
+  "sessions": {
+    "s_7557b17252f2d2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f8ac-d5b2-7fc1-9759-5fb558cd665d",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    },
+    "s_781cf01602d8b9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f8ca-5780-7fa2-acd3-66bd2e31e447",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    },
+    "s_8e5be669bf5555": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f87b-3c95-7953-bf09-14d21372bb02",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

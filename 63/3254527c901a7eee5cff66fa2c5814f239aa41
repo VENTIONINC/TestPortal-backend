@@ -1,0 +1,33 @@
+__tests__/manual-test-runs/manualTestRunAggregateCreationPostgresIntegration.test.ts
+  s_93cfca8acc745a::t_c3cabedc73c1a1 241-285,319-325,329-331,341-353,374-382,384-389,391-394,397-399,411-412,426-433,438-444,453-465,472-488,491-501,504-505,509-515,518-527,1044-1052
+prisma/migrations/20261116120000_manual_run_result_history/migration.sql
+  s_93cfca8acc745a::t_584d5f8bef842e 1-11
+prisma/schema.prisma
+  s_93cfca8acc745a::t_ce22e51c190edd 214,438,446-456
+src/lib/openapi/manualTestRuns.ts
+  s_93cfca8acc745a::t_63750d741f93c6 15-30,64-66,75-85,193-198,248-282,342-343,366-370,408-409,413-417,430-431,439-443,448-449,457-461,475-479,493-497,511-515,529-533,566-570
+src/models/manualTestRunCreationModel.ts
+  s_93cfca8acc745a::t_c61a25aa3b7fb6 54-59,83-86,193,226-228,270-277,297-340
+src/models/manualTestRunLifecycleModel.ts
+  s_93cfca8acc745a::t_1479bfcd3aaa3b 76-83,96-105
+src/models/manualTestRunMutationModel.ts
+  s_93cfca8acc745a::t_0264dd06150dab 32-34,107-111,122-129,141-143,148-153,161-178,196-204,206-214,216-220,233-235,243,246-248,251-255,265-268,276-277,279-280,292-294,297-312,328-329,332-333,335-336,351-355,365,371,373-392,474,477-505
+src/types/manualTestRuns.ts
+  s_93cfca8acc745a::t_ce5541a49b1df2 79-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "633254527c901a7eee5cff66fa2c5814f239aa41",
+  "prompts": {},
+  "sessions": {
+    "s_93cfca8acc745a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e520-ce80-7fa2-a1b9-c1b30ed7a129",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+__tests__/routes/scenarioTagsPostgresIntegration.test.ts
+  s_93731087740396::t_4e7df1adad3120 101,112,152,194-218,429-431,504,506,517,531-541
+src/models/scenarioTagAssignment.ts
+  s_93731087740396::t_dc3a100d07220b 58-62,64-68,77-81,83-88
+src/models/scenarioTagDeletion.ts
+  s_93731087740396::t_e656a56479835a 65-69
+src/models/testScenarioModel.ts
+  s_93731087740396::t_d0479cd9fe7aac 658-662,667
+src/models/testScenarioTransactions.ts
+  s_93731087740396::t_9c3ca34402d8e5 55
+src/schemas/scenarioTagSchemas.ts
+  s_93731087740396::t_c477225e1e7d2b 6-8,10,20,29,36,38,41,45,54
+src/services/testScenarioService.ts
+  s_93731087740396::t_41cc19560133fd 366-367,369-370,416
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "83b267ad6fb86f5989174b270e9e5f1b1a5df714",
+  "prompts": {},
+  "sessions": {
+    "s_93731087740396": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d32-b96d-7fe1-86c8-6a95805e04e7",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
