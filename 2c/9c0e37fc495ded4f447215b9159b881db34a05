@@ -1,0 +1,59 @@
+src/lib/jsonPayloads.ts
+  s_5aa7865ebaa3e8::t_a4b9b07465a41e 7,93,96
+  s_5aa7865ebaa3e8::t_c61c35cc4b0fe8 94-95,97-101,105-109,112
+package.json
+  s_5aa7865ebaa3e8::t_fb1eb88ed60477 8
+scripts/clean-dist.js
+  s_5aa7865ebaa3e8::t_fb1eb88ed60477 1-6
+__tests__/lib/generativeAi.test.ts
+  s_5aa7865ebaa3e8::t_8028503d02e399 168-186
+__tests__/models/resultAnalysisPostgresIntegration.test.ts
+  s_5aa7865ebaa3e8::t_350be05d4824eb 219-224
+  s_5aa7865ebaa3e8::t_41e6032338d0bf 216-218,225-233,267,300,324
+src/services/dashboardService.ts
+  s_5aa7865ebaa3e8::t_1027931a2d0803 18-22,95,149
+src/lib/decisionsApi.ts
+  s_5aa7865ebaa3e8::t_e2151c76bc1da1 126-128,145-147
+  s_5aa7865ebaa3e8::t_3b4c3209ba8ab1 107,121,140-144,148
+__tests__/services/errorFormatterService.test.ts
+  s_5aa7865ebaa3e8::t_9eebccefc1f7a3 38-39
+__tests__/services/insightsService.test.ts
+  s_5aa7865ebaa3e8::t_9eebccefc1f7a3 21
+src/mcp/helpers/mcpHelpers.ts
+  s_5aa7865ebaa3e8::t_c61c35cc4b0fe8 18-19
+__tests__/lib/decisionsApi.test.ts
+  s_5aa7865ebaa3e8::t_e1573d5617f7c0 150-164,168-175,179-182
+  s_5aa7865ebaa3e8::t_e2151c76bc1da1 165-167,176-178
+src/lib/generativeAi.ts
+  s_5aa7865ebaa3e8::t_9eebccefc1f7a3 4,284,287
+  s_5aa7865ebaa3e8::t_fdda1d387cd50c 295,302-305
+src/models/executionModel.ts
+  s_5aa7865ebaa3e8::t_1027931a2d0803 30
+src/models/resultModel.ts
+  s_5aa7865ebaa3e8::t_1027931a2d0803 183
+__tests__/lib/publicResultProjection.test.ts
+  s_5aa7865ebaa3e8::t_1027931a2d0803 36-46
+  s_5aa7865ebaa3e8::t_350be05d4824eb 70-72
+  s_5aa7865ebaa3e8::t_41e6032338d0bf 7,9-13,15-35,47-48,51,53,57-59,62-63
+prisma/client.ts
+  s_5aa7865ebaa3e8::t_c61c35cc4b0fe8 3-10
+src/config/promptModels.ts
+  s_5aa7865ebaa3e8::t_fdda1d387cd50c 14-15
+  s_5aa7865ebaa3e8::t_9eebccefc1f7a3 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2c9c0e37fc495ded4f447215b9159b881db34a05",
+  "prompts": {},
+  "sessions": {
+    "s_5aa7865ebaa3e8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25f1d-139a-7281-9f6a-874d657dfcb8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
