@@ -1,7 +1,7 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatOpenAICompletions, ChatOpenAIResponses } from "@langchain/openai";
 import type { ZodType } from "zod";
 
 import { AiConfigurationError } from "@/config/aiConfig";
@@ -281,9 +281,10 @@ export function createGenerativeAiClient(
   };
 
   try {
+    const useResponsesApi = resolvedSettings.api === "responses";
     const translatedOptions = getPromptModelOptions({
       model: resolvedSettings.model,
-      useResponsesApi: resolvedSettings.api === "responses",
+      useResponsesApi,
       maxRetries,
       ...(temperature !== undefined ? { temperature } : {}),
       ...(maxTokens !== undefined ? { maxTokens } : {}),
@@ -291,14 +292,17 @@ export function createGenerativeAiClient(
         ? { reasoningEffort: resolvedSettings.reasoningEffort }
         : {}),
     });
-    const model = new ChatOpenAI({
+    const clientOptions = {
       ...translatedOptions,
       apiKey,
       configuration: {
         baseURL: snapshot.connection.baseUrl,
         maxRetries: 0,
       },
-    });
+    };
+    const model = useResponsesApi
+      ? new ChatOpenAIResponses(clientOptions)
+      : new ChatOpenAICompletions(clientOptions);
 
     return {
       model,

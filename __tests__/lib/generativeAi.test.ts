@@ -165,6 +165,25 @@ describe("createGenerativeAiClient", () => {
     expect(requestBody).not.toHaveProperty("max_tokens");
   });
 
+  it("routes a Codex-named alias to Chat Completions when configured", async () => {
+    const fetchMock = jest
+      .spyOn(global, "fetch")
+      .mockResolvedValue(chatResponse("team-codex"));
+    const client = createGenerativeAiClient(
+      "formatting",
+      await makeSnapshot({
+        baseUrl: "https://ai.example.test/v1",
+        formatting: { model: "team-codex", api: "chat-completions" },
+      }),
+    );
+
+    await client.invoke(() => client.model.invoke("synthetic prompt"));
+
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+      "https://ai.example.test/v1/chat/completions",
+    ]);
+  });
+
   it("uses generative settings from a profile that also configures Decisions", async () => {
     let requestUrl = "";
     let requestBody: Record<string, unknown> | undefined;

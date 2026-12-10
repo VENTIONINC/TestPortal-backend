@@ -180,7 +180,7 @@ export const resultModel = {
   findById: async (
     id: number | string,
     projectId: string,
-    client: Prisma.TransactionClient,
+    client: Pick<typeof dbClient, "result">,
   ): Promise<ResultWithRelations | null> => {
     return (await client.result.findFirst({
       where: {

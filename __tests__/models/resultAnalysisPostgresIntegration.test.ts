@@ -213,6 +213,24 @@ describePostgres("result analysis batch PostgreSQL integration", () => {
     expect(persistedError.rawLogs).toEqual(["original runner log"]);
   }
 
+  it("omits internal analysis fields from direct and nested Result reads by default", async () => {
+    const [result, error] = await Promise.all([
+      dbClient.result.findUniqueOrThrow({ where: { id: resultId } }),
+      dbClient.$transaction((tx) =>
+        tx.resultError.findUniqueOrThrow({
+          where: { id: resultErrorId },
+          include: { result: true },
+        }),
+      ),
+    ]);
+
+    for (const publicResult of [result, error.result]) {
+      expect(publicResult).toMatchObject({ id: resultId });
+      expect(publicResult).not.toHaveProperty("analysisMetadata");
+      expect(publicResult).not.toHaveProperty("analysisLastError");
+    }
+  });
+
   it("rolls back earlier writes when a later project-scope check fails", async () => {
     await expect(
       resultModel.persistAnalysisBatch({
@@ -246,6 +264,7 @@ describePostgres("result analysis batch PostgreSQL integration", () => {
 
     const persisted = await dbClient.result.findUniqueOrThrow({
       where: { id: resultId },
+      omit: { analysisMetadata: false, analysisLastError: false },
     });
     expect(persisted.analysisCategory).toBe("infra");
     expect(persisted.analysisConclusion).toBe("previous analysis");
@@ -278,6 +297,7 @@ describePostgres("result analysis batch PostgreSQL integration", () => {
 
     const persisted = await dbClient.result.findUniqueOrThrow({
       where: { id: resultId },
+      omit: { analysisMetadata: false, analysisLastError: false },
     });
     expect(persisted.analysisCategory).toBe("bug");
     expect(persisted.analysisConclusion).toBe("new analysis");
@@ -301,6 +321,7 @@ describePostgres("result analysis batch PostgreSQL integration", () => {
 
     const persisted = await dbClient.result.findUniqueOrThrow({
       where: { id: resultId },
+      omit: { analysisMetadata: false, analysisLastError: false },
     });
     expect(persisted.analysisCategory).toBe("bug");
     expect(persisted.analysisConclusion).toBe("new analysis");

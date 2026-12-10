@@ -11,11 +11,12 @@ export interface PromptModelSettings {
 }
 
 export function getPromptModelOptions(settings: PromptModelSettings) {
-  const { reasoningEffort, temperature, ...options } = settings;
+  const { reasoningEffort, temperature, useResponsesApi, ...options } =
+    settings;
   return {
     ...options,
     ...(reasoningEffort !== undefined
-      ? settings.useResponsesApi
+      ? useResponsesApi
         ? // LangChain 1.4.5 does not recognize GPT-6 reasoning models.
           { modelKwargs: { reasoning: { effort: reasoningEffort } } }
         : { reasoning: { effort: reasoningEffort } }

@@ -147,6 +147,39 @@ describe("submitDecisionsRequest", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("classifies a deadline reached while reading a successful response as a timeout", async () => {
+    const deadline = new AbortController();
+    jest.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+    const body = new ReadableStream(
+      {
+        pull(stream) {
+          deadline.abort(new DOMException("Deadline expired", "TimeoutError"));
+          stream.error(new TypeError("Response body interrupted"));
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    jest.spyOn(global, "fetch").mockResolvedValue(new Response(body));
+    const snapshot = await makeSnapshot("https://gateway.example.test/v1");
+
+    await expect(
+      submitDecisionsRequest(request, snapshot),
+    ).rejects.toMatchObject({
+      diagnostic: { category: "unavailable/timeout" },
+    });
+  });
+
+  it("classifies malformed JSON in a successful response as invalid", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue(new Response("{malformed"));
+    const snapshot = await makeSnapshot("https://gateway.example.test/v1");
+
+    await expect(
+      submitDecisionsRequest(request, snapshot),
+    ).rejects.toMatchObject({
+      diagnostic: { category: "invalid-response" },
+    });
+  });
+
   it("requires the shared key only when a native request is used", async () => {
     const fetchMock = jest.spyOn(global, "fetch");
     const snapshot = await makeSnapshot("https://ai.example.test/custom/v2", {

@@ -35,7 +35,8 @@ jest.mock("@langchain/openai", () => {
   }));
 
   return {
-    ChatOpenAI: chatOpenAIMock,
+    ChatOpenAICompletions: chatOpenAIMock,
+    ChatOpenAIResponses: chatOpenAIMock,
     __mocks__: {
       chatOpenAIMock,
       withStructuredOutputMock,

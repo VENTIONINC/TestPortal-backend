@@ -18,7 +18,7 @@ jest.mock("@langchain/openai", () => {
   }));
 
   return {
-    ChatOpenAI: chatOpenAIMock,
+    ChatOpenAIResponses: chatOpenAIMock,
     __mocks__: {
       invokeMock,
       chatOpenAIMock,
@@ -152,7 +152,6 @@ describe("insightsService.generateInsights", () => {
     expect(chatOpenAIMock).toHaveBeenCalledWith(
       expect.objectContaining({
         model: "gpt-6-luna",
-        useResponsesApi: true,
         modelKwargs: { reasoning: { effort: "low" } },
         maxTokens: 400,
         maxRetries: 1,

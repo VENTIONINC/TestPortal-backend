@@ -104,6 +104,7 @@ export async function submitDecisionsRequest(
     input: request.input,
     questions: request.questions,
   };
+  const signal = AbortSignal.timeout(DECISIONS_REQUEST_TIMEOUT_MS);
 
   let response: Response;
   try {
@@ -117,12 +118,14 @@ export async function submitDecisionsRequest(
         },
         body: JSON.stringify(payload),
         redirect: "error",
-        signal: AbortSignal.timeout(DECISIONS_REQUEST_TIMEOUT_MS),
+        signal,
       },
     );
   } catch (error) {
     throw safeFailure(
-      isTimeoutError(error) ? "unavailable/timeout" : "unknown",
+      signal.aborted || isTimeoutError(error)
+        ? "unavailable/timeout"
+        : "unknown",
       snapshot,
       model,
     );
@@ -134,7 +137,14 @@ export async function submitDecisionsRequest(
 
   try {
     return await response.json();
-  } catch {
-    throw safeFailure("invalid-response", snapshot, model);
+  } catch (error) {
+    if (signal.aborted || isTimeoutError(error)) {
+      throw safeFailure("unavailable/timeout", snapshot, model);
+    }
+    const category =
+      isRecord(error) && error.name === "SyntaxError"
+        ? "invalid-response"
+        : "unknown";
+    throw safeFailure(category, snapshot, model);
   }
 }

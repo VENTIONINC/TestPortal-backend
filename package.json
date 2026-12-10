@@ -5,6 +5,7 @@
   "type": "module",
   "exports": "./index.js",
   "scripts": {
+    "prebuild": "node scripts/clean-dist.js",
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-ai-config.js",
     "build:watch": "tsc -p tsconfig.build.json --watch",
     "dev": "nodemon --exec tsx index.ts",
