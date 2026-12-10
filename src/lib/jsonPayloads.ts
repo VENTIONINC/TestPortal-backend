@@ -4,6 +4,7 @@
 import type { Prisma } from "@prisma/client";
 import type {
   PrismaResultError,
+  PrismaResult,
   PrismaSpec,
   ResultWithRelations,
   StructuredResultError,
@@ -89,9 +90,10 @@ export const normalizeSpecPayload = (spec: PrismaSpec): StructuredSpec => ({
 });
 
 export const normalizeResultErrorPayload = (
-  error: PrismaResultError,
+  error: PrismaResultError & { result?: PrismaResult | null },
 ): StructuredResultError => ({
   ...error,
+  ...(error.result && { result: projectPublicResult(error.result) }),
   callLog: normalizeJsonStringArray(error.callLog),
   callStack: normalizeJsonStringArray(error.callStack),
   rawLogs: normalizeResultErrorLogs(error.rawLogs) ?? [],
@@ -101,7 +103,22 @@ export const normalizeResultErrorPayload = (
 export const normalizeResultPayload = (
   result: ResultWithRelations,
 ): StructuredResultWithRelations => ({
-  ...result,
+  ...projectPublicResult(result),
   spec: normalizeSpecPayload(result.spec),
   errors: result.errors.map(normalizeResultErrorPayload),
 });
+
+/** Remove internal classification lifecycle fields from a public result. */
+function projectPublicResult<T extends object>(
+  result: T,
+): Omit<T, "analysisMetadata" | "analysisLastError"> {
+  const {
+    analysisMetadata: _metadata,
+    analysisLastError: _lastError,
+    ...publicResult
+  } = result as T & {
+    analysisMetadata?: unknown;
+    analysisLastError?: unknown;
+  };
+  return publicResult;
+}
