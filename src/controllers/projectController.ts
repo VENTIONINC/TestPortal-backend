@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { Request, Response } from "express";
-import { projectService } from "@/services/projectService";
+import {
+  projectService,
+  type UpdateProjectParams,
+} from "@/services/projectService";
+import { projectScenarioKeyPrefixInput } from "@/schemas/projectScenarioKeyPrefix";
 import type { AuthenticatedRequest } from "@/middleware/authMiddleware";
 import {
   DEFAULT_PROJECT_CATEGORY_WEIGHTS,
@@ -134,13 +138,26 @@ export const projectController = {
         return;
       }
 
-      const { name, description, isActive, categoryWeights } = req.body;
-      const updateData: {
-        name?: string;
-        description?: string;
-        isActive?: boolean;
-        categoryWeights?: ProjectCategoryWeights;
-      } = {};
+      const {
+        name,
+        description,
+        isActive,
+        categoryWeights,
+        scenarioKeyPrefix,
+      } = req.body;
+      const updateData: UpdateProjectParams = {};
+
+      if (scenarioKeyPrefix !== undefined) {
+        const prefix =
+          projectScenarioKeyPrefixInput.safeParse(scenarioKeyPrefix);
+        if (!prefix.success) {
+          res.status(400).json({
+            error: "scenarioKeyPrefix must contain 1–5 ASCII letters",
+          });
+          return;
+        }
+        updateData.scenarioKeyPrefix = prefix.data.toUpperCase();
+      }
 
       if (name !== undefined) {
         if (typeof name !== "string" || name.trim().length === 0) {

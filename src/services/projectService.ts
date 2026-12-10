@@ -18,6 +18,7 @@ export interface CreateProjectParams {
 }
 
 export interface UpdateProjectParams {
+  scenarioKeyPrefix?: string;
   name?: string;
   description?: string;
   isActive?: boolean;

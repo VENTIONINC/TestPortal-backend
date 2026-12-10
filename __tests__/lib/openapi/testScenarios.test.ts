@@ -190,8 +190,14 @@ describe("structured Test Scenario OpenAPI contract", () => {
     expect(update.properties?.steps).toBeDefined();
     expect(update.additionalProperties).toBe(false);
     expect(summary.properties?.contentMd).toBeUndefined();
-    expect(scenario.properties?.scenarioKey).toBeDefined();
-    expect(summary.properties?.scenarioKey).toBeDefined();
+    for (const response of [scenario, summary]) {
+      const field = response.properties?.scenarioKey as { pattern: string };
+      const pattern = new RegExp(field.pattern);
+      for (const key of ["TMS-1", "A-1", "QA-42", "ABCDE-500"])
+        expect(pattern.test(key)).toBe(true);
+      for (const key of ["qa-1", "ABCDEF-1", "Q1-1", "QA-0", "QA-01"])
+        expect(pattern.test(key)).toBe(false);
+    }
     expect(create.properties?.scenarioKey).toBeUndefined();
     expect(update.properties?.scenarioKey).toBeUndefined();
     expect(summary.properties?.steps).toBeUndefined();

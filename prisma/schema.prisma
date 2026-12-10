@@ -48,6 +48,7 @@ model Project {
   isActive           Boolean  @default(true)
   categoryWeights    Json?
   lastScenarioNumber Int      @default(0)
+  scenarioKeyPrefix  String   @default("TMS") @db.VarChar(5)
 
   // Simple ownership
   owner   User   @relation(fields: [ownerId], references: [id])

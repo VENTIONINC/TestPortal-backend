@@ -155,6 +155,7 @@ export const projectModel = {
       name?: string;
       description?: string;
       isActive?: boolean;
+      scenarioKeyPrefix?: string;
       categoryWeights?: ProjectCategoryWeights;
     },
     tx?: Prisma.TransactionClient,
@@ -172,6 +173,10 @@ export const projectModel = {
 
     if (data.isActive !== undefined) {
       updateData.isActive = data.isActive;
+    }
+
+    if (data.scenarioKeyPrefix !== undefined) {
+      updateData.scenarioKeyPrefix = data.scenarioKeyPrefix;
     }
 
     if (data.categoryWeights !== undefined) {

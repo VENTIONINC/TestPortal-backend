@@ -23,6 +23,7 @@ export interface ProjectCategoryWeights {
 }
 
 export interface UpdateProjectRequest {
+  scenarioKeyPrefix?: string;
   name?: string;
   description?: string;
   isActive?: boolean;
