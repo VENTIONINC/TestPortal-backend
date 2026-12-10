@@ -1,0 +1,61 @@
+__tests__/lib/openapi/projectScenarioKeyPrefix.test.ts
+  s_ead04c9635f27b::t_64245980218cf7 1-22
+__tests__/lib/openapi/testScenarios.test.ts
+  s_ead04c9635f27b::t_2995cf8821eed0 193-200
+__tests__/mcp/tmsWorkflowPrompt.test.ts
+  s_ead04c9635f27b::t_fcfa239fb9d175 69
+__tests__/models/testScenarioModel.test.ts
+  s_ead04c9635f27b::t_93af5f12f83220 105-108,134-138,144-145
+__tests__/routes/projectScenarioKeyPrefixPostgresIntegration.test.ts
+  s_ead04c9635f27b::t_e61d002e6b6256 1-113
+__tests__/test-scenarios/projectPrefixMigrationPostgresIntegration.test.ts
+  s_ead04c9635f27b::t_341a0732ce3eff 1-72
+__tests__/test-scenarios/scenarioIdentityPostgresIntegration.test.ts
+  s_ead04c9635f27b::t_6859c0b02877ca 82-126
+__tests__/test-scenarios/scenarioKeyPrefixWorkflowPostgresIntegration.test.ts
+  s_ead04c9635f27b::t_116746e570ffc3 1-177
+docs/API_DOCUMENTATION.md
+  s_ead04c9635f27b::t_1e31af70d2ac57 134
+docs/MCP_TOOLS.md
+  s_ead04c9635f27b::t_9415bca26c2e97 275,317
+prisma/migrations/20261208110000_project_scenario_key_prefix/migration.sql
+  s_ead04c9635f27b::t_a047cd448a672c 1-3
+prisma/schema.prisma
+  s_ead04c9635f27b::t_b5973fb303cdcd 51
+src/controllers/projectController.ts
+  s_ead04c9635f27b::t_947a7e44967bb1 5-9,141-160
+src/lib/openapi/projects.ts
+  s_ead04c9635f27b::t_1ca8edbadac59b 5-8,36-38,64-68
+src/lib/openapi/testScenarios.ts
+  s_ead04c9635f27b::t_989dba658e3f11 15,45,115
+src/mcp/prompts/tms-workflow-assistant/v1.0.0.ts
+  s_ead04c9635f27b::t_1e3d2460e0f3b9 44,46
+src/mcp/tools/test-scenarios.ts
+  s_ead04c9635f27b::t_fa73dbfef7ae52 34
+src/models/projectModel.ts
+  s_ead04c9635f27b::t_f0dd34c133249e 158,178-181
+src/models/testScenarioModel.ts
+  s_ead04c9635f27b::t_4c430fefa872ca 4,499,505-506,539,556
+src/schemas/projectScenarioKeyPrefix.ts
+  s_ead04c9635f27b::t_d77a007db60783 1-9
+src/services/projectService.ts
+  s_ead04c9635f27b::t_bf244fec25a40c 21
+src/types/api.ts
+  s_ead04c9635f27b::t_cd22e718949860 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "79b11f694c430fa6e3859f678f7421e625393817",
+  "prompts": {},
+  "sessions": {
+    "s_ead04c9635f27b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2560b-5a5a-7d82-8a8e-63a4e0d9582d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
