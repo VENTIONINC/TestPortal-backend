@@ -18,6 +18,22 @@ type ProjectIdParams = {
   id: string;
 };
 
+function readProjectPrefix(
+  value: unknown,
+  res: Response,
+): Pick<UpdateProjectParams, "scenarioKeyPrefix"> | null {
+  if (value === undefined) return {};
+
+  const prefix = projectScenarioKeyPrefixInput.safeParse(value);
+  if (!prefix.success) {
+    res.status(400).json({
+      error: "scenarioKeyPrefix must contain exactly 3 ASCII letters",
+    });
+    return null;
+  }
+  return { scenarioKeyPrefix: prefix.data.toUpperCase() };
+}
+
 export const projectController = {
   async getExecutionTypes(
     req: Request<ProjectIdParams>,
@@ -83,7 +99,8 @@ export const projectController = {
         return;
       }
 
-      const { name, description, categoryWeights } = req.body;
+      const { name, description, categoryWeights, scenarioKeyPrefix } =
+        req.body;
 
       if (!name || typeof name !== "string" || name.trim().length === 0) {
         res.status(400).json({ error: "Project name is required" });
@@ -93,6 +110,9 @@ export const projectController = {
         res.status(400).json({ error: "Description must be a string" });
         return;
       }
+
+      const prefix = readProjectPrefix(scenarioKeyPrefix, res);
+      if (!prefix) return;
 
       let parsedCategoryWeights: ProjectCategoryWeights | undefined;
       try {
@@ -107,6 +127,7 @@ export const projectController = {
       }
 
       const project = await projectService.createProject({
+        ...prefix,
         name: name.trim(),
         description: description?.trim() ?? "",
         ownerId: req.user.id,
@@ -145,19 +166,11 @@ export const projectController = {
         categoryWeights,
         scenarioKeyPrefix,
       } = req.body;
-      const updateData: UpdateProjectParams = {};
-
-      if (scenarioKeyPrefix !== undefined) {
-        const prefix =
-          projectScenarioKeyPrefixInput.safeParse(scenarioKeyPrefix);
-        if (!prefix.success) {
-          res.status(400).json({
-            error: "scenarioKeyPrefix must contain 1–5 ASCII letters",
-          });
-          return;
-        }
-        updateData.scenarioKeyPrefix = prefix.data.toUpperCase();
-      }
+      const updateData: UpdateProjectParams | null = readProjectPrefix(
+        scenarioKeyPrefix,
+        res,
+      );
+      if (!updateData) return;
 
       if (name !== undefined) {
         if (typeof name !== "string" || name.trim().length === 0) {

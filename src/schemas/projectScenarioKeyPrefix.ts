@@ -3,7 +3,5 @@
 
 import { z } from "zod";
 
-export const projectScenarioKeyPrefixInput = z
-  .string()
-  .regex(/^[A-Za-z]{1,5}$/);
-export const projectScenarioKeyPrefix = z.string().regex(/^[A-Z]{1,5}$/);
+export const projectScenarioKeyPrefixInput = z.string().regex(/^[A-Za-z]{3}$/);
+export const projectScenarioKeyPrefix = z.string().regex(/^[A-Z]{3}$/);

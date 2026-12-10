@@ -59,6 +59,25 @@ describePostgres("project scenario prefix migration", () => {
           )
         ).rows,
       ).toEqual([{ scenarioKeyPrefix: "TMS" }, { scenarioKeyPrefix: "TMS" }]);
+      await client.query(
+        'UPDATE "Project" SET "scenarioKeyPrefix" = $1 WHERE id = 1',
+        ["ABC"],
+      );
+      for (const [prefix, code] of [
+        ["AB", "23514"],
+        ["ABCD", "22001"],
+        ["AbC", "23514"],
+        ["A1C", "23514"],
+      ]) {
+        await client.query("SAVEPOINT prefix_constraint");
+        await expect(
+          client.query(
+            'UPDATE "Project" SET "scenarioKeyPrefix" = $1 WHERE id = 1',
+            [prefix],
+          ),
+        ).rejects.toMatchObject({ code });
+        await client.query("ROLLBACK TO SAVEPOINT prefix_constraint");
+      }
       await expect(
         client.query(
           'UPDATE "Project" SET "scenarioKeyPrefix" = NULL WHERE id = 1',

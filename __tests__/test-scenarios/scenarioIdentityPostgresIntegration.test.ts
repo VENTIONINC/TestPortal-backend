@@ -89,7 +89,7 @@ describePostgres("scenario project allocator", () => {
       Promise.all([create("First"), create("Second")]),
       dbClient.project.update({
         where: { id: projectId },
-        data: { scenarioKeyPrefix: "QA" },
+        data: { scenarioKeyPrefix: "QAT" },
         select: { lastScenarioNumber: true },
       }),
       Promise.all([create("Third"), create("Fourth")]),
@@ -98,16 +98,16 @@ describePostgres("scenario project allocator", () => {
     // counter records exactly where the prefix changed in the committed sequence.
     const expectedKeys = Array.from({ length: 4 }, (_, index) => {
       const number = previous.lastScenarioNumber + index + 1;
-      return `${number <= edit.lastScenarioNumber ? "TMS" : "QA"}-${number}`;
+      return `${number <= edit.lastScenarioNumber ? "TMS" : "QAT"}-${number}`;
     });
     expect(
       [...early, ...late].map(({ scenarioKey }) => scenarioKey).sort(),
     ).toEqual(expectedKeys.sort());
     const next = await create("After edit");
-    expect(next.scenarioKey).toBe(`QA-${previous.lastScenarioNumber + 5}`);
+    expect(next.scenarioKey).toBe(`QAT-${previous.lastScenarioNumber + 5}`);
     const other = await dbClient.project.update({
       where: { id: otherProjectId },
-      data: { scenarioKeyPrefix: "QA" },
+      data: { scenarioKeyPrefix: "QAT" },
     });
     await testScenarioService.deleteScenario(next.id, projectId);
     await dbClient.project.update({
@@ -122,7 +122,7 @@ describePostgres("scenario project allocator", () => {
       createdById,
       title: "Independent project",
     });
-    expect(independent.scenarioKey).toBe(`QA-${other.lastScenarioNumber + 1}`);
+    expect(independent.scenarioKey).toBe(`QAT-${other.lastScenarioNumber + 1}`);
   });
   it("rolls allocation back with the transaction", async () => {
     const before = await dbClient.project.findUniqueOrThrow({

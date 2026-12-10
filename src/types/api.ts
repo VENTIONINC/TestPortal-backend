@@ -9,6 +9,7 @@ export interface PaginationParams {
 
 // Project API Types
 export interface CreateProjectRequest {
+  scenarioKeyPrefix?: string;
   name: string;
   description?: string;
   categoryWeights?: ProjectCategoryWeights;

@@ -12,7 +12,7 @@ import {
   TEST_SCENARIO_SORT_VALUES,
 } from "@/types/testScenarios";
 
-const issuedScenarioKeySchema = z.string().regex(/^[A-Z]{1,5}-[1-9][0-9]*$/);
+const issuedScenarioKeySchema = z.string().regex(/^[A-Z]{3}-[1-9][0-9]*$/);
 const testScenarioPrioritySchema = z.enum(["low", "medium", "high"]);
 const testScenarioRelatedIssueUrlSchema = z
   .string()

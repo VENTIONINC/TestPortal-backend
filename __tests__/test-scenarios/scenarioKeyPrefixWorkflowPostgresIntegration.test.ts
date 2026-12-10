@@ -74,7 +74,7 @@ describePostgres("scenario key prefix workflow", () => {
     await api
       .put(projectPath)
       .set("Authorization", authorization)
-      .send({ scenarioKeyPrefix: "qa" })
+      .send({ scenarioKeyPrefix: "qat" })
       .expect(200);
     await api
       .put(projectPath)
@@ -84,7 +84,7 @@ describePostgres("scenario key prefix workflow", () => {
     const current = await readAction("testportal-create-test-scenario", {
       title: "Second scenario",
     });
-    expect(current.scenarioKey).toBe("QA-2");
+    expect(current.scenarioKey).toBe("QAT-2");
 
     const oldRun = (await startRun(original.id)).body;
     const newRun = (await startRun(current.id)).body;
@@ -137,7 +137,7 @@ describePostgres("scenario key prefix workflow", () => {
       }
     }
 
-    for (const scenarioKey of ["QA-3", null]) {
+    for (const scenarioKey of ["QAT-3", null]) {
       const input = { scenarioKey, title: "Invalid edit" };
       await api
         .post(scenarioPath)

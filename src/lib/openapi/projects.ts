@@ -52,6 +52,11 @@ const CreateProjectRequestSchema = z
   .object({
     name: z.string(),
     description: z.string().optional(),
+    scenarioKeyPrefix: projectScenarioKeyPrefixInput
+      .optional()
+      .describe(
+        "Supply exactly 3 ASCII letters. Stored in uppercase and used from the first scenario. Omit to use TMS.",
+      ),
     categoryWeights: ProjectCategoryWeightsSchema.optional(),
   })
   .openapi("CreateProjectRequest");
@@ -64,7 +69,7 @@ const UpdateProjectRequestSchema = z
     scenarioKeyPrefix: projectScenarioKeyPrefixInput
       .optional()
       .describe(
-        "Supply 1–5 ASCII letters. Stored in uppercase and used for future scenarios. Omit to keep the current prefix.",
+        "Supply exactly 3 ASCII letters. Stored in uppercase and used for future scenarios. Omit to keep the current prefix.",
       ),
     categoryWeights: ProjectCategoryWeightsSchema.optional(),
   })

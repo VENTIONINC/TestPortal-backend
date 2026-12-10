@@ -122,6 +122,7 @@ export const projectModel = {
     data: {
       name: string;
       description?: string;
+      scenarioKeyPrefix?: string;
       ownerId: string;
       categoryWeights: ProjectCategoryWeights;
     },
@@ -134,6 +135,10 @@ export const projectModel = {
       ownerId: data.ownerId,
       categoryWeights: toProjectCategoryWeightsJson(data.categoryWeights),
     };
+
+    if (data.scenarioKeyPrefix !== undefined) {
+      createData.scenarioKeyPrefix = data.scenarioKeyPrefix;
+    }
 
     return await client.project.create({
       data: createData,

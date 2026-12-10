@@ -11,6 +11,7 @@ import {
 } from "@/lib/projectCategoryWeights";
 
 export interface CreateProjectParams {
+  scenarioKeyPrefix?: string;
   name: string;
   description?: string;
   ownerId: string;

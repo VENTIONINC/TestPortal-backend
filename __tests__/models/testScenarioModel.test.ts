@@ -104,7 +104,7 @@ describe("testScenarioModel", () => {
     );
     projectUpdateMock.mockResolvedValue({
       lastScenarioNumber: 42,
-      scenarioKeyPrefix: "QA",
+      scenarioKeyPrefix: "QAT",
     });
     projectFindUniqueMock.mockResolvedValue({ id: scenario.projectId });
     scenarioCreateMock.mockResolvedValue(scenario);
@@ -142,7 +142,7 @@ describe("testScenarioModel", () => {
         title: scenario.title,
         details: "Details",
         scenarioNumber: 42,
-        scenarioKey: "QA-42",
+        scenarioKey: "QAT-42",
         contentMdHash: expect.any(String),
         contentMdFormatVersion: 1,
       }),

@@ -193,9 +193,11 @@ describe("structured Test Scenario OpenAPI contract", () => {
     for (const response of [scenario, summary]) {
       const field = response.properties?.scenarioKey as { pattern: string };
       const pattern = new RegExp(field.pattern);
-      for (const key of ["TMS-1", "A-1", "QA-42", "ABCDE-500"])
+      for (const key of ["TMS-1", "QAT-42", "ABC-500"])
         expect(pattern.test(key)).toBe(true);
-      for (const key of ["qa-1", "ABCDEF-1", "Q1-1", "QA-0", "QA-01"])
+      for (const key of [
+        "qat-1", "A-1", "QA-42", "ABCD-1", "ABCDE-500", "QA1-1", "QAT-0", "QAT-01",
+      ])
         expect(pattern.test(key)).toBe(false);
     }
     expect(create.properties?.scenarioKey).toBeUndefined();
