@@ -1,0 +1,260 @@
+src/models/testScenarioModel.ts
+  s_5fa8a5ee3fe4a7::t_94559409e9319e 522-529,550-552
+  s_5fa8a5ee3fe4a7::t_fb26c9707e7db8 6,617-622,943-945
+  s_5fa8a5ee3fe4a7::t_b323c45d4fad96 778,784,877,880,890,893
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 530-549,774-777,779-783,785-789
+src/mcp/schemas/testScenarioSchemas.ts
+  s_5fa8a5ee3fe4a7::t_03ae00c2311924 158,172-177,191
+  s_5fa8a5ee3fe4a7::t_6d07075a74e721 55,130-131,157
+  s_5fa8a5ee3fe4a7::t_f4b4960e1d6233 5,32,217
+  s_5fa8a5ee3fe4a7::t_8b71ce7ab139b8 8,126-127
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 56-125,128-129,132-135,137,139-140,142-144,148-151,159-171,178-190,193-197,199
+  s_5fa8a5ee3fe4a7::t_8de1c9389e4a2d 138,141
+  s_5fa8a5ee3fe4a7::t_d21a906140e631 136,145-147,152-156
+src/controllers/scenarioTagController.ts
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 84,86,93
+src/schemas/testScenarioSchemas.ts
+  s_5fa8a5ee3fe4a7::t_8b71ce7ab139b8 38-40,199
+__tests__/routes/scenarioTagsPostgresIntegration.test.ts
+  s_5fa8a5ee3fe4a7::t_0cc26487953b59 366-369,372-374,377-378,384-386,391,399-401,406-409,421,427,431-435,447,458-459,502,507,514-515
+  s_5fa8a5ee3fe4a7::t_4383c19c59f1ec 9-10,22,41,50,55-58,65-70,73-80,85-86,96,101-103,122,132-134,142-152
+  s_5fa8a5ee3fe4a7::t_d16fbf9929d705 388,395,460-485,490-497
+  s_5fa8a5ee3fe4a7::t_950f930a3fed4b 486-489,498-501
+  s_5fa8a5ee3fe4a7::t_c6104b2ee69736 153,365,516-517,533,539,542-544,547-548,555-559,594
+  s_5fa8a5ee3fe4a7::t_839e329cc32fc9 518-519
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 59-64,71-72,81-84,87-95,97-100,104-121,123-131,135-141,155-364,370-371,375-376,379-383,387,389-390,392-394,396-398,402-405,410-420,422-426,428-430,436-446,448-457,503-506,508-513,520-532,534-538,540-541,545-546,549-554,560-593
+  s_5fa8a5ee3fe4a7::t_1de379a088109a 154
+src/models/scenarioTagDeletion.ts
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 91-95
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 89-90,96,111
+docs/MCP_TOOLS.md
+  s_5fa8a5ee3fe4a7::t_ea987b2cff8a12 369-378,389-392,395-397,403-407
+  s_5fa8a5ee3fe4a7::t_510d4a2cad7826 408-409
+src/handlers/mcpTestScenarioOrganizationHandler.ts
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 30-36
+  s_5fa8a5ee3fe4a7::t_8030943e50d32c 5-17,37-39,52-53
+src/models/scenarioTagModel.ts
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 26-27,36
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 19-23,28-35
+  s_5fa8a5ee3fe4a7::t_db2f704423fcc6 24-25
+__tests__/mcp/manualTestRunMcpTransport.test.ts
+  s_06cc050ff89926::t_64333f3b808eea 16,484-500,502-504,513
+__tests__/test-scenarios/scenarioOrganizationRevisionPostgresIntegration.test.ts
+  s_5fa8a5ee3fe4a7::t_7d0f53e2e4e0c1 175-179
+__tests__/mcp/mcpTestScenarioHandler.test.ts
+  s_5fa8a5ee3fe4a7::t_37a586673c76d4 246
+src/mcp/actionMetadata.ts
+  s_5fa8a5ee3fe4a7::t_d93e64f275f1b0 114-116
+  s_5fa8a5ee3fe4a7::t_94559409e9319e 93
+  s_5fa8a5ee3fe4a7::t_32b120b9d65195 105-106
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 144-147,192,195
+  s_5fa8a5ee3fe4a7::t_03ae00c2311924 127-128,142-143,148
+  s_5fa8a5ee3fe4a7::t_f4b4960e1d6233 113
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 112,117-121
+  s_5fa8a5ee3fe4a7::t_ea987b2cff8a12 138-139,157-160
+  s_5fa8a5ee3fe4a7::t_d20446b354c456 122-124
+  s_5fa8a5ee3fe4a7::t_347010daab8324 109,111,125,149-156,161-162,185-186,193-194,196,280
+src/mcp/actionCatalog.ts
+  s_5fa8a5ee3fe4a7::t_d20446b354c456 45,110
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 55,116
+  s_5fa8a5ee3fe4a7::t_03ae00c2311924 32,99
+  s_5fa8a5ee3fe4a7::t_94559409e9319e 30,97
+  s_5fa8a5ee3fe4a7::t_ae17a2c130ff33 44
+  s_5fa8a5ee3fe4a7::t_d45f1abf0027eb 109
+src/handlers/mcpScenarioTagHandler.ts
+  s_5fa8a5ee3fe4a7::t_a23160c8b529e0 1-3
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 4-10,17-19,24,29-31,37-39,44,51,59,64-66,81-83
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 11-15,20-23,25-28,32-36,40-43,45-50,52-58,60-63,68-73,76-79
+  s_5fa8a5ee3fe4a7::t_f4b4960e1d6233 16,67,74-75,80
+src/services/scenarioTagService.ts
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 11-14,16-19,31-34,43-48,65-75
+  s_5fa8a5ee3fe4a7::t_780ee7e5698282 15,29-30,35-42,49-64,76
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 10,21-25,28
+__tests__/mcp/actionCatalog.test.ts
+  s_5fa8a5ee3fe4a7::t_94559409e9319e 26
+  s_5fa8a5ee3fe4a7::t_03ae00c2311924 58,60,65,67
+  s_5fa8a5ee3fe4a7::t_449ce9e6935572 81
+  s_5fa8a5ee3fe4a7::t_1c05953a2a53cf 12,14,72
+  s_5fa8a5ee3fe4a7::t_d20446b354c456 22-23,76
+  s_5fa8a5ee3fe4a7::t_f4b4960e1d6233 24
+  s_5fa8a5ee3fe4a7::t_3e163dedc588a5 75
+  s_5fa8a5ee3fe4a7::t_d98aaf5a09e7f3 19-20,31,37-38,70,85,88
+src/types/testScenarios.ts
+  s_5fa8a5ee3fe4a7::t_37a586673c76d4 235
+  s_5fa8a5ee3fe4a7::t_fb26c9707e7db8 85-90,105,112,234,236-237
+__tests__/mcp/testScenarioMcpWorkflow.test.ts
+  s_5fa8a5ee3fe4a7::t_86280e5e5e9809 291
+src/models/manualTestRunMutationModel.ts
+  s_5fa8a5ee3fe4a7::t_711725d4d79d39 13,278,543,550,558,566
+  s_5fa8a5ee3fe4a7::t_81b20f83346e41 14,19-22,121-137,226-227,246,279-281,437
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 262-265,267-269,271-277,299-300,414-416,544,551-557,559-562
+  s_5fa8a5ee3fe4a7::t_415de9572021bb 17,228-241,252-261,266,270,301,303,308-309,337,410-413,427
+  s_5fa8a5ee3fe4a7::t_32b120b9d65195 409,417-418,426,428-430,432
+  s_5fa8a5ee3fe4a7::t_629fd14a87a516 9
+  s_5fa8a5ee3fe4a7::t_422e9395712c02 545-549
+src/mcp/tools/test-scenarios.ts
+  s_5fa8a5ee3fe4a7::t_94559409e9319e 50-54,59-61
+  s_5fa8a5ee3fe4a7::t_03ae00c2311924 13,73-77,81
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 55-58,78-80
+  s_5fa8a5ee3fe4a7::t_f4b4960e1d6233 35
+  s_5fa8a5ee3fe4a7::t_37a586673c76d4 95,98,100-102,105
+  s_5fa8a5ee3fe4a7::t_90ae631b68b3f3 82-83
+src/handlers/mcpManualTestRunHandler.ts
+  s_5fa8a5ee3fe4a7::t_d20446b354c456 11-12,20,64-67,76-78
+  s_5fa8a5ee3fe4a7::t_03ae00c2311924 16
+  s_5fa8a5ee3fe4a7::t_81b20f83346e41 56,80-81,99-100
+  s_5fa8a5ee3fe4a7::t_32b120b9d65195 51,57,61,79,82-87,89-96,98
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 38-50,54,68-75
+  s_5fa8a5ee3fe4a7::t_1ecde55be92296 10,19,24,52-53,55,58-60,62-63,88,97
+src/mcp/schemas/manualTestRunSchemas.ts
+  s_5fa8a5ee3fe4a7::t_d20446b354c456 6-9,89-93,98-108,124
+  s_5fa8a5ee3fe4a7::t_32b120b9d65195 119,123,133,138-144,146-148
+  s_5fa8a5ee3fe4a7::t_e38ea4df2cec5d 145,156
+  s_5fa8a5ee3fe4a7::t_81b20f83346e41 158
+  s_5fa8a5ee3fe4a7::t_8de1c9389e4a2d 13,68-69
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 63-67,70-88,94-97,109-117,132,134-137,151
+  s_5fa8a5ee3fe4a7::t_a9e189f10f306f 118
+  s_5fa8a5ee3fe4a7::t_ed30cd91115ded 120-122
+  s_5fa8a5ee3fe4a7::t_89d9ec73a4cd63 125-127,129-131
+  s_5fa8a5ee3fe4a7::t_4fad1e8bd52fe2 149-150
+  s_5fa8a5ee3fe4a7::t_45c22eab5b8889 128
+__tests__/mcp/testScenarioTools.test.ts
+  s_5fa8a5ee3fe4a7::t_37a586673c76d4 48,58
+src/mcp/schemas/scenarioTagSchemas.ts
+  s_5fa8a5ee3fe4a7::t_fb26c9707e7db8 8-11
+  s_5fa8a5ee3fe4a7::t_a23160c8b529e0 1-3
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 18-26,28-45
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 4-7,12-17,27
+src/models/scenarioTagAssignment.ts
+  s_06cc050ff89926::t_cf77b03785ae59 19-30,69,97,110
+  s_5fa8a5ee3fe4a7::t_db2f704423fcc6 101-102,104,118,123,128,131-132,140,154-155
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 14-17,67-68,70-72,75-77,124-127,135-139
+  s_5fa8a5ee3fe4a7::t_fb26c9707e7db8 58-66,73-74,78-96
+  s_06cc050ff89926::t_9ada75e2d7b222 18
+src/mcp/tools/manual-test-runs.ts
+  s_06cc050ff89926::t_b53b8312b7f891 5-10,13-20,32-50
+  s_5fa8a5ee3fe4a7::t_d20446b354c456 88,90-97,100-101,103,110-120
+  s_5fa8a5ee3fe4a7::t_32b120b9d65195 83,127,132-133,138,141,145-156
+  s_5fa8a5ee3fe4a7::t_03ae00c2311924 104-109
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 98-99
+  s_06cc050ff89926::t_3100c756ff817d 51-52
+  s_5fa8a5ee3fe4a7::t_6862c65b1f8d16 82
+  s_5fa8a5ee3fe4a7::t_04bce118b3b816 84-87
+  s_5fa8a5ee3fe4a7::t_99d53196db8ea3 89
+  s_5fa8a5ee3fe4a7::t_1bec32909be9c1 128-131
+  s_5fa8a5ee3fe4a7::t_cfb9a4b7f56838 134-137
+src/models/manualTestRunCreationModel.ts
+  s_5fa8a5ee3fe4a7::t_b98e6a7fa188af 17-20,48,66
+__tests__/manual-test-runs/manualTestRunAggregateCreationPostgresIntegration.test.ts
+  s_5fa8a5ee3fe4a7::t_b64161febbb073 5,7-8,359-373,376-385,389-394,399,410,418-442,447-452,456-464,471-490,503-505,508-512,516-521,527-528
+  s_5fa8a5ee3fe4a7::t_1c05953a2a53cf 506-507
+  s_5fa8a5ee3fe4a7::t_49f1fadbed81dd 816-822,834-838,918-919,923-925,928-929,956,968-969
+  s_5fa8a5ee3fe4a7::t_a912d5de1708b7 529,531-545,550-553,563-564,568,573-580,586-591,596-603,609-611,616-617,621-623,757
+  s_5fa8a5ee3fe4a7::t_467a8895bc084d 395-398
+  s_5fa8a5ee3fe4a7::t_d16fbf9929d705 648-657,700-706
+  s_5fa8a5ee3fe4a7::t_7c1efe3f94656b 625-646,658-699,707-756
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 374-375,386-388,400-409,411-417,443-446,453-455,465-470,491-502,513-515,522-526,546-549,554-562,565-567,569-572,581-585,592-595,604-608,612-615,618-620,647,823-826,920-922,926-927,930,932-942,946-955,957-967,970-982,1485-1487,1489-1490,1492-1503,1507-1511,1514-1517
+  s_5fa8a5ee3fe4a7::t_3fc9227ce46188 530,624,758
+src/services/testScenarioService.ts
+  s_5fa8a5ee3fe4a7::t_fb26c9707e7db8 300,326,750,776,784
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 257-269,279-283,697-719
+  s_5fa8a5ee3fe4a7::t_94559409e9319e 274-278,284-287
+  s_5fa8a5ee3fe4a7::t_647388a7e3004c 4-5,650,680,689,693
+  s_5fa8a5ee3fe4a7::t_780ee7e5698282 244-256,270-272
+src/models/testScenarioOrganizationWrites.ts
+  s_5fa8a5ee3fe4a7::t_f293fcb7efb7a1 566,568,575-576,584,596,600,621-622,948,1008-1009
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 578,580-583,603-610,931-939
+src/services/manualTestRunHistoryService.ts
+  s_5fa8a5ee3fe4a7::t_629fd14a87a516 6,14,145-156,160,164,171,174,177,186,191
+  s_5fa8a5ee3fe4a7::t_03ae00c2311924 158-159,161-163,172-173,175-176,178-179
+  s_5fa8a5ee3fe4a7::t_422e9395712c02 165-170
+src/models/manualTestRunScenarioModel.ts
+  s_5fa8a5ee3fe4a7::t_b98e6a7fa188af 4-5,10-14,16-61,70-75,77-84,88,92-93,97-99,103-106,108-111,113-115,117-125,134,142-143,145-146,148-150,157,175-179,203-208,210-215
+  s_5fa8a5ee3fe4a7::t_935ba6fc7f1275 140-141,144,151-156
+  s_5fa8a5ee3fe4a7::t_bb2ca3702b6cec 1-3
+  s_5fa8a5ee3fe4a7::t_422e9395712c02 6-9,62-69,85-87,89-91,94-96,100-102,126-133,135-139,158-169,171-174,180-202
+  s_5fa8a5ee3fe4a7::t_6563d18109c723 15,76,107,112,116,147,170,209
+src/mcp/schemas/testScenarioOrganizationSchemas.ts
+  s_5fa8a5ee3fe4a7::t_8de1c9389e4a2d 10
+  s_5fa8a5ee3fe4a7::t_4e03603fcaea6d 66-67,84-86
+  s_5fa8a5ee3fe4a7::t_bc6575c0f9a706 12
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 5-8,60-65
+  s_5fa8a5ee3fe4a7::t_a6f637195adbec 36,45,53
+src/handlers/mcpTestScenarioHandler.ts
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 25-28,30-34,39-40,88-93
+  s_5fa8a5ee3fe4a7::t_94559409e9319e 29,35
+  s_5fa8a5ee3fe4a7::t_37a586673c76d4 94
+  s_5fa8a5ee3fe4a7::t_f4b4960e1d6233 6,95-98
+src/mcp/tools/scenario-tags.ts
+  s_5fa8a5ee3fe4a7::t_d93e64f275f1b0 8,100
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 9-16,18-30,35-97,101-112
+  s_5fa8a5ee3fe4a7::t_2cbd08acb13aea 4-7,17,31-34,98-99
+  s_5fa8a5ee3fe4a7::t_a23160c8b529e0 1-3
+src/services/manualTestRunMutationService.ts
+  s_5fa8a5ee3fe4a7::t_81b20f83346e41 11-12,64-65,67,135-136,164-167
+  s_5fa8a5ee3fe4a7::t_711725d4d79d39 255,261-263
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 190-194,264-265
+  s_5fa8a5ee3fe4a7::t_32b120b9d65195 10,168-189
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_5fa8a5ee3fe4a7::t_7d0f53e2e4e0c1 1407-1409,1411,1414-1415,1417-1482
+  s_5fa8a5ee3fe4a7::t_3b65872d6e18a0 1410
+  s_5fa8a5ee3fe4a7::t_93535ff18a88e7 1498,1500-1503,1505,1520-1525
+  s_5fa8a5ee3fe4a7::t_f45063647d2796 1940
+  s_5fa8a5ee3fe4a7::t_b7649eda2706fe 1412-1413,1416
+  s_5fa8a5ee3fe4a7::t_35af281a9e7191 1526
+src/types/manualTestRuns.ts
+  s_5fa8a5ee3fe4a7::t_415de9572021bb 25-30
+  s_5fa8a5ee3fe4a7::t_81b20f83346e41 15-18,20-24,31-34,275,316-324,326
+  s_5fa8a5ee3fe4a7::t_711725d4d79d39 19,262-263,269-274
+  s_5fa8a5ee3fe4a7::t_69f185adeac0e9 276
+  s_5fa8a5ee3fe4a7::t_144e1c4b4c1dac 325
+__tests__/mcp/mcpManualTestRunHandler.test.ts
+  s_5fa8a5ee3fe4a7::t_f45063647d2796 65-67
+__tests__/mcp/tmsActionsPostgresIntegration.test.ts
+  s_5fa8a5ee3fe4a7::t_f4f797ffead8c3 260,270,310,324
+  s_5fa8a5ee3fe4a7::t_491c711344f63a 1-3
+  s_5fa8a5ee3fe4a7::t_fc38c16c662c3a 49-50
+  s_5fa8a5ee3fe4a7::t_7e6051e1acf2e3 42,48,51-52,411
+  s_5fa8a5ee3fe4a7::t_dcbb84a1529641 21-32,34-40,45-47,53-63,65-70,72,75-82,84-93,98-125,127-135,137-211,234-243,410
+  s_5fa8a5ee3fe4a7::t_fb755d5e4da6b0 247-259,261-269,271-309,311-323
+  s_5fa8a5ee3fe4a7::t_480acd233be9d4 4-6,11-14,16,19-20,33,43-44,64,71,136,459
+  s_5fa8a5ee3fe4a7::t_aa818464aeb80a 15,212-233,244-246,325-340,346-368,372-374,386-391,395-396,400-401,412-424,434-436,441-449,453-458
+  s_5fa8a5ee3fe4a7::t_5a329130f8c1d2 73-74,94-97,341-345,369-371,375-385,392-394,397-399,402-409,425-433,437-440,450-452
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 7-10,17-18,41,83,126
+src/services/testScenarioOrganizationService.ts
+  s_5fa8a5ee3fe4a7::t_c1f563fb4cd3a5 16-23,330-336,433-441
+  s_5fa8a5ee3fe4a7::t_71a900510ddce7 61-82,168-173
+  s_5fa8a5ee3fe4a7::t_4e03603fcaea6d 341,428-432,442-444
+  s_5fa8a5ee3fe4a7::t_f293fcb7efb7a1 321-329,337-340
+  s_5fa8a5ee3fe4a7::t_5f8def2706e6e0 37-43,226,228-231,233,247
+src/mcp/helpers/mcpHelpers.ts
+  s_5fa8a5ee3fe4a7::t_a34ad2d0e12ffa 37,49
+src/mcp/tools/test-scenario-organization.ts
+  s_5fa8a5ee3fe4a7::t_5553527694eccb 32,38,54,95,105
+src/types/mcp.ts
+  s_5fa8a5ee3fe4a7::t_3b0ef7747c1d69 44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c9b94e440f50e23697254a1502a1809c83cb1327",
+  "prompts": {},
+  "sessions": {
+    "s_06cc050ff89926": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26080-99c5-7783-a6c3-0d5e9222ad00",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    },
+    "s_5fa8a5ee3fe4a7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2602e-65d2-7f02-ab0c-49c3cc30ecef",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
