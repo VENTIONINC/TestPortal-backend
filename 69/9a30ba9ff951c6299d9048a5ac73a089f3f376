@@ -1,0 +1,49 @@
+__tests__/lib/openapi/projectScenarioKeyPrefix.test.ts
+  s_ead04c9635f27b::t_9f89cd9b7b98ba 6,8-20,23
+__tests__/lib/openapi/testScenarios.test.ts
+  s_ead04c9635f27b::t_6be1c92e9cef90 196,198-200
+__tests__/models/testScenarioModel.test.ts
+  s_ead04c9635f27b::t_2435591f793272 107,145
+__tests__/routes/projectScenarioKeyPrefixPostgresIntegration.test.ts
+  s_ead04c9635f27b::t_38b6b968d50fe1 9,16,26-27,47-49,57-79,98,101,106,109-110,113-116,118,124-125,131-136,138,144
+__tests__/test-scenarios/projectPrefixMigrationPostgresIntegration.test.ts
+  s_ead04c9635f27b::t_0faea44d6c259b 62-80
+__tests__/test-scenarios/scenarioIdentityPostgresIntegration.test.ts
+  s_ead04c9635f27b::t_0c3509f7003d61 92,101,107,110,125
+__tests__/test-scenarios/scenarioKeyPrefixWorkflowPostgresIntegration.test.ts
+  s_ead04c9635f27b::t_92fc719956907d 77,87,140
+prisma/migrations/20261208110000_project_scenario_key_prefix/migration.sql
+  s_ead04c9635f27b::t_7e6cd4fdec3b37 2-3
+prisma/schema.prisma
+  s_ead04c9635f27b::t_3e385b33ea4f41 51
+src/controllers/projectController.ts
+  s_ead04c9635f27b::t_5d6c1f50f0182a 21-36,102-103,114-116,130,169-173
+src/lib/openapi/projects.ts
+  s_ead04c9635f27b::t_bed2eb3b40f003 55-59,72
+src/lib/openapi/testScenarios.ts
+  s_ead04c9635f27b::t_eeb455a8d5ffe3 15
+src/models/projectModel.ts
+  s_ead04c9635f27b::t_66fc6d7b50816f 125,139-142
+src/schemas/projectScenarioKeyPrefix.ts
+  s_ead04c9635f27b::t_ab6b85f85c8467 6-7
+src/services/projectService.ts
+  s_ead04c9635f27b::t_2225b0cfccf053 14
+src/types/api.ts
+  s_ead04c9635f27b::t_5f8b9738cfbf26 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "699a30ba9ff951c6299d9048a5ac73a089f3f376",
+  "prompts": {},
+  "sessions": {
+    "s_ead04c9635f27b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2560b-5a5a-7d82-8a8e-63a4e0d9582d",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
