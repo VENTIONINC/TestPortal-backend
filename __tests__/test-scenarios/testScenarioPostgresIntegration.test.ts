@@ -975,12 +975,24 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       search: "checkout",
       createdByIds: `${userId},${otherUserId}`,
       priority: "high,medium",
-      sort: "title_asc",
       limit: 1,
     };
 
-    for (const [index, expected] of [first, second].entries()) {
-      const args = { ...filters, page: index + 1 };
+    await dbClient.testScenario.update({
+      where: { id: first.id },
+      data: { updatedAt: new Date("2026-12-07T14:35:08Z") },
+    });
+    await dbClient.testScenario.update({
+      where: { id: second.id },
+      data: { updatedAt: new Date("2026-12-07T14:35:52Z") },
+    });
+    for (const { order, pageNumber, expected } of [
+      { order: { sort: "title_asc" }, pageNumber: 1, expected: first },
+      { order: { sort: "title_asc" }, pageNumber: 2, expected: second },
+      { order: { sortField: "updatedAt" }, pageNumber: 1, expected: second },
+      { order: { sortField: "updatedAt" }, pageNumber: 2, expected: first },
+    ]) {
+      const args = { ...filters, ...order, page: pageNumber };
       const result = await executeAction(catalog, {
         actionId,
         arguments: args,

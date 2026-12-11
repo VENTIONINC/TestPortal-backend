@@ -655,23 +655,20 @@ export const testScenarioModel = {
                     ? Prisma.sql`s."createdAt"`
                     : Prisma.sql`s."title"`;
     const sqlDirection = Prisma.raw(direction.toUpperCase());
-    const zone = params.timeZone ?? "UTC";
-    // PostgreSQL text zones use POSIX signs for offsets. Intervals use ISO signs.
-    const sqlZone = /^[+-]/.test(zone)
-      ? Prisma.sql`${zone}::interval`
-      : Prisma.sql`${zone}::text`;
+    const tieBreaker =
+      sortField === "updatedAt"
+        ? Prisma.sql`s."scenarioNumber"`
+        : Prisma.sql`s."id"`;
     const orderBy =
       params.suiteId && !sortField && !params.sort
         ? Prisma.sql`ORDER BY (SELECT sm."position" FROM "TestSuiteMember" sm WHERE sm."suiteId" = ${params.suiteId}::uuid AND sm."testScenarioId" = s."id") ASC, s."id" ASC`
-        : sortField === "updatedAt"
-          ? Prisma.sql`ORDER BY ((s."updatedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${sqlZone})::date ${sqlDirection}, s."scenarioNumber" ASC`
-          : sortField
-            ? Prisma.sql`ORDER BY ${sortColumn} ${sqlDirection}, s."id" ASC`
-            : params.sort === "title_asc"
-              ? Prisma.sql`ORDER BY s."title" ASC, s."id" ASC`
-              : params.sort === "recently_updated"
-                ? Prisma.sql`ORDER BY s."updatedAt" DESC, s."id" DESC`
-                : Prisma.sql`ORDER BY s."createdAt" DESC, s."id" DESC`;
+        : sortField
+          ? Prisma.sql`ORDER BY ${sortColumn} ${sqlDirection}, ${tieBreaker} ASC`
+          : params.sort === "title_asc"
+            ? Prisma.sql`ORDER BY s."title" ASC, s."id" ASC`
+            : params.sort === "recently_updated"
+              ? Prisma.sql`ORDER BY s."updatedAt" DESC, s."id" DESC`
+              : Prisma.sql`ORDER BY s."createdAt" DESC, s."id" DESC`;
 
     return await dbClient.$transaction(
       async (transaction) => {

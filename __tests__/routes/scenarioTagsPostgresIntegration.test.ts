@@ -331,7 +331,7 @@ integration("Project scenario tag API", () => {
       }),
     ).toBe(0);
   });
-  test("suite tag filtering, facets, full selection and Updated ordering across calendar boundaries", async () => {
+  test("suite filtering, selection and full-precision Updated ordering across pages", async () => {
     const suite = await db.testSuite.create({
       data: { projectId, name: "Sort suite" },
     });
@@ -343,9 +343,9 @@ integration("Project scenario tag API", () => {
       createTag("Filter C"),
     ]);
     const fixtures = [
-      { number: 210, date: "2024-01-02T00:01Z", tags: [a, b] },
+      { number: 210, date: "2024-01-01T23:30:52Z", tags: [a, b] },
       { number: 202, date: "2024-01-01T22:30Z", tags: [b] },
-      { number: 203, date: "2024-01-01T23:30Z", tags: [c] },
+      { number: 203, date: "2024-01-01T23:30:08Z", tags: [c] },
       { number: 204, date: "2023-01-01T12:00Z", tags: [a] },
     ].map((fixture) => ({ ...fixture, id: randomUUID() }));
     const ids = fixtures.map((fixture) => fixture.id);
@@ -410,7 +410,7 @@ integration("Project scenario tag API", () => {
         timeZone: "Europe/Bratislava",
         limit: 1,
       }),
-    ).toEqual([ids[2]]);
+    ).toEqual([ids[0]]);
     expect(
       await sorted({
         sortField: "updatedAt",
@@ -418,7 +418,7 @@ integration("Project scenario tag API", () => {
         limit: 1,
         page: 2,
       }),
-    ).toEqual([ids[0]]);
+    ).toEqual([ids[2]]);
     expect(
       await sorted({
         sortField: "updatedAt",
@@ -428,13 +428,25 @@ integration("Project scenario tag API", () => {
     ).toEqual([ids[3], ids[1], ids[2], ids[0]]);
     expect(
       await sorted({ sortField: "updatedAt", timeZone: "+01:00" }),
-    ).toEqual([ids[2], ids[0], ids[1], ids[3]]);
+    ).toEqual([ids[0], ids[2], ids[1], ids[3]]);
     expect(await sorted({ sort: "recently_updated" })).toEqual([
       ids[0],
       ids[2],
       ids[1],
       ids[3],
     ]);
+    await db.testScenario.updateMany({
+      where: { projectId, id: { in: ids } },
+      data: { updatedAt: new Date("2024-01-01T23:30:30Z") },
+    });
+    for (const sortDirection of ["asc", "desc"]) {
+      expect(await sorted({ sortField: "updatedAt", sortDirection })).toEqual([
+        ids[1],
+        ids[2],
+        ids[3],
+        ids[0],
+      ]);
+    }
   });
   test("completed run uses live tags, retains result, assignee and captured steps when its source disappears", async () => {
     const source = await db.testScenario.create({
