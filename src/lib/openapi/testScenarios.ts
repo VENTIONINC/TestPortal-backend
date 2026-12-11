@@ -12,6 +12,7 @@ import {
   TEST_SCENARIO_SORT_VALUES,
 } from "@/types/testScenarios";
 
+const issuedScenarioKeySchema = z.string().regex(/^[A-Z]{3}-[1-9][0-9]*$/);
 const testScenarioPrioritySchema = z.enum(["low", "medium", "high"]);
 const testScenarioRelatedIssueUrlSchema = z
   .string()
@@ -41,7 +42,7 @@ const TestScenarioSchema = z
       z.object({ id: z.string().uuid(), name: z.string() }).strict(),
     ),
     title: z.string(),
-    scenarioKey: z.string().regex(/^TMS-[1-9][0-9]*$/),
+    scenarioKey: issuedScenarioKeySchema,
     details: z.string().nullable(),
     preconditions: z.string().nullable(),
     testData: z.string().nullable(),
@@ -111,7 +112,7 @@ const TestScenarioSummarySchema = z
     projectId: z.string().uuid(),
     createdById: z.string().uuid(),
     title: z.string(),
-    scenarioKey: z.string().regex(/^TMS-[1-9][0-9]*$/),
+    scenarioKey: issuedScenarioKeySchema,
     details: z.string().nullable(),
     priority: z.union([testScenarioPrioritySchema, z.null()]),
     createdBy: TestScenarioCreatorSummarySchema,

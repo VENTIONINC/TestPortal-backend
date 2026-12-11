@@ -31,7 +31,7 @@ import type {
 export const createTestScenarioTool = (createdById: string) =>
   createMcpTool(
     "create-test-scenario",
-    "Create a project-scoped Test Scenario with optional initial steps, low/medium/high priority and an absolute HTTP(S) related issue URL. The authenticated user is the creator. Omitted priority defaults to medium. The response includes the generated project-local TMS-N key and ordered steps. Omit scenarioKey and supply a non-null priority if choosing one. Other omitted metadata defaults to null.",
+    "Create a project-scoped Test Scenario with optional initial steps, low/medium/high priority and an absolute HTTP(S) related issue URL. The authenticated user is the creator. Omitted priority defaults to medium. The response includes ordered steps and the generated scenarioKey, formed from the saved project prefix (default TMS) and the next project number. Omit scenarioKey and supply a non-null priority if choosing one. Other omitted metadata defaults to null.",
     createTestScenarioSchema,
     async (
       params: import("@/schemas/testScenarioSchemas").CreateTestScenarioInput,

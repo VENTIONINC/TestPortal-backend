@@ -1,7 +1,7 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
-import type { TestScenarioStep } from "@prisma/client";
+import type { Project, TestScenarioStep } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 import { dbClient } from "@/prisma/client";
 import {
@@ -496,14 +496,14 @@ async function compactSteps(
 function contentCreateData(
   data: CreateTestScenarioData,
   contentMd: string,
-  scenarioNumber: number,
+  allocation: Pick<Project, "scenarioKeyPrefix" | "lastScenarioNumber">,
 ): Prisma.TestScenarioUncheckedCreateInput {
   return {
     projectId: data.projectId,
     folderId: data.folderId ?? null,
     title: data.title,
-    scenarioKey: `TMS-${scenarioNumber}`,
-    scenarioNumber,
+    scenarioKey: `${allocation.scenarioKeyPrefix}-${allocation.lastScenarioNumber}`,
+    scenarioNumber: allocation.lastScenarioNumber,
     updatedById: data.createdById,
     details: data.details ?? null,
     preconditions: data.preconditions ?? null,
@@ -536,7 +536,7 @@ export const testScenarioModel = {
       const allocation = await client.project.update({
         where: { id: data.projectId },
         data: { lastScenarioNumber: { increment: 1 } },
-        select: { lastScenarioNumber: true },
+        select: { lastScenarioNumber: true, scenarioKeyPrefix: true },
       });
       await validateScenarioFolder(client, data.projectId, data.folderId);
       const steps = data.steps ?? [];
@@ -553,7 +553,7 @@ export const testScenarioModel = {
         relatedIssueUrl: data.relatedIssueUrl ?? null,
       });
       const scenario = await client.testScenario.create({
-        data: contentCreateData(data, contentMd, allocation.lastScenarioNumber),
+        data: contentCreateData(data, contentMd, allocation),
       });
 
       if (steps.length > 0) {
