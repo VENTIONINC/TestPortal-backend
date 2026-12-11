@@ -154,6 +154,9 @@ presets remain supported: `recently_created` (`createdAt DESC, id DESC`),
 id ASC` under the database collation). `sortDirection` requires `sortField`,
 and `sortField` cannot be combined with legacy `sort`. All filters apply before
 sorting and pagination, so `total` and `totalPages` describe the matching set.
+With `sortField=scenarioKey`, the server sorts all matches before pagination
+by each key's original prefix alphabetically, then by number within each prefix.
+The direction applies to both. Ascending order gives `EMM-9`, `EMM-10`, `TMM-8`.
 `createdById` remains an exact creator UUID filter.
 
 Example: `GET /api/v2/test-scenarios?projectId=…&title=login&folder=Root%20%2F%20Auth&sortField=updatedAt&sortDirection=desc`

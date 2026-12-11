@@ -638,7 +638,7 @@ export const testScenarioModel = {
       params.sortDirection ?? (params.sort === "title_asc" ? "asc" : "desc");
     const sortColumn =
       sortField === "scenarioKey"
-        ? Prisma.sql`s."scenarioKey"`
+        ? Prisma.sql`ROW(split_part(s."scenarioKey", '-', 1) COLLATE "C", s."scenarioNumber")`
         : sortField === "title"
           ? Prisma.sql`s."title"`
           : sortField === "details"
