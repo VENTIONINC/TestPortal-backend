@@ -6,6 +6,8 @@ import express from "express";
 import request from "supertest";
 import { jsonBodyParser } from "@/middleware/json-body";
 import { dbClient as db } from "@/prisma/client";
+import { createActionCatalog } from "@/mcp/actionCatalog";
+import { executeAction } from "@/mcp/actionExecution";
 import scenarios from "@/routes/test-scenarios";
 import { manualTestRunCreationModel } from "@/models/manualTestRunCreationModel";
 import routes from "@/routes/scenario-tags";
@@ -17,6 +19,7 @@ integration("Project scenario tag API", () => {
   const app = express().use(express.json()).use(routes).use(scenarios);
   const projectId = randomUUID();
   const otherId = randomUUID();
+  const mcpProjectId = randomUUID();
   const actor = randomUUID();
   const blockedActor = randomUUID();
   const token = (id: string) =>
@@ -35,7 +38,7 @@ integration("Project scenario tag API", () => {
       })),
     });
     await db.project.createMany({
-      data: [projectId, otherId].map((id) => ({
+      data: [projectId, otherId, mcpProjectId].map((id) => ({
         id,
         name: id,
         ownerId: actor,
@@ -44,10 +47,550 @@ integration("Project scenario tag API", () => {
   });
   afterAll(async () => {
     await db.project.deleteMany({
-      where: { id: { in: [projectId, otherId] } },
+      where: { id: { in: [projectId, otherId, mcpProjectId] } },
     });
     await db.user.deleteMany({ where: { id: { in: [actor, blockedActor] } } });
     await db.$disconnect();
+  });
+  test("MCP manages tags and restores confirmed deletion only for the deleting actor", async () => {
+    const anotherActor = await db.user.create({
+      data: { name: "Other actor", email: `${randomUUID()}@example.test` },
+    });
+    const call = async (
+      action: string,
+      args: Record<string, unknown> = {},
+      actorId: string = actor,
+      error = false,
+    ) => {
+      const result = await executeAction(createActionCatalog(actorId), {
+        actionId: `testportal-${action}`,
+        arguments: { projectId: mcpProjectId, ...args },
+      });
+      expect(result.isError === true).toBe(error);
+      const content = result.content[0];
+      if (content?.type !== "text")
+        throw new Error("Expected MCP text response");
+      return error ? content.text : JSON.parse(content.text);
+    };
+    try {
+      const create = "create-project-scenario-tag";
+      const edit = "update-project-scenario-tag";
+      const preview = "preview-project-scenario-tag-deletion";
+      const remove = "delete-project-scenario-tags";
+      const undo = "undo-project-scenario-tag-deletion";
+      const first = await call(create, {
+        name: " Alpha ",
+        description: " Note ",
+      });
+      const second = await call(create, { name: "Zulu" });
+      await call(create, { name: "alpha" }, actor, true);
+      await call(
+        edit,
+        { tagId: first.id, name: "Blocked" },
+        blockedActor,
+        true,
+      );
+      expect(
+        await call("list-project-scenario-tags", { search: " nOtE " }),
+      ).toEqual([
+        { id: first.id, name: "Alpha", description: "Note", usageCount: 0 },
+      ]);
+      expect(await call("list-project-scenario-tags")).toMatchObject([
+        { id: first.id },
+        { id: second.id },
+      ]);
+      const tagIds = [first.id, second.id];
+      const stale = await call(preview, { tagIds });
+      const scenario = await db.testScenario.create({
+        data: {
+          projectId: mcpProjectId,
+          title: "Tagged",
+          scenarioKey: "TMS-900",
+          scenarioNumber: 900,
+          createdById: actor,
+          contentMd: "",
+          contentMdHash: "",
+        },
+      });
+      await db.scenarioTagAssignment.createMany({
+        data: tagIds.map((tagId) => ({
+          projectId: mcpProjectId,
+          scenarioId: scenario.id,
+          tagId,
+        })),
+      });
+      const operationId = randomUUID();
+      await call(
+        remove,
+        { tagIds, revision: stale.revision, operationId },
+        actor,
+        true,
+      );
+      expect(
+        await call(edit, { tagId: first.id, name: "Renamed" }),
+      ).toMatchObject({ id: first.id, usageCount: 1 });
+      const reviewed = await call(preview, { tagIds });
+      expect(reviewed.affectedCount).toBe(1);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        expect(
+          await call(remove, {
+            tagIds,
+            revision: reviewed.revision,
+            operationId,
+          }),
+        ).toEqual({ operationId, affectedCount: 1 });
+      }
+      await call(undo, { operationId }, anotherActor.id, true);
+      await call(undo, { operationId }, blockedActor, true);
+      expect(await call(undo, { operationId })).toEqual({ restored: true });
+      expect(await call("list-project-scenario-tags")).toMatchObject([
+        { id: first.id, name: "Renamed", usageCount: 1 },
+        { id: second.id, name: "Zulu", usageCount: 1 },
+      ]);
+    } finally {
+      await db.user.delete({ where: { id: anotherActor.id } });
+    }
+  });
+  test("MCP scenario tag changes reuse names, preserve omissions, and roll back invalid writes", async () => {
+    const call = async (
+      action: string,
+      args: Record<string, unknown>,
+      error = false,
+      actorId = actor,
+    ) => {
+      const result = await executeAction(createActionCatalog(actorId), {
+        actionId: `testportal-${action}`,
+        arguments: { projectId: mcpProjectId, ...args },
+      });
+      expect(result.isError === true).toBe(error);
+      const content = result.content[0];
+      if (content?.type !== "text")
+        throw new Error("Expected MCP text response");
+      return error ? content.text : JSON.parse(content.text);
+    };
+    const create = "create-test-scenario";
+    const update = "update-test-scenario";
+    const change = "change-test-scenario-tags";
+    const initial = await call(create, {
+      title: "Assigned via MCP",
+      tags: [{ name: " Inline " }],
+    });
+    expect(initial.tags).toMatchObject([{ name: "Inline", description: "" }]);
+    const [existing] = initial.tags;
+    const scenarioId = initial.id;
+    expect(
+      await call(update, {
+        scenarioId,
+        tags: [{ name: "INLINE" }, { name: "Second" }],
+      }),
+    ).toMatchObject({
+      tags: [{ id: existing.id, name: "Inline" }, { name: "Second" }],
+    });
+    expect(
+      await call(update, { scenarioId, title: "Assigned then renamed" }),
+    ).toMatchObject({
+      tags: [{ id: existing.id }, { name: "Second" }],
+    });
+    await call(change, {
+      scenarioId,
+      operation: "remove",
+      tags: [{ name: "SECOND" }],
+    });
+    await call(change, {
+      scenarioId,
+      operation: "add",
+      tags: [{ name: "Third" }],
+    });
+    await call(
+      change,
+      { scenarioId, operation: "set", tags: [] },
+      true,
+      blockedActor,
+    );
+    await call(
+      update,
+      {
+        scenarioId,
+        title: "Should roll back",
+        tags: [{ name: "Rollback update" }, { tagId: randomUUID() }],
+      },
+      true,
+    );
+    await call(
+      create,
+      {
+        title: "Should roll back",
+        tags: [{ name: "Rollback create" }, { tagId: randomUUID() }],
+      },
+      true,
+    );
+    expect(
+      await db.scenarioTag.count({
+        where: { projectId: mcpProjectId, name: { startsWith: "Rollback " } },
+      }),
+    ).toBe(0);
+    expect(
+      await db.testScenario.count({
+        where: { projectId: mcpProjectId, title: "Should roll back" },
+      }),
+    ).toBe(0);
+    expect(
+      await call(change, { scenarioId, operation: "set", tags: [] }),
+    ).toMatchObject({
+      title: "Assigned then renamed",
+      tags: [],
+    });
+    expect(
+      await db.scenarioTag.count({
+        where: { projectId: mcpProjectId, id: existing.id },
+      }),
+    ).toBe(1);
+  });
+  test("MCP bulk tag selection spans pages and rejects removing a mixed assignment", async () => {
+    const ids = Array.from({ length: 31 }, () => randomUUID());
+    await db.testScenario.createMany({
+      data: ids.map((id, index) => ({
+        id,
+        projectId: mcpProjectId,
+        title: `Bulk MCP row ${index}`,
+        scenarioKey: `TMS-${950 + index}`,
+        scenarioNumber: 950 + index,
+        createdById: actor,
+        contentMd: "",
+        contentMdHash: "",
+      })),
+    });
+    const tag = await db.scenarioTag.create({
+      data: { projectId: mcpProjectId, name: "Bulk MCP" },
+    });
+    const catalog = createActionCatalog(actor);
+    const call = async (
+      actionId: string,
+      args: Record<string, unknown>,
+      error = false,
+    ) => {
+      const result = await executeAction(catalog, {
+        actionId: `testportal-${actionId}`,
+        arguments: { projectId: mcpProjectId, ...args },
+      });
+      expect(result.isError === true).toBe(error);
+      const content = result.content[0];
+      if (content?.type !== "text")
+        throw new Error("Expected MCP text response");
+      return error ? content.text : JSON.parse(content.text);
+    };
+    const filters = { search: "Bulk MCP row" };
+    const states = "list-test-scenario-tag-states";
+    const add = "bulk-add-test-scenario-tag";
+    const remove = "bulk-remove-test-scenario-tag";
+    const tagId = tag.id;
+    for (const [phase, selectedCount] of [
+      ["none", 0],
+      ["some", 1],
+    ] as const) {
+      const state = await call(states, { filters });
+      expect(state.selectionCount).toBe(ids.length);
+      expect(state.tags).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: tagId, state: phase, selectedCount }),
+        ]),
+      );
+      if (phase === "none")
+        await call(add, { tagId, scenarioIds: ids.slice(0, 1) });
+    }
+    await call(remove, { tagId, filters }, true);
+    expect(await db.scenarioTagAssignment.count({ where: { tagId } })).toBe(1);
+    expect(await call(add, { tagId, filters })).toMatchObject({
+      state: "all",
+      selectionCount: ids.length,
+    });
+    expect(await db.scenarioTagAssignment.count({ where: { tagId } })).toBe(
+      ids.length,
+    );
+    expect(await call(remove, { tagId, filters })).toMatchObject({
+      state: "none",
+      selectionCount: ids.length,
+    });
+    expect(await db.scenarioTagAssignment.count({ where: { tagId } })).toBe(0);
+  });
+  test("MCP clone preserves associations and allocates an independent scenario key and steps", async () => {
+    const folder = await db.testScenarioFolder.create({
+      data: { projectId: mcpProjectId, name: "Clone folder" },
+    });
+    const suite = await db.testSuite.create({
+      data: { projectId: mcpProjectId, name: "Clone suite" },
+    });
+    const catalog = createActionCatalog(actor);
+    const call = async (action: string, args: Record<string, unknown>) => {
+      const result = await executeAction(catalog, {
+        actionId: `testportal-${action}`,
+        arguments: { projectId: mcpProjectId, ...args },
+      });
+      expect(result.isError).not.toBe(true);
+      const content = result.content[0];
+      if (content?.type !== "text")
+        throw new Error("Expected MCP text response");
+      return JSON.parse(content.text);
+    };
+    const scenario = await call("create-test-scenario", {
+      title: "Clone source",
+      folderId: folder.id,
+      priority: "high",
+      relatedIssueUrl: "https://example.test/issue/1",
+      tags: [{ name: "Clone tag" }],
+      steps: [{ action: "Take action", expectedResult: "Observe result" }],
+    });
+    await call("add-test-suite-members", {
+      suiteId: suite.id,
+      scenarioIds: [scenario.id],
+    });
+    const before = await call("get-test-scenario", { scenarioId: scenario.id });
+    const clone = await call("clone-test-scenario", {
+      scenarioId: scenario.id,
+    });
+    expect(clone.id).not.toBe(scenario.id);
+    expect(clone.scenarioKey).not.toBe(scenario.scenarioKey);
+    expect(clone.steps[0].id).not.toBe(scenario.steps[0].id);
+    expect(clone).toMatchObject({
+      folderId: folder.id,
+      priority: "high",
+      relatedIssueUrl: "https://example.test/issue/1",
+      tags: scenario.tags,
+      suites: [{ id: suite.id, name: suite.name }],
+      steps: [{ action: "Take action", expectedResult: "Observe result" }],
+    });
+    expect(
+      await call("get-test-scenario", { scenarioId: scenario.id }),
+    ).toEqual(before);
+  });
+  test("MCP table reads combine tag filters and keep contextual counts and live run tags", async () => {
+    const catalog = createActionCatalog(actor);
+    async function call(action: string, args: Record<string, unknown> = {}) {
+      const result = await executeAction(catalog, {
+        actionId: `testportal-${action}`,
+        arguments: { projectId: mcpProjectId, ...args },
+      });
+      expect(result.isError).not.toBe(true);
+      const content = result.content[0];
+      if (content?.type !== "text")
+        throw new Error("Expected MCP text response");
+      return JSON.parse(content.text);
+    }
+    const tags = await Promise.all(
+      ["Table A", "Table B", "Table C"].map((name) =>
+        call("create-project-scenario-tag", { name }),
+      ),
+    );
+    const [a, b, c] = tags;
+    const sources = [];
+    for (const [title, tagIds] of [
+      ["Scoped example one", [a.id]],
+      ["Scoped example two %_", [b.id]],
+      ["Scoped example three", [c.id]],
+      ["Other scenario", [a.id, b.id]],
+    ] as const) {
+      sources.push(
+        await call("create-test-scenario", {
+          title,
+          steps: [{ action: title }],
+          tags: tagIds.map((tagId) => ({ tagId })),
+        }),
+      );
+    }
+    const suite = await call("create-test-suite", { name: "Table read suite" });
+    const sourceIds = sources.map(({ id }) => id);
+    await call("add-test-suite-members", {
+      suiteId: suite.id,
+      scenarioIds: sourceIds,
+    });
+    for (const [action, scope] of [
+      ["list-test-scenarios", {}],
+      ["list-test-suite-scenarios", { suiteId: suite.id }],
+    ] as const) {
+      const table = await call(action, {
+        ...scope,
+        search: "Scoped example",
+        tagIds: `${a.id},${b.id}`,
+        limit: 1,
+      });
+      expect(table).toMatchObject({
+        total: 2,
+        totalPages: 2,
+        tagCounts: { [a.id]: 1, [b.id]: 1, [c.id]: 1 },
+      });
+      expect(table.scenarios).toHaveLength(1);
+      expect(table.scenarios[0].tags[0]).toMatchObject({
+        id: expect.any(String),
+        name: expect.any(String),
+        description: "",
+      });
+    }
+    expect(
+      await call("get-test-scenario", { scenarioId: sources[0].id }),
+    ).toMatchObject({
+      scenario: { tags: [{ id: a.id, name: a.name, description: "" }] },
+    });
+    const run = await call("start-manual-test-run", { scenarioIds: sourceIds });
+    const runId = run.id;
+    await call("complete-manual-test-run", { runId });
+    await call("change-test-scenario-tags", {
+      scenarioId: sources[0].id,
+      operation: "set",
+      tags: [{ tagId: b.id }],
+    });
+    let rows = await call("list-manual-test-run-scenarios", {
+      runId,
+      search: "Scoped example",
+      tagIds: [a.id, b.id],
+      limit: 1,
+    });
+    expect(rows).toMatchObject({
+      total: 2,
+      tagCounts: { [b.id]: 2, [c.id]: 1 },
+      progress: { total: 4, skipped: 4 },
+      scenarios: [
+        {
+          sourceScenarioId: sources[0].id,
+          result: "skipped",
+          tags: [{ id: b.id }],
+        },
+      ],
+    });
+    expect(rows.tagCounts[a.id]).toBeUndefined();
+    const tableFilters = {
+      runId,
+      search: "Scoped example",
+      tagIds: [a.id, b.id],
+      limit: 1,
+    };
+    const secondPage = await call("list-manual-test-run-scenarios", {
+      ...tableFilters,
+      page: 2,
+    });
+    expect(secondPage).toMatchObject({
+      page: 2,
+      total: 2,
+      totalPages: 2,
+      tagCounts: rows.tagCounts,
+      progress: rows.progress,
+      scenarios: [
+        {
+          sourceScenarioId: sources[1].id,
+          steps: [{ action: "Scoped example two %_" }],
+          resultHistory: [{ result: "skipped" }],
+        },
+      ],
+    });
+    expect(secondPage.scenarios).toHaveLength(1);
+    expect(
+      await call("list-manual-test-run-scenarios", {
+        ...tableFilters,
+        page: 3,
+      }),
+    ).toMatchObject({
+      scenarios: [],
+      total: 2,
+      tagCounts: rows.tagCounts,
+      progress: rows.progress,
+    });
+    expect(
+      await call("list-manual-test-run-scenarios", { runId, search: "%_" }),
+    ).toMatchObject({
+      total: 1,
+      scenarios: [{ sourceScenarioId: sources[1].id }],
+    });
+    await call("delete-test-scenario", { scenarioId: sources[0].id });
+    rows = await call("list-manual-test-run-scenarios", {
+      runId,
+      search: "Scoped example one",
+    });
+    expect(rows).toMatchObject({
+      total: 1,
+      tagCounts: {},
+      progress: { total: 4, skipped: 4 },
+      scenarios: [
+        { sourceScenarioId: sources[0].id, result: "skipped", tags: [] },
+      ],
+    });
+  });
+  test("MCP filtered folder and suite writes match table scope across all pages", async () => {
+    const ids = Array.from({ length: 102 }, () => randomUUID());
+    const unmatchedId = ids.at(-1);
+    if (!unmatchedId) throw new Error("Missing unmatched fixture");
+    await db.testScenario.createMany({
+      data: ids.map((id, index) => ({
+        id,
+        projectId: mcpProjectId,
+        scenarioKey: `TMS-${1200 + index}`,
+        scenarioNumber: 1200 + index,
+        title:
+          index === 101 ? "No filter match" : `Filtered organization ${index}`,
+        createdById: actor,
+        contentMd: "",
+        contentMdHash: "",
+      })),
+    });
+    const catalog = createActionCatalog(actor);
+    async function call(
+      action: string,
+      args: Record<string, unknown>,
+      error = false,
+    ) {
+      const result = await executeAction(catalog, {
+        actionId: `testportal-${action}`,
+        arguments: { projectId: mcpProjectId, ...args },
+      });
+      expect(result.isError === true).toBe(error);
+      const content = result.content[0];
+      if (content?.type !== "text")
+        throw new Error("Expected MCP text response");
+      return error ? content.text : JSON.parse(content.text);
+    }
+    const folder = await call("create-test-scenario-folder", {
+      name: "Filtered destination",
+    });
+    const suite = await call("create-test-suite", {
+      name: "Filtered membership",
+    });
+    const filters = { search: "Filtered organization" };
+    const hit = await call("list-test-scenarios", { ...filters, limit: 100 });
+    expect(hit).toMatchObject({ total: 101, totalPages: 2 });
+    const move = "move-test-scenarios-to-folder";
+    await call(move, { filters, folderId: randomUUID() }, true);
+    expect(
+      await db.testScenario.count({
+        where: { id: { in: ids }, folderId: { not: null } },
+      }),
+    ).toBe(0);
+    await call(
+      move,
+      { filters, scenarioIds: ids.slice(-1), folderId: folder.id },
+      true,
+    );
+    expect(await call(move, { filters, folderId: folder.id })).toEqual({
+      moved: hit.total,
+    });
+    expect(
+      await db.testScenario.findUnique({ where: { id: unmatchedId } }),
+    ).toMatchObject({ folderId: null });
+    expect(
+      await call("add-test-suite-members", {
+        suiteId: suite.id,
+        filters: { folderId: folder.id },
+      }),
+    ).toHaveLength(hit.total);
+    expect(
+      await call("remove-test-suite-members", {
+        suiteId: suite.id,
+        filters: { suiteId: suite.id, ...filters },
+      }),
+    ).toEqual([]);
+    expect(
+      await call("add-test-suite-members", {
+        suiteId: suite.id,
+        scenarioIds: [unmatchedId],
+      }),
+    ).toMatchObject([{ testScenarioId: unmatchedId }]);
   });
   test("concurrent creates, project scope, stable rename and denied writes", async () => {
     const project = path(projectId);

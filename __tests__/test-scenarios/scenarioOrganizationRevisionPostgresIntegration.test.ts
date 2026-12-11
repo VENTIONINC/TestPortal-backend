@@ -172,7 +172,11 @@ describePostgres("organization scenario revisions", () => {
     const top = await service.createFolder({ projectId, name: `Top ${randomUUID()}` });
     const middle = await service.createFolder({ projectId, name: "Middle", parentId: top.id });
     const lower = await service.createFolder({ projectId, name: "Lower", parentId: middle.id });
-    await service.updateFolder({ projectId, folderId: parent.id, parentId: lower.id });
+    // A legacy tree can already contain a fourth level.
+    await dbClient.testScenarioFolder.update({
+      where: { id: parent.id },
+      data: { parentId: lower.id },
+    });
     await expect(service.restoreFolderDeletion({ projectId, restoreData: snapshot.restoreData, updatedById: userId })).rejects.toMatchObject({ status: 409 });
     expect(await dbClient.testScenarioFolder.count({ where: { id: { in: [root.id, child.id] } } })).toBe(0);
   });

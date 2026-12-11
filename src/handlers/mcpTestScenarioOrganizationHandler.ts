@@ -2,6 +2,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { testScenarioOrganizationService as service } from "@/services/testScenarioOrganizationService";
+import type { ScenarioSelection } from "@/services/testScenarioService";
+
+type ActorScope = { projectId: string; updatedById?: string };
+type MembershipSelection = ActorScope & ScenarioSelection & { suiteId: string };
+
+function changeMembers(
+  { scenarioIds, filters, ...input }: MembershipSelection,
+  operation: "add" | "remove",
+) {
+  return scenarioIds
+    ? service.mutateMembers({ ...input, scenarioIds, operation })
+    : service.mutateFilteredMembers({ ...input, operation }, { filters });
+}
 
 export const mcpTestScenarioOrganizationHandler = {
   listFolders: (input: { projectId: string }) =>
@@ -14,10 +27,16 @@ export const mcpTestScenarioOrganizationHandler = {
     const { deleted } = await service.deleteFolder(input);
     return { deleted };
   },
-  async moveScenarios(
-    input: Parameters<typeof service.moveScenarios>[0],
-  ): Promise<{ moved: number }> {
-    const { moved } = await service.moveScenarios(input);
+  async moveScenarios({
+    scenarioIds,
+    filters,
+    ...input
+  }: ActorScope & ScenarioSelection & { folderId: string | null }): Promise<{
+    moved: number;
+  }> {
+    const { moved } = scenarioIds
+      ? await service.moveScenarios({ ...input, scenarioIds })
+      : await service.moveFilteredScenarios(input, { filters });
     return { moved };
   },
   listSuites: (input: { projectId: string }) =>
@@ -30,17 +49,7 @@ export const mcpTestScenarioOrganizationHandler = {
     input: { projectId: string; suiteId: string },
     updatedById?: string,
   ) => service.deleteSuite(input.projectId, input.suiteId, updatedById),
-  addMembers: (input: {
-    projectId: string;
-    suiteId: string;
-    scenarioIds: string[];
-    updatedById?: string;
-  }) => service.mutateMembers({ ...input, operation: "add" }),
-  removeMembers: (input: {
-    projectId: string;
-    suiteId: string;
-    scenarioIds: string[];
-    updatedById?: string;
-  }) => service.mutateMembers({ ...input, operation: "remove" }),
+  addMembers: (input: MembershipSelection) => changeMembers(input, "add"),
+  removeMembers: (input: MembershipSelection) => changeMembers(input, "remove"),
   reorderMembers: service.reorderMembers,
 };

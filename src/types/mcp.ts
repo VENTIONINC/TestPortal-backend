@@ -41,6 +41,7 @@ export interface MCPToolResponse {
     text: string;
   }>;
   isError?: boolean;
+  structuredContent?: Record<string, unknown>;
 }
 
 // Error Analysis Types (for MCP error analyzer tool)
