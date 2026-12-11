@@ -2,9 +2,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { mcpManualTestRunHandler as handler } from "@/handlers/mcpManualTestRunHandler";
-import { createMcpTool, createSuccessResponse } from "@/mcp/helpers/mcpHelpers";
+import getLogger from "@/lib/logger";
+import {
+  createErrorResponse,
+  createMcpTool,
+  createSuccessResponse,
+} from "@/mcp/helpers/mcpHelpers";
 import * as schemas from "@/mcp/schemas/manualTestRunSchemas";
 import type { MCPToolSchema } from "@/types";
+import {
+  ManualTestRunConflictError,
+  ManualTestRunNotFoundError,
+  ManualTestRunRemovalConfirmationError,
+  ManualTestRunValidationError,
+} from "@/types/manualTestRuns";
+
+const logger = getLogger("mcp-manual-test-runs");
 
 const action = <T>(
   name: string,
@@ -16,7 +29,27 @@ const action = <T>(
     name,
     description,
     schema,
-    async (params: T) => createSuccessResponse(await run(params)),
+    async (params: T) => {
+      try {
+        return createSuccessResponse(await run(params));
+      } catch (error) {
+        if (error instanceof ManualTestRunRemovalConfirmationError) {
+          return createErrorResponse(name, error, {
+            code: error.code,
+            removedResultCounts: error.removedResultCounts,
+          });
+        }
+        if (
+          error instanceof ManualTestRunValidationError ||
+          error instanceof ManualTestRunNotFoundError ||
+          error instanceof ManualTestRunConflictError
+        ) {
+          return createErrorResponse(name, error);
+        }
+        logger.error(`Unexpected error in ${name}`, error);
+        return createErrorResponse(name, "Internal server error");
+      }
+    },
     name,
   );
 
@@ -46,7 +79,45 @@ export const createUpdateManualTestRunResultTool = (actorId: string) =>
       handler.updateResult(params, actorId),
   );
 
+export const createReopenManualTestRunTool = (actorId: string) =>
+  action(
+    "testportal-reopen-manual-test-run",
+    "Reopen a completed manual run. Preserves scenario snapshots, their order, results, evidence, and assignees.",
+    schemas.getManualTestRunSchema,
+    (params: schemas.GetManualTestRunInput) => handler.reopen(params, actorId),
+  );
+
+const bulkSelectionDescription =
+  "Supply either snapshot scenarioIds or filters (search by title/key, results, folderPaths, assigneeIds, tagIds). Filters match across pages. Null selects unfiled folders or unassigned scenarios.";
+
+export const createBulkManualRunResultsTool = (actorId: string) =>
+  action(
+    "testportal-bulk-update-manual-test-run-scenario-results",
+    `Set the result on matching scenarios in an active run with session actor attribution. ${bulkSelectionDescription}`,
+    schemas.bulkUpdateManualRunResultsSchema,
+    (params: schemas.BulkUpdateManualRunResultsInput) =>
+      handler.bulkResults(params, actorId),
+  );
+
 export const manualTestRunTools = [
+  action(
+    "testportal-list-manual-test-run-scenarios",
+    "List run snapshots with live source tags, contextual tag counts and whole-run progress. Supports search, results, folderPaths, assigneeIds and tagIds with pagination.",
+    schemas.listManualRunScenariosSchema,
+    handler.listScenarios,
+  ),
+  action(
+    "testportal-reorder-manual-test-run-scenarios",
+    "Reorder an active run. Supply every current snapshot scenario ID exactly once, in the desired order.",
+    schemas.reorderManualRunScenariosSchema,
+    handler.reorder,
+  ),
+  action(
+    "testportal-bulk-update-manual-test-run-scenario-assignees",
+    `Set the assignee on matching scenarios in an active run. Supply an active user UUID or null to unassign. ${bulkSelectionDescription}`,
+    schemas.bulkUpdateManualRunAssigneesSchema,
+    handler.bulkAssignees,
+  ),
   action(
     "testportal-get-manual-test-run",
     "Read the saved run and its scenario and step snapshots.",
@@ -54,10 +125,34 @@ export const manualTestRunTools = [
     handler.get,
   ),
   action(
+    "testportal-delete-manual-test-run",
+    "Permanently delete an active or completed manual run and its execution history. Preserves the source catalog scenarios and suites.",
+    schemas.getManualTestRunSchema,
+    handler.delete,
+  ),
+  action(
+    "testportal-update-manual-test-run-scenario-evidence",
+    "Set or clear executionComment and defectReference on an active run scenario snapshot. Null clears a field, and omission preserves it.",
+    schemas.updateManualTestRunScenarioEvidenceSchema,
+    handler.updateEvidence,
+  ),
+  action(
     "testportal-update-manual-test-run",
-    "Update the run title, source scenario IDs and environment properties. Supply the full desired sets. Omitting an existing source ID removes its saved snapshot.",
+    "Update the run title, full desired source scenario IDs and environment properties. Removing snapshots with recorded results requires confirmResultRemoval: true. Returns removedResultCounts by status.",
     schemas.updateManualTestRunSchema,
     handler.update,
+  ),
+  action(
+    "testportal-add-manual-test-run-scenarios",
+    "Append untested scenarios to an active run in the supplied order. Use project source scenario IDs. Already included scenarios retain their snapshots.",
+    schemas.addManualTestRunScenariosSchema,
+    handler.addScenarios,
+  ),
+  action(
+    "testportal-remove-manual-test-run-scenarios",
+    "Remove run scenario snapshot IDs from an active run, keeping at least one scenario. Recorded results require confirmResultRemoval: true. Returns removedResultCounts by status.",
+    schemas.removeManualTestRunScenariosSchema,
+    handler.removeScenarios,
   ),
   action(
     "testportal-update-manual-test-run-step",

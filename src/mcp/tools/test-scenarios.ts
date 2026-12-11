@@ -10,6 +10,7 @@ import {
   deleteTestScenarioSchema,
   getTestScenarioSchema,
   listTestScenariosSchema,
+  listTestSuiteScenariosSchema,
   updateTestScenarioSchema,
   updateTestScenarioStepSchema,
   reorderTestScenarioStepsSchema,
@@ -31,7 +32,7 @@ import type {
 export const createTestScenarioTool = (createdById: string) =>
   createMcpTool(
     "create-test-scenario",
-    "Create a project-scoped Test Scenario with optional initial steps, low/medium/high priority and an absolute HTTP(S) related issue URL. The authenticated user is the creator. Omitted priority defaults to medium. The response includes the generated project-local TMS-N key and ordered steps. Omit scenarioKey and supply a non-null priority if choosing one. Other omitted metadata defaults to null.",
+    "Create a project-scoped Test Scenario with optional initial steps, tags, low/medium/high priority and an absolute HTTP(S) related issue URL. Each tag selector contains tagId or name. The authenticated user is the creator. Omitted priority defaults to medium. The response includes the generated project-local TMS-N key and ordered steps. Omit scenarioKey and supply a non-null priority if choosing one. Other omitted metadata defaults to null.",
     createTestScenarioSchema,
     async (
       params: import("@/schemas/testScenarioSchemas").CreateTestScenarioInput,
@@ -46,6 +47,18 @@ export const createTestScenarioTool = (createdById: string) =>
     "creating Test Scenario",
   );
 
+export const createCloneTestScenarioTool = (actorId: string) =>
+  createMcpTool(
+    "clone-test-scenario",
+    "Clone a project scenario with a new key and independent step IDs. Copies its folder, structured fields, ticket link, tags and suite memberships.",
+    deleteTestScenarioSchema,
+    async (params: TestScenarioMcpDeleteParams) =>
+      createSuccessResponse(
+        await mcpTestScenarioHandler.cloneScenario(params, actorId),
+      ),
+    "cloning Test Scenario",
+  );
+
 export const listTestScenarios = createMcpTool(
   "list-test-scenarios",
   "List test cases (Test Scenarios) for a project and return lightweight summaries. Global search and the independent scenarioKey, title, details, folder-path, and creator-name/email filters are combined before sorting and pagination using case-insensitive literal substring matching. The folder text filter matches the complete displayed path or Unfiled; folderId accepts a UUID or unfiled, includes descendants by default, and includeDescendants=false restricts to direct assignments. suiteId selects suite members. Resolve author names using the createdBy text filter, then pass createdById or createdByIds. Use priority to match one or more comma-separated values. Whitespace-only text filters are ignored. sortField supports scenarioKey, title, details, folder, createdBy, createdAt, and updatedAt; sortDirection defaults to desc. With no new sort, default ordering is createdAt DESC then id DESC. Legacy sort presets remain supported but cannot be combined with sortField. Filtering happens before pagination and totals count all matches. Markdown is available from testportal-get-test-scenario.",
@@ -55,6 +68,17 @@ export const listTestScenarios = createMcpTool(
     return createSuccessResponse(scenarios);
   },
   "listing Test Scenarios",
+);
+
+export const listTestSuiteScenarios = createMcpTool(
+  "list-test-suite-scenarios",
+  "Read a suite's scenario table with current tags and contextual tagCounts. Use the same search, tag, organization, author and column filters as list-test-scenarios. Default ordering is suite member order.",
+  listTestSuiteScenariosSchema,
+  async (params: TestScenarioMcpListParams) =>
+    createSuccessResponse(
+      await mcpTestScenarioHandler.listTestScenarios(params),
+    ),
+  "listing Test Suite scenarios",
 );
 
 export const getTestScenario = createMcpTool(
@@ -68,15 +92,17 @@ export const getTestScenario = createMcpTool(
   "fetching Test Scenario",
 );
 
-export const createUpdateTestScenarioTool = (actorId?: string) =>
+export const createUpdateTestScenarioTool = (actorId: string) =>
   createMcpTool(
     "update-test-scenario",
-    "Partially update structured fields on a project-scoped Test Scenario. At least one editable field is required; Omission preserves fields. Use null only for nullable fields. Priority accepts low, medium, or high. Use dedicated actions to edit steps, and omit the generated scenarioKey and Markdown.",
+    "Partially update structured fields or replace tags on a project-scoped Test Scenario. An empty tags array clears assignments and omission preserves them. Provide at least one editable field. Use null for nullable fields. Use dedicated actions to edit steps, and omit the generated scenarioKey and Markdown.",
     updateTestScenarioSchema,
-    async (params: TestScenarioMcpUpdateParams): Promise<MCPToolResponse> => {
+    async (
+      params: Omit<TestScenarioMcpUpdateParams, "actorId">,
+    ): Promise<MCPToolResponse> => {
       const scenario = await mcpTestScenarioHandler.updateTestScenario({
         ...params,
-        ...(actorId ? { actorId } : {}),
+        actorId,
       });
       return createSuccessResponse(scenario);
     },
@@ -93,9 +119,6 @@ export const deleteTestScenario = createMcpTool(
   },
   "deleting Test Scenario",
 );
-
-// Unbound definition retained for schema/documentation consumers; runtime binds auth.
-export const updateTestScenario = createUpdateTestScenarioTool();
 
 const stepAction = <T extends { actorId?: string | undefined }>(
   name: string,

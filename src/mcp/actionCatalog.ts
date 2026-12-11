@@ -27,7 +27,9 @@ import {
 import { getSpecById, listSpecs } from "@/mcp/tools/specs";
 import {
   createTestScenarioTool,
+  createCloneTestScenarioTool,
   listTestScenarios,
+  listTestSuiteScenarios,
   getTestScenario,
   createUpdateTestScenarioTool,
   deleteTestScenario,
@@ -39,6 +41,8 @@ import {
 import {
   createStartManualTestRunTool,
   createCompleteManualTestRunTool,
+  createReopenManualTestRunTool,
+  createBulkManualRunResultsTool,
   createUpdateManualTestRunResultTool,
   manualTestRunTools,
 } from "@/mcp/tools/manual-test-runs";
@@ -48,6 +52,7 @@ import {
 } from "@/mcp/tools/manual-run-environment-profiles";
 
 import { createOrganizationTools } from "@/mcp/tools/test-scenario-organization";
+import { createScenarioTagTools } from "@/mcp/tools/scenario-tags";
 import {
   listTestScenarioSpecLinks,
   addTestScenarioSpecLink,
@@ -89,7 +94,9 @@ export const createActionCatalog = (
     addTestScenarioSpecLink,
     removeTestScenarioSpecLink,
     createTestScenarioTool(userId),
+    createCloneTestScenarioTool(userId),
     listTestScenarios,
+    listTestSuiteScenarios,
     getTestScenario,
     createUpdateTestScenarioTool(userId),
     deleteTestScenario,
@@ -99,11 +106,14 @@ export const createActionCatalog = (
     createReorderTestScenarioStepsTool(userId),
     createStartManualTestRunTool(userId),
     createCompleteManualTestRunTool(userId),
+    createReopenManualTestRunTool(userId),
+    createBulkManualRunResultsTool(userId),
     createUpdateManualTestRunResultTool(userId),
     ...manualTestRunTools,
     createProfileTool(userId),
     ...profileTools,
     ...createOrganizationTools(userId),
+    ...createScenarioTagTools(userId),
   ];
   const catalog = indexActions(tools);
   for (const id of catalog.keys()) actionAreas(id);

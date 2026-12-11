@@ -7,6 +7,9 @@ import {
   ManualTestRunNotFoundError,
   ManualTestRunValidationError,
   type BulkUpdateManualTestRunScenariosParams,
+  type ChangeManualTestRunMembershipParams,
+  type ManualTestRunMembershipResponse,
+  type ManualTestRunRemovalConfirmation,
   type ManualTestRunResponse,
   type ReorderManualTestRunScenariosParams,
   type UpdateManualTestRunScenarioAssigneeParams,
@@ -58,10 +61,10 @@ function validateKeys(input: object, allowed: readonly string[]): void {
     throw new ManualTestRunValidationError(`Unknown field '${unknownKey}'`);
 }
 
-async function requireResult(
-  promise: Promise<ManualTestRunResponse | null>,
+async function requireResult<T extends ManualTestRunResponse>(
+  promise: Promise<T | null>,
   runId: string,
-): Promise<ManualTestRunResponse> {
+): Promise<T> {
   const run = await promise;
   if (!run) {
     throw new ManualTestRunNotFoundError(
@@ -129,7 +132,8 @@ export const manualTestRunMutationService = {
 
   async updateDetails(
     params: UpdateManualTestRunDetailsParams,
-  ): Promise<ManualTestRunResponse> {
+    ...confirmation: [ManualTestRunRemovalConfirmation?]
+  ): Promise<ManualTestRunMembershipResponse> {
     validateKeys(params, [
       "projectId",
       "runId",
@@ -157,10 +161,37 @@ export const manualTestRunMutationService = {
         );
     });
     return await requireResult(
-      manualTestRunMutationModel.updateDetails({
-        ...params,
-        title: params.title.trim(),
-      }),
+      manualTestRunMutationModel.updateDetails(
+        { ...params, title: params.title.trim() },
+        ...confirmation,
+      ),
+      params.runId,
+    );
+  },
+
+  async addScenarios(
+    params: ChangeManualTestRunMembershipParams,
+  ): Promise<ManualTestRunResponse> {
+    validateIds(params.projectId, params.runId);
+    validateScenarioIds(params.scenarioIds);
+    return await requireResult(
+      manualTestRunMutationModel.changeMembership(params, "add"),
+      params.runId,
+    );
+  },
+
+  async removeScenarios(
+    params: ChangeManualTestRunMembershipParams,
+    confirmation: ManualTestRunRemovalConfirmation,
+  ): Promise<ManualTestRunMembershipResponse> {
+    validateIds(params.projectId, params.runId);
+    validateScenarioIds(params.scenarioIds);
+    return await requireResult(
+      manualTestRunMutationModel.changeMembership(
+        params,
+        "remove",
+        confirmation,
+      ),
       params.runId,
     );
   },
@@ -221,12 +252,17 @@ export const manualTestRunMutationService = {
       "projectId",
       "runId",
       "scenarioIds",
+      "filters",
       "result",
       "assigneeId",
       "resultById",
     ]);
     validateIds(params.projectId, params.runId);
-    validateScenarioIds(params.scenarioIds);
+    if ((params.scenarioIds === undefined) === (params.filters === undefined)) {
+      throw new ManualTestRunValidationError("Specify scenarioIds or filters");
+    }
+    if (params.scenarioIds !== undefined)
+      validateScenarioIds(params.scenarioIds);
     const hasResult = params.result !== undefined;
     const hasAssignee = Object.hasOwn(params, "assigneeId");
     if (!hasResult && !hasAssignee) {

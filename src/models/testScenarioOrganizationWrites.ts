@@ -563,24 +563,25 @@ export async function restoreSuiteMove(input: RestoreSuiteMoveInput): Promise<{
 
 async function mutateMembers(
   input: MutateSuiteMembersInput,
+  tx?: Prisma.TransactionClient,
 ): Promise<TestSuiteMember[]> {
-  return await withScenarioTransaction(async (tx) => {
+  const mutate = async (tx: Prisma.TransactionClient) => {
     await requireOrganizationActor(tx, input.updatedById);
 
     await lockScenarios(tx, input.projectId, input.scenarioIds);
     await lockSuites(tx, input.projectId, [input.suiteId]);
 
     const suite = { id: input.suiteId };
-    const memberships = await tx.testSuiteMember.findMany({
-      where: { suiteId: suite.id, testScenarioId: { in: input.scenarioIds } },
-      select: { testScenarioId: true },
-    });
-    const existingIds = memberships.map((m) => m.testScenarioId);
+    const existing = await readOrderedMembers(tx, suite.id);
+    const existingIds = new Set(existing.map((m) => m.testScenarioId));
     const changedIds = input.scenarioIds.filter((id) =>
-      input.operation === "add"
-        ? !existingIds.includes(id)
-        : existingIds.includes(id),
+      input.operation === "add" ? !existingIds.has(id) : existingIds.has(id),
     );
+    if (
+      input.operation === "add" &&
+      existing.length + changedIds.length > 10_000
+    )
+      throw invalid("Resulting membership exceeds 10000 scenarios");
 
     await advanceScenarioRevisions(
       tx,
@@ -592,24 +593,21 @@ async function mutateMembers(
       await tx.testSuiteMember.deleteMany({
         where: {
           suiteId: suite.id,
-          testScenarioId: { in: input.scenarioIds },
+          testScenarioId: { in: changedIds },
         },
       });
     } else {
-      const existing = await tx.testSuiteMember.findMany({
-        where: { suiteId: suite.id },
-        orderBy: { position: "asc" },
-      });
-      if (existing.length + changedIds.length > 10_000)
-        throw invalid("Resulting membership exceeds 10000 scenarios");
-      let next =
+      const next =
         existing.reduce((max, member) => Math.max(max, member.position), -1) +
         1;
-      for (const id of input.scenarioIds)
-        if (!existing.some((member) => member.testScenarioId === id))
-          await tx.testSuiteMember.create({
-            data: { suiteId: suite.id, testScenarioId: id, position: next++ },
-          });
+      await createMembers(
+        tx,
+        suite.id,
+        changedIds.map((scenarioId, index) => ({
+          scenarioId,
+          position: next + index,
+        })),
+      );
     }
     if (changedIds.length)
       await tx.testSuite.update({
@@ -620,7 +618,8 @@ async function mutateMembers(
       where: { suiteId: suite.id },
       orderBy: { position: "asc" },
     });
-  });
+  };
+  return tx ? await mutate(tx) : await withScenarioTransaction(mutate);
 }
 
 async function reorderMembers(
@@ -929,12 +928,15 @@ async function restoreFolderDeletion(input: {
   });
 }
 
-async function moveScenarios(input: {
-  projectId: string;
-  scenarioIds: string[];
-  folderId: string | null;
-  updatedById?: string;
-}): Promise<{
+async function moveScenarios(
+  input: {
+    projectId: string;
+    scenarioIds: string[];
+    folderId: string | null;
+    updatedById?: string;
+  },
+  tx?: Prisma.TransactionClient,
+): Promise<{
   moved: number;
   restoreData: Array<{
     scenarioId: string;
@@ -943,7 +945,7 @@ async function moveScenarios(input: {
     expectedRevision: number;
   }>;
 }> {
-  return await withScenarioTransaction(async (tx) => {
+  const move = async (tx: Prisma.TransactionClient) => {
     await requireOrganizationActor(tx, input.updatedById);
 
     await lockScenarios(tx, input.projectId, input.scenarioIds);
@@ -1003,7 +1005,8 @@ async function moveScenarios(input: {
           expectedRevision: after.find((a) => a.id === s.id)?.revision ?? 0,
         })),
     };
-  });
+  };
+  return tx ? await move(tx) : await withScenarioTransaction(move);
 }
 
 async function restoreScenarioFolders(input: {

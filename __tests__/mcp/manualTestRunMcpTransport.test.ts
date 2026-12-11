@@ -13,6 +13,7 @@ import { generateMcpToken } from "@/lib/mcp-token";
 import { jsonBodyParser } from "@/middleware/json-body";
 import { userModel } from "@/models/userModel";
 import { testUuid } from "@/test-utils/testUuid";
+import { ManualTestRunNotFoundError } from "@/types/manualTestRuns";
 
 const credentials = new Map<string, string>();
 const issueFixtureToken = (id: string, secret: string) => {
@@ -480,8 +481,27 @@ describe("manual run Streamable HTTP MCP transport", () => {
     expect(mockStart).not.toHaveBeenCalled();
   });
 
+  it("hides unexpected service errors from the MCP client", async () => {
+    mockGet.mockRejectedValueOnce(new Error("Internal database query details"));
+
+    const response = await callAction(client, {
+      name: "testportal-get-manual-test-run",
+      arguments: { projectId, runId },
+    });
+
+    expect(response.isError).toBe(true);
+    expect(response.content).toEqual([
+      {
+        type: "text",
+        text: "Error testportal-get-manual-test-run: Internal server error",
+      },
+    ]);
+  });
+
   it("returns standard service errors and rejects unsupported history fields before service execution", async () => {
-    mockGet.mockRejectedValue(new Error("Manual test run not found"));
+    mockGet.mockRejectedValueOnce(
+      new ManualTestRunNotFoundError("Manual test run not found"),
+    );
 
     const serviceError = await callAction(client, {
       name: "testportal-get-manual-test-run",
@@ -490,7 +510,7 @@ describe("manual run Streamable HTTP MCP transport", () => {
     expect(serviceError.isError).toBe(true);
     const content = serviceError.content[0];
     expect(content?.type === "text" ? content.text : "").toContain(
-      "Error testportal-get-manual-test-run",
+      "Error testportal-get-manual-test-run: Manual test run not found",
     );
 
     const invalidHistory = await callAction(client, {

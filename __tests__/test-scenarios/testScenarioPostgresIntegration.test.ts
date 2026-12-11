@@ -1404,6 +1404,82 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     await expectProjectionConsistency(persisted);
   });
 
+  it.each(["REST", "MCP"] as const)("enforces folder depth through %s", async (transport) => {
+    const app = express();
+    app.use(express.json());
+    app.use("/api", organizationRouter);
+    const token = jwtService.generateAccessToken({
+      userId,
+      email: `test-scenario-postgres-${userId}@example.test`,
+    });
+    const api = request(app);
+    const catalog = createActionCatalog(userId);
+    async function call(
+      operation: "create" | "update" | "list",
+      args: Record<string, unknown> = {},
+      folderId?: string,
+      valid = true,
+    ) {
+      if (transport === "MCP") {
+        const action = operation === "list"
+          ? "testportal-list-test-scenario-folders"
+          : `testportal-${operation}-test-scenario-folder`;
+        const result = await executeAction(catalog, {
+          actionId: action,
+          arguments: { projectId, ...args, ...(folderId ? { folderId } : {}) },
+        });
+        const first = result.content[0];
+        if (first?.type !== "text") throw new Error("Expected MCP text");
+        expect(result.isError === true).toBe(!valid);
+        if (!valid) {
+          expect(first.text).toContain("Folder depth cannot exceed three levels");
+          return;
+        }
+        return JSON.parse(first.text);
+      }
+
+      const path = "/api/v2/test-scenario-folders";
+      const response = operation === "create"
+        ? api.post(path).send({ projectId, ...args })
+        : operation === "update"
+          ? api.patch(`${path}/${folderId}`).query({ projectId }).send(args)
+          : api.get(path).query({ projectId });
+      return (await response
+        .set("Authorization", `Bearer ${token}`)
+        .expect(valid ? (operation === "create" ? 201 : 200) : 400)).body;
+    }
+
+    const root = await call("create", { name: "Root" });
+    const child = await call("create", { name: "Child", parentId: root.id });
+    const third = await call("create", { name: "Third", parentId: child.id });
+    expect(third.parentId).toBe(child.id);
+    await call("create", { name: "Fourth", parentId: third.id }, undefined, false);
+
+    const moving = await call("create", { name: "Moving" });
+    const descendant = await call("create", { name: "Descendant", parentId: moving.id });
+    await call("update", { parentId: child.id }, moving.id, false);
+    expect(await call("update", { parentId: root.id }, moving.id)).toMatchObject({
+      parentId: root.id,
+    });
+
+    const legacy = await dbClient.testScenarioFolder.create({
+      data: { projectId, name: "Legacy fourth", parentId: third.id },
+    });
+    expect(await call("update", {
+      name: "Still readable",
+      parentId: third.id,
+    }, legacy.id)).toMatchObject({ name: "Still readable", parentId: third.id });
+    expect(await call("list")).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: root.id, children: expect.arrayContaining([
+        expect.objectContaining({ id: child.id, children: [expect.objectContaining({
+          id: third.id,
+          children: [expect.objectContaining({ id: legacy.id, name: "Still readable" })],
+        })] }),
+        expect.objectContaining({ id: moving.id, children: [expect.objectContaining({ id: descendant.id })] }),
+      ]) }),
+    ]));
+  });
+
   it("executes organization workflows and list filters through the MCP catalog", async () => {
     const catalog = createActionCatalog(otherUserId);
     const call = async (actionId: string, args: Record<string, unknown>) => {
@@ -1419,9 +1495,14 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       };
     };
 
+    const folderDescription = "Checkout scenarios for Payments";
     const root = (
-      await call("create-test-scenario-folder", { name: "MCP root" })
+      await call("create-test-scenario-folder", {
+        name: "MCP root",
+        description: `  ${folderDescription}  `,
+      })
     ).data;
+    expect(root.description).toBe(folderDescription);
     const child = (
       await call("create-test-scenario-folder", {
         name: "Child",
@@ -1429,18 +1510,19 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       })
     ).data;
 
-    const folderDescription = "Checkout scenarios for Payments";
-    await organization.updateFolder({
-      projectId,
-      folderId: root.id,
-      description: folderDescription,
-    });
     expect((await call("list-test-scenario-folders", {})).data).toMatchObject([
       {
         id: root.id,
         description: folderDescription,
         children: [{ id: child.id, description: null }],
       },
+    ]);
+    expect((await call("update-test-scenario-folder", {
+      folderId: root.id,
+      description: null,
+    })).data).toMatchObject({ description: null });
+    expect((await call("list-test-scenario-folders", {})).data).toMatchObject([
+      { id: root.id, description: null },
     ]);
     expect(
       (
@@ -1855,9 +1937,7 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     expect(tree.find(({ id }) => id === root.id)?.children.map(({ id }) => id)).toEqual([billing.id, child.id]);
     await expect(organization.updateFolder({ projectId, folderId: root.id, parentId: child.id })).rejects.toMatchObject({ status: 400 });
     const level3 = await organization.createFolder({ projectId, name: "Level 3", parentId: child.id });
-    const level4 = await organization.createFolder({ projectId, name: "Level 4", parentId: level3.id });
-    const level5 = await organization.createFolder({ projectId, name: "Level 5", parentId: level4.id });
-    await expect(organization.createFolder({ projectId, name: "Too deep", parentId: level5.id })).rejects.toMatchObject({ status: 400 });
+    await expect(organization.createFolder({ projectId, name: "Level 4", parentId: level3.id })).rejects.toMatchObject({ status: 400 });
     const foreignParent = await organization.createFolder({ projectId: otherProjectId, name: "Foreign parent" });
     await expect(organization.createFolder({ projectId, name: "Cross-project child", parentId: foreignParent.id })).rejects.toMatchObject({ status: 404 });
     const first = await createScenario({ title: "Login" });

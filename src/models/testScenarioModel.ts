@@ -3,6 +3,7 @@
 
 import type { TestScenarioStep } from "@prisma/client";
 import { Prisma } from "@prisma/client";
+import { changeScenarioTags } from "@/models/scenarioTagAssignment";
 import { dbClient } from "@/prisma/client";
 import {
   hashTestScenarioMarkdown,
@@ -518,6 +519,37 @@ function contentCreateData(
 }
 
 export const testScenarioModel = {
+  async clone(
+    projectId: string,
+    sourceId: string,
+    createdById: string,
+  ): Promise<TestScenarioResponse | null> {
+    return await withScenarioTransaction(async (tx) => {
+      const source = await findAggregate(tx, sourceId, projectId);
+      if (!source) return null;
+      return await testScenarioModel.create(
+        {
+          projectId,
+          createdById,
+          title: source.title,
+          folderId: source.folderId,
+          details: source.details ?? undefined,
+          preconditions: source.preconditions ?? undefined,
+          testData: source.testData ?? undefined,
+          priority: source.priority,
+          relatedIssueUrl: source.relatedIssueUrl,
+          steps: source.steps.map(({ action, expectedResult }) => ({
+            action,
+            expectedResult: expectedResult ?? undefined,
+          })),
+          tagIds: source.tagAssignments.map(({ tag }) => tag.id),
+          suiteIds: source.suiteMemberships.map(({ suiteId }) => suiteId),
+        },
+        tx,
+      );
+    });
+  },
+
   async create(
     data: CreateTestScenarioData,
     tx?: Prisma.TransactionClient,
@@ -580,6 +612,12 @@ export const testScenarioModel = {
             projectId: data.projectId,
             scenarioId: scenario.id,
           })),
+        });
+      }
+      if (data.tags !== undefined) {
+        await changeScenarioTags(client, data.projectId, scenario.id, {
+          tags: data.tags,
+          operation: "set",
         });
       }
       if (data.suiteIds !== undefined || data.newSuites !== undefined) {
@@ -733,17 +771,22 @@ export const testScenarioModel = {
     );
   },
 
-  async resolveSelection(params: SummaryListParams): Promise<string[]> {
-    return await dbClient.$transaction(
-      async (transaction) => {
-        const predicate = await buildSummaryPredicate(transaction, params);
-        const rows = await transaction.$queryRaw<Array<{ id: string }>>(
-          Prisma.sql`${predicate.folderCte} SELECT s."id" ${predicate.from} WHERE ${predicate.where} ORDER BY s."id" ASC`,
-        );
-        return [...new Set(rows.map(({ id }) => id))];
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
-    );
+  async resolveSelection(
+    params: SummaryListParams,
+    tx?: Prisma.TransactionClient,
+  ): Promise<string[]> {
+    const resolve = async (transaction: Prisma.TransactionClient) => {
+      const predicate = await buildSummaryPredicate(transaction, params);
+      const rows = await transaction.$queryRaw<Array<{ id: string }>>(
+        Prisma.sql`${predicate.folderCte} SELECT s."id" ${predicate.from} WHERE ${predicate.where} ORDER BY s."id" ASC`,
+      );
+      return [...new Set(rows.map(({ id }) => id))];
+    };
+    return tx
+      ? await resolve(tx)
+      : await dbClient.$transaction(resolve, {
+          isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+        });
   },
 
   async listScenarioAuthors(
@@ -831,9 +874,10 @@ export const testScenarioModel = {
   async folderBelongsToProject(
     folderId: string,
     projectId: string,
+    tx?: Prisma.TransactionClient,
   ): Promise<boolean> {
     return (
-      (await dbClient.testScenarioFolder.findFirst({
+      (await (tx ?? dbClient).testScenarioFolder.findFirst({
         where: { id: folderId, projectId },
         select: { id: true },
       })) !== null
@@ -843,9 +887,10 @@ export const testScenarioModel = {
   async suiteBelongsToProject(
     suiteId: string,
     projectId: string,
+    tx?: Prisma.TransactionClient,
   ): Promise<boolean> {
     return (
-      (await dbClient.testSuite.findFirst({
+      (await (tx ?? dbClient).testSuite.findFirst({
         where: { id: suiteId, projectId },
         select: { id: true },
       })) !== null
@@ -895,6 +940,9 @@ export const testScenarioModel = {
         )
           throw new TestScenarioConflictError();
         await validateScenarioFolder(client, projectId, data.folderId);
+        if (data.tagChange) {
+          await changeScenarioTags(client, projectId, id, data.tagChange);
+        }
         const stepsChanged =
           data.steps !== undefined &&
           (data.steps.length !== scenario.steps.length ||

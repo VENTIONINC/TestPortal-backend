@@ -3,11 +3,14 @@
 
 import { z } from "zod/v3";
 import { environment } from "@/mcp/schemas/manualRunEnvironmentProfileSchemas";
-import { MANUAL_TEST_RUN_SCENARIO_RESULTS } from "@/types/manualTestRuns";
+import {
+  MANUAL_TEST_RUN_SCENARIO_RESULTS,
+  MAX_MANUAL_RUN_SCENARIOS,
+} from "@/types/manualTestRuns";
 
 const uniqueScenarioIdsSchema = (maxItems: number) =>
   z
-    .array(z.string().uuid())
+    .array(z.string().uuid().toLowerCase())
     .min(1)
     .max(maxItems)
     .refine(
@@ -57,12 +60,102 @@ export const startManualTestRunSchema = z.union([
 ]);
 
 export const getManualTestRunSchema = z.object(runScope).strict();
+export const runScenarioFiltersSchema = z
+  .object({
+    search: z.string().trim().max(200).optional(),
+    results: z.array(manualRunResultValueSchema).optional(),
+    folderPaths: z.array(z.string().nullable()).optional(),
+    assigneeIds: z.array(z.string().uuid().toLowerCase().nullable()).optional(),
+    tagIds: z.array(z.string().uuid().toLowerCase()).optional(),
+  })
+  .strict();
+export const listManualRunScenariosSchema = z
+  .object({
+    ...runScope,
+    ...runScenarioFiltersSchema.shape,
+    page: z.number().int().min(1).default(1),
+    limit: z.number().int().min(1).max(100).default(25),
+  })
+  .strict();
+export type ListManualRunScenariosInput = z.infer<
+  typeof listManualRunScenariosSchema
+>;
+export const reorderManualRunScenariosSchema = z
+  .object({
+    ...runScope,
+    scenarioIds: uniqueScenarioIdsSchema(MAX_MANUAL_RUN_SCENARIOS),
+  })
+  .strict();
+const bulkRunSelection = {
+  ...runScope,
+  scenarioIds: uniqueScenarioIdsSchema(MAX_MANUAL_RUN_SCENARIOS).optional(),
+  filters: runScenarioFiltersSchema.optional(),
+};
+const exclusiveSelection = ({
+  scenarioIds,
+  filters,
+}: {
+  scenarioIds?: string[] | undefined;
+  filters?: unknown;
+}) => (scenarioIds === undefined) !== (filters === undefined);
+export const bulkUpdateManualRunResultsSchema = z
+  .object({ ...bulkRunSelection, result: manualRunResultValueSchema })
+  .strict()
+  .refine(exclusiveSelection, "Specify scenarioIds or filters");
+export const bulkUpdateManualRunAssigneesSchema = z
+  .object({ ...bulkRunSelection, assigneeId: z.string().uuid().nullable() })
+  .strict()
+  .refine(exclusiveSelection, "Specify scenarioIds or filters");
+export type ReorderManualRunScenariosInput = z.infer<
+  typeof reorderManualRunScenariosSchema
+>;
+export type BulkUpdateManualRunResultsInput = z.infer<
+  typeof bulkUpdateManualRunResultsSchema
+>;
+export type BulkUpdateManualRunAssigneesInput = z.infer<
+  typeof bulkUpdateManualRunAssigneesSchema
+>;
+export const updateManualTestRunScenarioEvidenceSchema = z
+  .object({
+    ...scenarioScope,
+    executionComment: z.string().max(10_000).nullable().optional(),
+    defectReference: z.string().max(2_000).nullable().optional(),
+  })
+  .strict()
+  .refine(
+    ({ executionComment, defectReference }) =>
+      executionComment !== undefined || defectReference !== undefined,
+    "At least one execution evidence field is required",
+  );
+export type UpdateManualTestRunScenarioEvidenceInput = z.infer<
+  typeof updateManualTestRunScenarioEvidenceSchema
+>;
+export const addManualTestRunScenariosSchema = z
+  .object({
+    ...runScope,
+    sourceScenarioIds: uniqueScenarioIdsSchema(MAX_MANUAL_RUN_SCENARIOS),
+  })
+  .strict();
+export type AddManualTestRunScenariosInput = z.infer<
+  typeof addManualTestRunScenariosSchema
+>;
+export const removeManualTestRunScenariosSchema = z
+  .object({
+    ...runScope,
+    scenarioIds: uniqueScenarioIdsSchema(MAX_MANUAL_RUN_SCENARIOS),
+    confirmResultRemoval: z.boolean().optional(),
+  })
+  .strict();
+export type RemoveManualTestRunScenariosInput = z.infer<
+  typeof removeManualTestRunScenariosSchema
+>;
 export const updateManualTestRunSchema = z
   .object({
     ...runScope,
     title: manualRunTitleSchema,
-    scenarioIds: uniqueScenarioIdsSchema(10_000),
+    scenarioIds: uniqueScenarioIdsSchema(MAX_MANUAL_RUN_SCENARIOS),
     environmentProperties: manualRunEnvironmentPropertiesSchema,
+    confirmResultRemoval: z.boolean().optional(),
   })
   .strict();
 export const updateManualTestRunStepSchema = z

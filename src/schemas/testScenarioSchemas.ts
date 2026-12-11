@@ -35,6 +35,9 @@ const commaSeparatedUuidSchema = (duplicateMessage: string) =>
 export const scenarioCreatorIdsFilterSchema = commaSeparatedUuidSchema(
   "Creator UUIDs must be unique",
 );
+export const scenarioTagIdsFilterSchema = commaSeparatedUuidSchema(
+  "Tag UUIDs must be unique",
+);
 
 export const testScenarioPrioritySchema = z.enum(["low", "medium", "high"]);
 export const testScenarioRelatedIssueUrlSchema = z
@@ -193,7 +196,7 @@ const testScenarioListQueryBaseSchema = z.object({
   limit: positiveIntegerQuerySchema(30, 100),
   search: z.string().trim().optional(),
   createdById: uuidSchema.optional(),
-  tagIds: commaSeparatedUuidSchema("Tag UUIDs must be unique").optional(),
+  tagIds: scenarioTagIdsFilterSchema.optional(),
   createdByIds: scenarioCreatorIdsFilterSchema.optional(),
   priority: z.string().regex(SCENARIO_PRIORITY_FILTER_PATTERN).optional(),
   sort: z.enum(TEST_SCENARIO_SORT_VALUES).optional(),

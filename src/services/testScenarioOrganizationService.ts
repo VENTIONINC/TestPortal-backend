@@ -13,6 +13,14 @@ import {
   testScenarioOrganizationWrites,
 } from "@/models/testScenarioOrganizationWrites";
 import { dbClient } from "@/prisma/client";
+import {
+  lockScenarios,
+  withScenarioTransaction,
+} from "@/models/testScenarioTransactions";
+import {
+  resolveScenarioIds,
+  type ScenarioSelection,
+} from "@/services/testScenarioService";
 import type {
   ChangeSuiteMembershipInput,
   MoveSuiteMembershipInput,
@@ -26,6 +34,13 @@ export { OrganizationError } from "@/models/testScenarioOrganizationErrors";
 
 const notFound = () => new OrganizationError("Resource not found", 404);
 const invalid = (message: string) => new OrganizationError(message, 400);
+const MAX_FOLDER_DEPTH = 3;
+
+function validateFolderDepth(depth: number): void {
+  if (depth > MAX_FOLDER_DEPTH) {
+    throw invalid("Folder depth cannot exceed three levels");
+  }
+}
 
 function validateMembershipSize(...scenarioIdLists: string[][]): void {
   if (scenarioIdLists.some((ids) => ids.length > 10_000)) {
@@ -41,6 +56,28 @@ async function requireProject(projectId: string): Promise<void> {
   if (!project) {
     throw notFound();
   }
+}
+
+async function getFolderLevel(
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  folderId: string,
+): Promise<number> {
+  let level = 0;
+  let currentId: string | null = folderId;
+  while (currentId) {
+    const folder: { parentId: string | null } | null =
+      await tx.testScenarioFolder.findFirst({
+        where: { id: currentId, projectId },
+        select: { parentId: true },
+      });
+    if (!folder) {
+      throw notFound();
+    }
+    level++;
+    currentId = folder.parentId;
+  }
+  return level;
 }
 
 async function descendants(
@@ -128,25 +165,12 @@ export const testScenarioOrganizationService = {
           throw notFound();
         }
         if (input.parentId) {
-          let depth = 1;
-          let parent = await tx.testScenarioFolder.findFirst({
-            where: { id: input.parentId, projectId: input.projectId },
-          });
-          if (!parent) {
-            throw notFound();
-          }
-          while (parent.parentId) {
-            depth++;
-            parent = await tx.testScenarioFolder.findFirst({
-              where: { id: parent.parentId, projectId: input.projectId },
-            });
-            if (!parent) {
-              throw notFound();
-            }
-          }
-          if (depth >= 5) {
-            throw invalid("Folder depth cannot exceed five levels");
-          }
+          const parentLevel = await getFolderLevel(
+            tx,
+            input.projectId,
+            input.parentId,
+          );
+          validateFolderDepth(parentLevel + 1);
         }
         const description = input.description?.trim() || null;
         return await tx.testScenarioFolder.create({
@@ -199,26 +223,14 @@ export const testScenarioOrganizationService = {
       }
       const parentId =
         input.parentId === undefined ? folder.parentId : input.parentId;
-      if (parentId && parentId !== folder.parentId) {
+      if (parentId !== folder.parentId) {
         const subtree = await descendants(tx, input.projectId, folder.id);
-        if (subtree.includes(parentId)) {
-          throw invalid("Folder cannot be moved into itself or a descendant");
-        }
-        let level = 1;
-        let parent = await tx.testScenarioFolder.findFirst({
-          where: { id: parentId, projectId: input.projectId },
-        });
-        if (!parent) {
-          throw notFound();
-        }
-        while (parent.parentId) {
-          level++;
-          parent = await tx.testScenarioFolder.findFirst({
-            where: { id: parent.parentId, projectId: input.projectId },
-          });
-          if (!parent) {
-            break;
+        let level = 0;
+        if (parentId) {
+          if (subtree.includes(parentId)) {
+            throw invalid("Folder cannot be moved into itself or a descendant");
           }
+          level = await getFolderLevel(tx, input.projectId, parentId);
         }
         const deepest = await tx.$queryRaw<Array<{ depth: number }>>(Prisma.sql`
           WITH RECURSIVE t AS (
@@ -232,9 +244,7 @@ export const testScenarioOrganizationService = {
           )
           SELECT MAX(depth)::int AS depth FROM t
         `);
-        if (level + (deepest[0]?.depth ?? subtree.length) > 5) {
-          throw invalid("Folder depth cannot exceed five levels");
-        }
+        validateFolderDepth(level + (deepest[0]?.depth ?? subtree.length));
       }
       const description =
         input.description === undefined
@@ -307,6 +317,27 @@ export const testScenarioOrganizationService = {
     >[0],
   ) {
     return await testScenarioOrganizationWrites.restoreScenarioFolders(input);
+  },
+  async moveFilteredScenarios(
+    input: { projectId: string; folderId: string | null; updatedById?: string },
+    selection: ScenarioSelection,
+  ) {
+    return await withScenarioTransaction(async (tx) => {
+      const ids = await resolveScenarioIds(input.projectId, selection, tx);
+      await lockScenarios(tx, input.projectId, ids);
+      let moved = 0;
+      for (let offset = 0; offset < ids.length; offset += 1000) {
+        const batch = await testScenarioOrganizationWrites.moveScenarios(
+          {
+            ...input,
+            scenarioIds: ids.slice(offset, offset + 1000),
+          },
+          tx,
+        );
+        moved += batch.moved;
+      }
+      return { moved };
+    });
   },
 
   // Suite operations
@@ -392,6 +423,23 @@ export const testScenarioOrganizationService = {
       throw invalid("scenarioIds must contain 1 to 100 unique IDs");
     }
     return await testScenarioOrganizationWrites.mutateMembers(input);
+  },
+
+  async mutateFilteredMembers(
+    input: Omit<MutateSuiteMembersInput, "scenarioIds">,
+    selection: ScenarioSelection,
+  ) {
+    return await withScenarioTransaction(async (tx) => {
+      const scenarioIds = await resolveScenarioIds(
+        input.projectId,
+        selection,
+        tx,
+      );
+      return await testScenarioOrganizationWrites.mutateMembers(
+        { ...input, scenarioIds },
+        tx,
+      );
+    });
   },
 
   async changeSuiteMembership(input: ChangeSuiteMembershipInput) {
