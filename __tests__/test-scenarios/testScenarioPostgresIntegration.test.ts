@@ -1079,6 +1079,70 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     expect(defaultOrder.scenarios.map(({ id }) => id)).toEqual([zeta.id, alpha.id]);
   });
 
+  it.each([
+    {
+      name: "numeric keys",
+      prefixes: ["TMS", "TMS", "TMS", "TMS", "TMS", "TMS", "TMS"],
+      limit: 2,
+      selected: [8, 12, 13, 14],
+      ascending: [["TMS-8", "TMS-12"], ["TMS-13", "TMS-14"]],
+      descending: [["TMS-14", "TMS-13"], ["TMS-12", "TMS-8"]],
+    },
+    {
+      name: "mixed prefixes and numeric keys",
+      prefixes: ["TMM", "EMM", "EMM", "TMM", "TMM", "TMM"],
+      limit: 3,
+      selected: [8, 9, 10, 12, 13],
+      ascending: [["EMM-9", "EMM-10", "TMM-8"], ["TMM-12", "TMM-13"]],
+      descending: [["TMM-13", "TMM-12", "TMM-8"], ["EMM-10", "EMM-9"]],
+    },
+  ])("orders $name across filtered pages", async ({
+    prefixes, selected, limit, ascending, descending,
+  }) => {
+    const project = await dbClient.project.create({
+      data: {
+        name: `Numeric key order ${randomUUID()}`,
+        ownerId: userId,
+        lastScenarioNumber: 7,
+      },
+    });
+
+    try {
+      let currentPrefix = project.scenarioKeyPrefix;
+      for (const [index, prefix] of prefixes.entries()) {
+        if (prefix !== currentPrefix) {
+          await dbClient.project.update({
+            where: { id: project.id },
+            data: { scenarioKeyPrefix: prefix },
+          });
+          currentPrefix = prefix;
+        }
+        const number = index + 8;
+        await createScenarioFor(project.id, userId, {
+          title: selected.includes(number) ? `Selected ${number}` : `Excluded ${number}`,
+        });
+      }
+
+      for (const direction of ["asc", "desc", undefined] as const) {
+        const pages = direction === "asc" ? ascending : descending;
+        for (const [index, keys] of pages.entries()) {
+          const result = await testScenarioService.listScenarios({
+            projectId: project.id,
+            title: "Selected",
+            sortField: "scenarioKey",
+            ...(direction && { sortDirection: direction }),
+            page: index + 1,
+            limit,
+          });
+          expect(result).toMatchObject({ total: selected.length, totalPages: 2 });
+          expect(result.scenarios.map(({ scenarioKey }) => scenarioKey)).toEqual(keys);
+        }
+      }
+    } finally {
+      await dbClient.project.delete({ where: { id: project.id } });
+    }
+  });
+
   it("orders generated keys and nullable details with stable ID ties", async () => {
     const keyed = await createScenario({ title: "Nullable keyed", details: "Present" });
     const noKey = await createScenario({ title: "Nullable without key" });
@@ -1086,9 +1150,9 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     const tiedSecond = await createScenario({ title: "Tie" });
 
     const keyAscending = await testScenarioService.listScenarios({ projectId, title: "Nullable", sortField: "scenarioKey", sortDirection: "asc" });
-    expect(keyAscending.scenarios.map(({ id }) => id)).toEqual([keyed, noKey].sort((a, b) => a.scenarioKey.localeCompare(b.scenarioKey)).map(({ id }) => id));
+    expect(keyAscending.scenarios.map(({ id }) => id)).toEqual([keyed.id, noKey.id]);
     const keyDescending = await testScenarioService.listScenarios({ projectId, title: "Nullable", sortField: "scenarioKey", sortDirection: "desc" });
-    expect(keyDescending.scenarios.map(({ id }) => id)).toEqual([keyed, noKey].sort((a, b) => b.scenarioKey.localeCompare(a.scenarioKey)).map(({ id }) => id));
+    expect(keyDescending.scenarios.map(({ id }) => id)).toEqual([noKey.id, keyed.id]);
     const detailsAscending = await testScenarioService.listScenarios({ projectId, title: "Nullable", sortField: "details", sortDirection: "asc" });
     expect(detailsAscending.scenarios.map(({ id }) => id)).toEqual([keyed.id, noKey.id]);
     const titleTies = await testScenarioService.listScenarios({ projectId, title: "Tie", sortField: "title", sortDirection: "asc" });

@@ -1231,7 +1231,7 @@ export function registerTestScenarioRoutes(registry: OpenAPIRegistry): void {
     method: "get",
     path: "/api/v2/test-scenarios",
     description:
-      "Lists lightweight project-scoped Test Scenario summaries without Markdown bodies. Global search matches title or scenarioKey; the independent scenarioKey, title, details, folder-path, and creator-name/email filters are combined before sorting and pagination. Text matching is case-insensitive literal substring matching; whitespace-only column filters are ignored. sortField supports scenarioKey, title, details, folder, createdBy, createdAt, and updatedAt; sortDirection defaults to desc. Omit sortField for createdAt DESC then id DESC. Legacy sort presets remain supported and cannot be combined with sortField. Totals count matching scenarios.",
+      "Lists lightweight project-scoped Test Scenario summaries without Markdown bodies. Global search matches title or scenarioKey; the independent scenarioKey, title, details, folder-path, and creator-name/email filters are combined before sorting and pagination. Text matching is case-insensitive literal substring matching; whitespace-only column filters are ignored. sortField supports scenarioKey, title, details, folder, createdBy, createdAt, and updatedAt; sortDirection defaults to desc. Before pagination, sortField=scenarioKey orders all matches alphabetically by each key's original prefix, then numerically within each prefix. The direction applies to both. Omit sortField for createdAt DESC then id DESC. Legacy sort presets remain supported and cannot be combined with sortField. Totals count matching scenarios.",
     request: {
       query: TestScenarioListQuerySchema,
     },
