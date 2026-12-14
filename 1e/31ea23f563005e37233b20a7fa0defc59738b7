@@ -1,0 +1,19 @@
+src/mcp/tools/test-scenarios.ts
+  s_04a8cd4a945166::t_fdd0992a7792f2 35,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e31ea23f563005e37233b20a7fa0defc59738b7",
+  "prompts": {},
+  "sessions": {
+    "s_04a8cd4a945166": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273d4-cec0-7f53-893e-5b3e9a963f4c",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
