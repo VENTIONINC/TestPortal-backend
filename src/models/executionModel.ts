@@ -27,7 +27,7 @@ export const executionModel = {
   findById: async (
     id: string,
     projectId: string,
-    client: Prisma.TransactionClient,
+    client: Pick<typeof dbClient, "execution">,
   ): Promise<PrismaExecution | null> => {
     return await client.execution.findFirst({
       where: {

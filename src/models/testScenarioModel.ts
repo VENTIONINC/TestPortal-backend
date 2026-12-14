@@ -1,7 +1,7 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
-import type { TestScenarioStep } from "@prisma/client";
+import type { Project, TestScenarioStep } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 import { changeScenarioTags } from "@/models/scenarioTagAssignment";
 import { dbClient } from "@/prisma/client";
@@ -497,14 +497,14 @@ async function compactSteps(
 function contentCreateData(
   data: CreateTestScenarioData,
   contentMd: string,
-  scenarioNumber: number,
+  allocation: Pick<Project, "scenarioKeyPrefix" | "lastScenarioNumber">,
 ): Prisma.TestScenarioUncheckedCreateInput {
   return {
     projectId: data.projectId,
     folderId: data.folderId ?? null,
     title: data.title,
-    scenarioKey: `TMS-${scenarioNumber}`,
-    scenarioNumber,
+    scenarioKey: `${allocation.scenarioKeyPrefix}-${allocation.lastScenarioNumber}`,
+    scenarioNumber: allocation.lastScenarioNumber,
     updatedById: data.createdById,
     details: data.details ?? null,
     preconditions: data.preconditions ?? null,
@@ -568,7 +568,7 @@ export const testScenarioModel = {
       const allocation = await client.project.update({
         where: { id: data.projectId },
         data: { lastScenarioNumber: { increment: 1 } },
-        select: { lastScenarioNumber: true },
+        select: { lastScenarioNumber: true, scenarioKeyPrefix: true },
       });
       await validateScenarioFolder(client, data.projectId, data.folderId);
       const steps = data.steps ?? [];
@@ -585,7 +585,7 @@ export const testScenarioModel = {
         relatedIssueUrl: data.relatedIssueUrl ?? null,
       });
       const scenario = await client.testScenario.create({
-        data: contentCreateData(data, contentMd, allocation.lastScenarioNumber),
+        data: contentCreateData(data, contentMd, allocation),
       });
 
       if (steps.length > 0) {
@@ -676,7 +676,7 @@ export const testScenarioModel = {
       params.sortDirection ?? (params.sort === "title_asc" ? "asc" : "desc");
     const sortColumn =
       sortField === "scenarioKey"
-        ? Prisma.sql`s."scenarioKey"`
+        ? Prisma.sql`ROW(split_part(s."scenarioKey", '-', 1) COLLATE "C", s."scenarioNumber")`
         : sortField === "title"
           ? Prisma.sql`s."title"`
           : sortField === "details"
@@ -693,23 +693,20 @@ export const testScenarioModel = {
                     ? Prisma.sql`s."createdAt"`
                     : Prisma.sql`s."title"`;
     const sqlDirection = Prisma.raw(direction.toUpperCase());
-    const zone = params.timeZone ?? "UTC";
-    // PostgreSQL text zones use POSIX signs for offsets. Intervals use ISO signs.
-    const sqlZone = /^[+-]/.test(zone)
-      ? Prisma.sql`${zone}::interval`
-      : Prisma.sql`${zone}::text`;
+    const tieBreaker =
+      sortField === "updatedAt"
+        ? Prisma.sql`s."scenarioNumber"`
+        : Prisma.sql`s."id"`;
     const orderBy =
       params.suiteId && !sortField && !params.sort
         ? Prisma.sql`ORDER BY (SELECT sm."position" FROM "TestSuiteMember" sm WHERE sm."suiteId" = ${params.suiteId}::uuid AND sm."testScenarioId" = s."id") ASC, s."id" ASC`
-        : sortField === "updatedAt"
-          ? Prisma.sql`ORDER BY ((s."updatedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${sqlZone})::date ${sqlDirection}, s."scenarioNumber" ASC`
-          : sortField
-            ? Prisma.sql`ORDER BY ${sortColumn} ${sqlDirection}, s."id" ASC`
-            : params.sort === "title_asc"
-              ? Prisma.sql`ORDER BY s."title" ASC, s."id" ASC`
-              : params.sort === "recently_updated"
-                ? Prisma.sql`ORDER BY s."updatedAt" DESC, s."id" DESC`
-                : Prisma.sql`ORDER BY s."createdAt" DESC, s."id" DESC`;
+        : sortField
+          ? Prisma.sql`ORDER BY ${sortColumn} ${sqlDirection}, ${tieBreaker} ASC`
+          : params.sort === "title_asc"
+            ? Prisma.sql`ORDER BY s."title" ASC, s."id" ASC`
+            : params.sort === "recently_updated"
+              ? Prisma.sql`ORDER BY s."updatedAt" DESC, s."id" DESC`
+              : Prisma.sql`ORDER BY s."createdAt" DESC, s."id" DESC`;
 
     return await dbClient.$transaction(
       async (transaction) => {

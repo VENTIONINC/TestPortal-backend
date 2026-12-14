@@ -272,7 +272,7 @@ returned using the standard MCP error response with `isError: true`.
 - **Parameters:** Required `projectId` and nonblank `title`; optional `folderId`, `details`, `preconditions`, `testData`, and initial `steps` (`action`, optional `expectedResult`).
 - **Metadata:** `priority` accepts `low`, `medium`, or `high`; null is rejected. `relatedIssueUrl` accepts an absolute HTTP(S) URL (trimmed) or null. Omitted priority defaults to medium; omitted related issue URL defaults to null.
 - **Authentication:** The creator is bound to the authenticated MCP session owner. Caller-supplied `createdById` is rejected, and resumed sessions validate that the authenticated token still belongs to the session owner.
-- **Response:** Complete persisted scenario with the generated project-local `TMS-N` key, generated Markdown, and ordered steps. Omit `scenarioKey` from create and update inputs. Uses the same creation service and project/folder checks as REST.
+- **Response:** Complete persisted scenario with the key issued from the saved project prefix and the next project number (for example, `TMS-41` followed by `QA-42` after a prefix change), generated Markdown, and ordered steps. Omit `scenarioKey` from create and update inputs. Uses the same creation service and project/folder checks as REST.
 
 #### `testportal-list-test-scenarios`
 
@@ -314,7 +314,7 @@ Scenario detail includes the revision, safe creator and updater metadata (`id`, 
   - `scenarioId` (required): Test Scenario UUID
   - `projectId` (required): Owning project UUID
   - `title`, `details`, `preconditions`, or `testData` (optional): Structured field updates; text is trimmed and `null` clears nullable fields
-  - `scenarioKey` is immutable, generated as `TMS-N` per project and rejected as input.
+  - `scenarioKey` is immutable and rejected as input. The prefix defaults to `TMS`. Each creation uses the saved prefix and continues the project sequence.
 - `priority` (optional): `low`, `medium`, or `high`; omitted values are preserved and null is rejected.
 - `relatedIssueUrl` (optional): Trimmed absolute HTTP(S) URL or null, with the same preserve/clear semantics.
 - **Response:** The complete persisted Test Scenario, including structured fields, ordered steps, exact generated `contentMd`, hash, and format version. At least one editable field is required; omitted fields are preserved. `contentMd`, projection metadata, and steps are rejected as inputs. Creation identity and project ownership cannot be changed.
