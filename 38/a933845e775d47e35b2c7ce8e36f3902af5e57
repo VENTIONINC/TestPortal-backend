@@ -1,0 +1,22 @@
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  h_fb7eb706e816d1 1082-1145,1153,1155
+docs/API_DOCUMENTATION.md
+  h_fb7eb706e816d1 157-159
+src/lib/openapi/testScenarios.ts
+  h_fb7eb706e816d1 1234
+src/mcp/tools/test-scenarios.ts
+  h_fb7eb706e816d1 51
+src/models/testScenarioModel.ts
+  h_fb7eb706e816d1 641
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "38a933845e775d47e35b2c7ce8e36f3902af5e57",
+  "prompts": {},
+  "humans": {
+    "h_fb7eb706e816d1": {
+      "author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
