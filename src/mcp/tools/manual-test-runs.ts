@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { mcpManualTestRunHandler as handler } from "@/handlers/mcpManualTestRunHandler";
+import { isExpectedDomainError } from "@/lib/domainErrors";
 import getLogger from "@/lib/logger";
 import {
   createErrorResponse,
@@ -10,12 +11,7 @@ import {
 } from "@/mcp/helpers/mcpHelpers";
 import * as schemas from "@/mcp/schemas/manualTestRunSchemas";
 import type { MCPToolSchema } from "@/types";
-import {
-  ManualTestRunConflictError,
-  ManualTestRunNotFoundError,
-  ManualTestRunRemovalConfirmationError,
-  ManualTestRunValidationError,
-} from "@/types/manualTestRuns";
+import { ManualTestRunRemovalConfirmationError } from "@/types/manualTestRuns";
 
 const logger = getLogger("mcp-manual-test-runs");
 
@@ -39,11 +35,7 @@ const action = <T>(
             removedResultCounts: error.removedResultCounts,
           });
         }
-        if (
-          error instanceof ManualTestRunValidationError ||
-          error instanceof ManualTestRunNotFoundError ||
-          error instanceof ManualTestRunConflictError
-        ) {
+        if (isExpectedDomainError(error)) {
           return createErrorResponse(name, error);
         }
         logger.error(`Unexpected error in ${name}`, error);

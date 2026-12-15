@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { createScenarioTagHandlers } from "@/handlers/mcpScenarioTagHandler";
-import { createMcpTool, createSuccessResponse } from "@/mcp/helpers/mcpHelpers";
+import { isExpectedDomainError } from "@/lib/domainErrors";
+import getLogger from "@/lib/logger";
+import {
+  createErrorResponse,
+  createMcpTool,
+  createSuccessResponse,
+} from "@/mcp/helpers/mcpHelpers";
 import * as schemas from "@/mcp/schemas/scenarioTagSchemas";
 import type { MCPToolSchema } from "@/types";
 import { z } from "zod/v3";
@@ -15,6 +21,8 @@ import {
   listScenarioTagStates,
 } from "@/services/scenarioTagService";
 
+const logger = getLogger("mcp-scenario-tags");
+
 const action = <T>(
   name: string,
   description: string,
@@ -25,7 +33,17 @@ const action = <T>(
     name,
     description,
     schema,
-    async (input: T) => createSuccessResponse(await run(input)),
+    async (input: T) => {
+      try {
+        return createSuccessResponse(await run(input));
+      } catch (error) {
+        if (isExpectedDomainError(error)) {
+          return createErrorResponse(name, error);
+        }
+        logger.error(`Unexpected error in ${name}`, error);
+        return createErrorResponse(name, "Internal server error");
+      }
+    },
     name,
   );
 

@@ -13,7 +13,10 @@ import { generateMcpToken } from "@/lib/mcp-token";
 import { jsonBodyParser } from "@/middleware/json-body";
 import { userModel } from "@/models/userModel";
 import { testUuid } from "@/test-utils/testUuid";
-import { ManualTestRunNotFoundError } from "@/types/manualTestRuns";
+import {
+  ManualTestRunNotFoundError,
+  ManualTestRunRemovalConfirmationError,
+} from "@/types/manualTestRuns";
 
 const credentials = new Map<string, string>();
 const issueFixtureToken = (id: string, secret: string) => {
@@ -479,6 +482,34 @@ describe("manual run Streamable HTTP MCP transport", () => {
       "MCP session belongs to a different user",
     );
     expect(mockStart).not.toHaveBeenCalled();
+  });
+
+  it("preserves structured result-removal confirmation errors", async () => {
+    const removedResultCounts = { passed: 1, failed: 2, blocked: 0, skipped: 0 };
+    const error = new ManualTestRunRemovalConfirmationError(removedResultCounts);
+    mockUpdate.mockRejectedValueOnce(error);
+
+    const response = await callAction(client, {
+      name: "testportal-update-manual-test-run",
+      arguments: {
+        projectId,
+        runId,
+        title: "Run",
+        environmentProperties: [],
+        scenarioIds: [scenarioId],
+      },
+    });
+
+    expect(response).toMatchObject({
+      isError: true,
+      structuredContent: { code: error.code, removedResultCounts },
+      content: [
+        {
+          type: "text",
+          text: `Error testportal-update-manual-test-run: ${error.message}`,
+        },
+      ],
+    });
   });
 
   it("hides unexpected service errors from the MCP client", async () => {

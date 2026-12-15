@@ -21,20 +21,20 @@ import {
   resolveScenarioIds,
   type ScenarioSelection,
 } from "@/services/testScenarioService";
-import type {
-  ChangeSuiteMembershipInput,
-  MoveSuiteMembershipInput,
-  MutateSuiteMembersInput,
-  ReorderSuiteMembersInput,
-  RestoreSuiteMembershipInput,
-  RestoreSuiteMoveInput,
+import {
+  MAX_FOLDER_DEPTH,
+  type ChangeSuiteMembershipInput,
+  type MoveSuiteMembershipInput,
+  type MutateSuiteMembersInput,
+  type ReorderSuiteMembersInput,
+  type RestoreSuiteMembershipInput,
+  type RestoreSuiteMoveInput,
 } from "@/types/testScenarioOrganization";
 
 export { OrganizationError } from "@/models/testScenarioOrganizationErrors";
 
 const notFound = () => new OrganizationError("Resource not found", 404);
 const invalid = (message: string) => new OrganizationError(message, 400);
-const MAX_FOLDER_DEPTH = 3;
 
 function validateFolderDepth(depth: number): void {
   if (depth > MAX_FOLDER_DEPTH) {
@@ -222,7 +222,9 @@ export const testScenarioOrganizationService = {
         throw notFound();
       }
       const parentId =
-        input.parentId === undefined ? folder.parentId : input.parentId;
+        input.parentId === undefined
+          ? folder.parentId
+          : (input.parentId?.toLowerCase() ?? null);
       if (parentId !== folder.parentId) {
         const subtree = await descendants(tx, input.projectId, folder.id);
         let level = 0;

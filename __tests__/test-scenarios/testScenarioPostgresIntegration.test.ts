@@ -1543,7 +1543,7 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     });
     expect(await call("update", {
       name: "Still readable",
-      parentId: third.id,
+      parentId: third.id.toUpperCase(),
     }, legacy.id)).toMatchObject({ name: "Still readable", parentId: third.id });
     expect(await call("list")).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: root.id, children: expect.arrayContaining([

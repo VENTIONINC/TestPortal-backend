@@ -10,6 +10,8 @@ import {
 } from "@/models/testScenarioTransactions";
 
 import { OrganizationError } from "@/models/testScenarioOrganizationErrors";
+import { MAX_FOLDER_DEPTH } from "@/types/testScenarioOrganization";
+import type { FolderDeletionSnapshot } from "@/schemas/testScenarioOrganizationSchemas";
 import type {
   MoveSuiteMembershipInput,
   MutateSuiteMembersInput,
@@ -696,21 +698,7 @@ async function deleteFolder(input: {
   updatedById?: string;
 }): Promise<{
   deleted: true;
-  restoreData: {
-    folders: Array<{
-      id: string;
-      projectId: string;
-      name: string;
-      description: string | null;
-      parentId: string | null;
-      position: number;
-    }>;
-    scenarios: Array<{
-      scenarioId: string;
-      folderId: string;
-      expectedRevision: number;
-    }>;
-  };
+  restoreData: FolderDeletionSnapshot;
 }> {
   return await withScenarioTransaction(async (tx) => {
     await requireOrganizationActor(tx, input.updatedById);
@@ -739,6 +727,16 @@ async function deleteFolder(input: {
         position: true,
       },
     });
+    const externalParentIds = folderRecords.flatMap((folder) =>
+      folder.parentId && !folderIds.includes(folder.parentId)
+        ? [folder.parentId]
+        : [],
+    );
+    const { ancestors } = await readFolderAncestry(
+      tx,
+      input.projectId,
+      externalParentIds,
+    );
     const discovered = await tx.testScenario.findMany({
       where: { projectId: input.projectId, folderId: { in: folderIds } },
       select: { id: true },
@@ -787,6 +785,7 @@ async function deleteFolder(input: {
       deleted: true as const,
       restoreData: {
         folders: folderRecords,
+        externalAncestors: [...ancestors.values()],
         scenarios: current.map((s) => ({
           scenarioId: s.id,
           folderId: s.folderId as string,
@@ -798,23 +797,39 @@ async function deleteFolder(input: {
   });
 }
 
+async function readFolderAncestry(
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  parentIds: string[],
+): Promise<{
+  ancestors: Map<string, { id: string; parentId: string | null }>;
+  depths: Map<string, number>;
+}> {
+  const ancestors = new Map<string, { id: string; parentId: string | null }>();
+  const depths = new Map<string, number>();
+  for (const parentId of parentIds) {
+    const visited = new Set<string>();
+    let currentId: string | null = parentId;
+    while (currentId) {
+      if (visited.has(currentId)) throw conflict();
+      visited.add(currentId);
+      const parent: { id: string; parentId: string | null } | null =
+        await tx.testScenarioFolder.findFirst({
+          where: { id: currentId, projectId },
+          select: { id: true, parentId: true },
+        });
+      if (!parent) throw conflict();
+      ancestors.set(parent.id, parent);
+      currentId = parent.parentId;
+    }
+    depths.set(parentId, visited.size);
+  }
+  return { ancestors, depths };
+}
+
 async function restoreFolderDeletion(input: {
   projectId: string;
-  restoreData: {
-    folders: Array<{
-      id: string;
-      projectId: string;
-      name: string;
-      description: string | null;
-      parentId: string | null;
-      position: number;
-    }>;
-    scenarios: Array<{
-      scenarioId: string;
-      folderId: string;
-      expectedRevision: number;
-    }>;
-  };
+  restoreData: FolderDeletionSnapshot;
   updatedById?: string;
 }) {
   return await withScenarioTransaction(async (tx) => {
@@ -847,22 +862,21 @@ async function restoreFolderDeletion(input: {
       })) !== externalParentIds.length
     )
       throw conflict();
-    const depths = new Map<string, number>();
-    for (const parentId of externalParentIds) {
-      let depth = 0;
-      let currentId: string | null = parentId;
-      while (currentId) {
-        if (++depth > 5) throw conflict();
-        const parent: { parentId: string | null } | null =
-          await tx.testScenarioFolder.findFirst({
-            where: { id: currentId, projectId: input.projectId },
-            select: { parentId: true },
-          });
-        if (!parent) throw conflict();
-        currentId = parent.parentId;
-      }
-      depths.set(parentId, depth);
-    }
+    const { depths, ancestors } = await readFolderAncestry(
+      tx,
+      input.projectId,
+      externalParentIds,
+    );
+    const originalAncestors = input.restoreData.externalAncestors;
+    const unchangedAncestry =
+      originalAncestors !== undefined &&
+      originalAncestors.length === ancestors.size &&
+      new Set(originalAncestors.map(({ id }) => id)).size ===
+        originalAncestors.length &&
+      originalAncestors.every(
+        ({ id, parentId }) =>
+          ancestors.has(id) && ancestors.get(id)?.parentId === parentId,
+      );
     await lockScenarios(tx, input.projectId, scenarioIds);
 
     if (await tx.testScenarioFolder.count({ where: { id: { in: folderIds } } }))
@@ -900,7 +914,7 @@ async function restoreFolderDeletion(input: {
         const depth = folder.parentId
           ? (depths.get(folder.parentId) ?? 0) + 1
           : 1;
-        if (depth > 5) throw conflict();
+        if (depth > MAX_FOLDER_DEPTH && !unchangedAncestry) throw conflict();
         await tx.testScenarioFolder.create({ data: folder });
         restoredIds.add(folder.id);
         depths.set(folder.id, depth);
