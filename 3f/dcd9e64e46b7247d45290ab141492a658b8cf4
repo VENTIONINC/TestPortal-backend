@@ -1,0 +1,55 @@
+__tests__/mcp/manualTestRunMcpTransport.test.ts
+  s_5cf03a0477e818::t_7129b43fd6466c 16-19,487-493,501-512
+  s_5cf03a0477e818::t_a487e6ebc8c9bb 494-500
+  s_5cf03a0477e818::t_ce87b05e10f229 513-514
+__tests__/mcp/scenarioTagTools.test.ts
+  s_5cf03a0477e818::t_18292298478d15 4-89
+  s_5cf03a0477e818::t_7cd1dc19a5f20c 1-3
+src/services/testScenarioOrganizationService.ts
+  s_5cf03a0477e818::t_2c5709e3f34e6f 225-227
+  s_5cf03a0477e818::t_4179fba9d8ef2c 24-31
+src/schemas/testScenarioOrganizationSchemas.ts
+  s_5cf03a0477e818::t_2b940ed1e99a4a 43-45,69
+src/types/testScenarioOrganization.ts
+  s_5cf03a0477e818::t_2b940ed1e99a4a 4-5
+src/lib/openapi/testScenarios.ts
+  s_5cf03a0477e818::t_4872ff28adddff 580-587
+src/lib/domainErrors.ts
+  s_5cf03a0477e818::t_d6185d28257d9d 1-3
+  s_5cf03a0477e818::t_4de22677b6a572 4-31
+src/models/testScenarioOrganizationWrites.ts
+  s_5cf03a0477e818::t_657f3b6d0972ef 735-739,866-868,871-872,874-879
+  s_5cf03a0477e818::t_60c6f3eb8e59db 13-14,701,730-734,788,800-829,832,865,869-870,873,917
+src/mcp/tools/manual-test-runs.ts
+  s_5cf03a0477e818::t_4de22677b6a572 5,14,38
+__tests__/test-scenarios/scenarioOrganizationRevisionPostgresIntegration.test.ts
+  s_5cf03a0477e818::t_d201d07c836b5a 196,227-238
+  s_5cf03a0477e818::t_9c4abc0b9492f0 174,178,180-191,197-226
+  s_5cf03a0477e818::t_3ddc930b42d8dd 179,192-195
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_5cf03a0477e818::t_d201d07c836b5a 1546
+__tests__/lib/domainErrors.test.ts
+  s_5cf03a0477e818::t_b819242a1a0fd2 1-3
+  s_5cf03a0477e818::t_fb37a87e651784 4-52
+src/mcp/tools/scenario-tags.ts
+  s_5cf03a0477e818::t_4de22677b6a572 5,40
+  s_5cf03a0477e818::t_1e861d4ba1fcf2 6-11,24-25,36-39,41-46
+__tests__/schemas/testScenarioOrganizationSchemas.test.ts
+  s_5cf03a0477e818::t_ef6b08449915f2 4,10-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3fdcd9e64e46b7247d45290ab141492a658b8cf4",
+  "prompts": {},
+  "sessions": {
+    "s_5cf03a0477e818": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a278df-a703-7b71-b7d7-e225b42e1961",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
