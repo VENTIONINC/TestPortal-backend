@@ -7,14 +7,21 @@ import { manualTestRunLifecycleService } from "@/services/manualTestRunLifecycle
 import { manualTestRunMutationService } from "@/services/manualTestRunMutationService";
 import { userService } from "@/services/userService";
 import type {
+  AddManualTestRunScenariosInput,
+  BulkUpdateManualRunAssigneesInput,
+  BulkUpdateManualRunResultsInput,
   CompleteManualTestRunInput,
   GetManualTestRunInput,
   ListManualTestRunsInput,
+  ListManualRunScenariosInput,
   ListTestScenarioManualRunsInput,
   ReassignManualTestRunExecutorInput,
+  RemoveManualTestRunScenariosInput,
+  ReorderManualRunScenariosInput,
   StartManualTestRunInput,
   UpdateManualTestRunInput,
   UpdateManualTestRunResultInput,
+  UpdateManualTestRunScenarioEvidenceInput,
   UpdateManualTestRunStepInput,
 } from "@/mcp/schemas/manualTestRunSchemas";
 
@@ -28,8 +35,69 @@ export const mcpManualTestRunHandler = {
   async get(params: GetManualTestRunInput) {
     return await manualTestRunHistoryService.getRun(params);
   },
-  async update(params: UpdateManualTestRunInput) {
-    return await manualTestRunMutationService.updateDetails(params);
+  async listScenarios({
+    projectId,
+    runId,
+    page,
+    limit,
+    ...filters
+  }: ListManualRunScenariosInput) {
+    return await manualTestRunHistoryService.listScenarios(
+      { projectId, runId },
+      filters,
+      page,
+      limit,
+    );
+  },
+  async reopen(params: GetManualTestRunInput, reopenedById: string) {
+    return await manualTestRunLifecycleService.reopenRun({
+      ...params,
+      reopenedById,
+    });
+  },
+  async delete(params: GetManualTestRunInput) {
+    await manualTestRunLifecycleService.deleteRun(params);
+    return { deleted: true as const };
+  },
+  async updateEvidence(params: UpdateManualTestRunScenarioEvidenceInput) {
+    return await manualTestRunMutationService.updateScenarioEvidence(params);
+  },
+  async reorder(params: ReorderManualRunScenariosInput) {
+    return await manualTestRunMutationService.reorder(params);
+  },
+  async bulkResults(
+    params: BulkUpdateManualRunResultsInput,
+    resultById: string,
+  ) {
+    return await manualTestRunMutationService.bulkUpdate({
+      ...params,
+      resultById,
+    });
+  },
+  async bulkAssignees(params: BulkUpdateManualRunAssigneesInput) {
+    return await manualTestRunMutationService.bulkUpdate(params);
+  },
+  async update({ confirmResultRemoval, ...params }: UpdateManualTestRunInput) {
+    return await manualTestRunMutationService.updateDetails(params, {
+      confirmResultRemoval,
+    });
+  },
+  async addScenarios({
+    sourceScenarioIds,
+    ...scope
+  }: AddManualTestRunScenariosInput) {
+    return await manualTestRunMutationService.addScenarios({
+      ...scope,
+      scenarioIds: sourceScenarioIds,
+    });
+  },
+  async removeScenarios({
+    confirmResultRemoval,
+    ...params
+  }: RemoveManualTestRunScenariosInput) {
+    return await manualTestRunMutationService.removeScenarios(params, {
+      confirmResultRemoval,
+    });
   },
   async updateStep({
     projectId,

@@ -90,6 +90,7 @@ const tms = new Set([
   "testportal-remove-test-suite-members",
   "testportal-reorder-test-suite-members",
   "testportal-create-test-scenario",
+  "testportal-clone-test-scenario",
   "testportal-list-test-scenarios",
   "testportal-get-test-scenario",
   "testportal-update-test-scenario",
@@ -101,10 +102,30 @@ const tms = new Set([
   "testportal-start-manual-test-run",
   "testportal-get-manual-test-run",
   "testportal-update-manual-test-run",
+  "testportal-add-manual-test-run-scenarios",
+  "testportal-remove-manual-test-run-scenarios",
   "testportal-update-manual-test-run-step",
   "testportal-update-manual-test-run-scenario-result",
+  "testportal-update-manual-test-run-scenario-evidence",
   "testportal-complete-manual-test-run",
+  "testportal-reopen-manual-test-run",
+  "testportal-list-project-scenario-tags",
+  "testportal-change-test-scenario-tags",
+  "testportal-list-test-scenario-tag-states",
+  "testportal-bulk-add-test-scenario-tag",
+  "testportal-bulk-remove-test-scenario-tag",
+  "testportal-create-project-scenario-tag",
+  "testportal-update-project-scenario-tag",
+  "testportal-preview-project-scenario-tag-deletion",
+  "testportal-delete-project-scenario-tags",
+  "testportal-undo-project-scenario-tag-deletion",
+  "testportal-reorder-manual-test-run-scenarios",
+  "testportal-bulk-update-manual-test-run-scenario-assignees",
+  "testportal-bulk-update-manual-test-run-scenario-results",
+  "testportal-delete-manual-test-run",
   "testportal-list-manual-test-runs",
+  "testportal-list-manual-test-run-scenarios",
+  "testportal-list-test-suite-scenarios",
   "testportal-list-test-scenario-manual-runs",
   "testportal-list-active-users",
   "testportal-reassign-manual-test-run-executor",
@@ -114,10 +135,31 @@ const tms = new Set([
   "testportal-delete-manual-run-environment-profile",
 ]);
 const mutation =
-  /testportal-(?:create|update|delete|append|reorder|add|remove|move|start|complete|reassign|assign|review|bulk-review)-/;
-const destructive = /testportal-delete-/;
+  /testportal-(?:create|update|delete|append|reorder|add|remove|move|start|complete|reopen|clone|change|undo|reassign|assign|review|bulk-(?:review|update|add|remove))-/;
+const destructive = /testportal-(?:delete-|remove-manual-test-run-scenarios$)/;
 
 const responseSummary = (id: string): string => {
+  if (id === "testportal-list-manual-test-run-scenarios")
+    return "Returns paged scenario snapshots, contextual tagCounts and whole-run progress.";
+  if (
+    id === "testportal-list-test-suite-scenarios" ||
+    id === "testportal-list-test-scenarios"
+  )
+    return "Returns paged scenario summaries with current tags and contextual tagCounts.";
+  if (id === "testportal-list-project-scenario-tags")
+    return "Returns tags with stable IDs, descriptions and scenario usage counts.";
+  if (id === "testportal-preview-project-scenario-tag-deletion")
+    return "Returns affectedCount and the revision needed to confirm tag deletion.";
+  if (id === "testportal-delete-project-scenario-tags")
+    return "Returns affectedCount and operationId.";
+  if (id === "testportal-undo-project-scenario-tag-deletion")
+    return "Returns confirmation of restoration.";
+  if (id === "testportal-list-test-scenario-tag-states")
+    return "Returns the selection size and none, some or all assignment state for every tag.";
+  if (/testportal-bulk-(add|remove)-test-scenario-tag/.test(id))
+    return "Returns the tag, resulting assignment state and selection size.";
+  if (id.includes("-project-scenario-tag"))
+    return "Returns the saved tag with its stable ID and scenario usage count.";
   if (id === "testportal-list-specs")
     return "Returns a paginated project Spec catalog with UUIDs, keys and normalized metadata.";
   if (id === "testportal-list-test-scenario-spec-links")
@@ -140,11 +182,18 @@ const responseSummary = (id: string): string => {
     return "Returns the created or updated profile.";
   if (id === "testportal-list-active-users")
     return "Returns active executor IDs, names and email addresses.";
+  if (id === "testportal-delete-manual-test-run")
+    return "Returns run deletion confirmation.";
   if (
     id === "testportal-list-manual-test-runs" ||
     id === "testportal-list-test-scenario-manual-runs"
   )
     return "Returns paginated run history.";
+  if (
+    id === "testportal-update-manual-test-run" ||
+    id === "testportal-remove-manual-test-run-scenarios"
+  )
+    return "Returns the saved run with removedResultCounts for passed, failed, blocked and skipped scenarios.";
   if (id.includes("manual-test-run"))
     return "Returns the saved run with its snapshot and outcomes.";
   if (id === "testportal-list-test-scenario-folders")
@@ -165,8 +214,6 @@ const responseSummary = (id: string): string => {
       : id.includes("list-") || id.includes("get-")
         ? "Returns suite metadata and ordered members."
         : "Returns the created or updated suite metadata.";
-  if (id === "testportal-list-test-scenarios")
-    return "Returns paginated scenario summaries.";
   if (id === "testportal-get-test-scenario")
     return "Returns scenario detail and paginated Result and Issue evidence.";
   if (id === "testportal-delete-test-scenario")
@@ -230,7 +277,7 @@ export const describeAction = ([
     )
   )
     constraints.push(
-      "Provide 1–100 distinct scenario UUIDs in the same project.",
+      "Provide either 1–100 distinct project scenario UUIDs in scenarioIds or catalog filters across pages.",
     );
   if (actionId === "testportal-reorder-test-suite-members")
     constraints.push(

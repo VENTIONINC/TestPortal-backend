@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { randomUUID } from "node:crypto";
+import { setTimeout } from "node:timers/promises";
 import { dbClient } from "@/prisma/client";
+import { createActionCatalog } from "@/mcp/actionCatalog";
+import { executeAction } from "@/mcp/actionExecution";
 import { manualTestRunCreationModel } from "@/models/manualTestRunCreationModel";
 import { manualTestRunHistoryModel } from "@/models/manualTestRunHistoryModel";
 import { manualTestRunMutationModel } from "@/models/manualTestRunMutationModel";
@@ -353,6 +356,406 @@ describePostgres(
       ).not.toBeNull();
     });
 
+    it("guards MCP membership replacement and reports removed results while preserving retained evidence", async () => {
+      const additional = await createScenario({
+        title: "Record a separate failure",
+        scenarioKey: "TP-SC-91",
+        scenarioNumber: 91,
+        steps: [],
+      });
+      const run = await manualTestRunCreationModel.createFromCatalog({
+        projectId,
+        executedById: userId,
+        scenarioIds: [scenarioOne.id, scenarioTwo.id, additional.id],
+        title: "Before removal",
+      });
+      if (!run) throw new Error("Run was not created");
+      const [retained, target, secondTarget] = run.scenarios;
+      if (!retained || !target || !secondTarget)
+        throw new Error("Missing snapshots");
+      const catalog = createActionCatalog(userId);
+      const update = (scenarioIds: string[], confirmResultRemoval?: boolean) =>
+        executeAction(catalog, {
+          actionId: "testportal-update-manual-test-run",
+          arguments: {
+            projectId,
+            runId: run.id,
+            title: "After removal",
+            environmentProperties: [{ name: "region", value: "EU" }],
+            scenarioIds,
+            ...(confirmResultRemoval !== undefined
+              ? { confirmResultRemoval }
+              : {}),
+          },
+        });
+      const counts = { passed: 1, failed: 1, blocked: 0, skipped: 0 };
+      const noRemovals = { passed: 0, failed: 0, blocked: 0, skipped: 0 };
+      const safe = await update([scenarioOne.id, additional.id]);
+      expect(safe.isError).not.toBe(true);
+      const safeContent = safe.content[0];
+      if (safeContent?.type !== "text") throw new Error("Expected MCP text");
+      expect(JSON.parse(safeContent.text)).toMatchObject({
+        removedResultCounts: noRemovals,
+      });
+      expect(
+        await dbClient.manualTestRunScenario.findUnique({
+          where: { id: target.id },
+        }),
+      ).toBeNull();
+      const restored = await update([
+        scenarioOne.id,
+        scenarioTwo.id,
+        additional.id,
+      ]);
+      expect(restored.isError).not.toBe(true);
+      const before = await manualTestRunCreationModel.findById(
+        projectId,
+        run.id,
+      );
+      const newTarget = before?.scenarios.find(
+        ({ sourceScenarioId }) => sourceScenarioId === scenarioTwo.id,
+      );
+      if (!newTarget) throw new Error("Missing replacement snapshot");
+      await manualTestRunMutationModel.updateScenarioEvidence({
+        projectId,
+        runId: run.id,
+        scenarioId: retained.id,
+        executionComment: "Keep on the retained scenario",
+      });
+      await manualTestRunMutationModel.updateResult({
+        projectId,
+        runId: run.id,
+        scenarioId: newTarget.id,
+        result: "passed",
+        resultById: userId,
+      });
+      await manualTestRunMutationModel.updateResult({
+        projectId,
+        runId: run.id,
+        scenarioId: secondTarget.id,
+        result: "failed",
+        resultById: userId,
+      });
+      await dbClient.manualTestRun.update({
+        where: { id: run.id },
+        data: { title: "Before confirmation", environmentProperties: [] },
+      });
+      const beforeRemoval = await manualTestRunCreationModel.findById(
+        projectId,
+        run.id,
+      );
+      for (const confirmation of [undefined, false]) {
+        const rejected = await update([scenarioOne.id], confirmation);
+        expect(rejected.isError).toBe(true);
+        expect(rejected.content[0]).toMatchObject({
+          text: expect.stringContaining(JSON.stringify(counts)),
+        });
+        expect(
+          await manualTestRunCreationModel.findById(projectId, run.id),
+        ).toEqual(beforeRemoval);
+      }
+
+      const confirmed = await update([scenarioOne.id], true);
+      expect(confirmed.isError).not.toBe(true);
+      const content = confirmed.content[0];
+      if (content?.type !== "text") throw new Error("Expected MCP text");
+      expect(JSON.parse(content.text)).toMatchObject({
+        title: "After removal",
+        removedResultCounts: counts,
+        scenarios: [
+          {
+            id: retained.id,
+            executionComment: "Keep on the retained scenario",
+          },
+        ],
+      });
+    });
+
+    it("checks a result committed before the membership update acquires the run lock", async () => {
+      const run = await manualTestRunCreationModel.createFromCatalog({
+        projectId,
+        executedById: userId,
+        scenarioIds: [scenarioOne.id, scenarioTwo.id],
+      });
+      const target = run?.scenarios[1];
+      if (!run || !target) throw new Error("Missing run snapshot");
+      const pendingUpdates: Array<ReturnType<typeof executeAction>> = [];
+      await dbClient.$transaction(async (tx) => {
+        await tx.$queryRaw`
+          SELECT "id" FROM "ManualTestRun" WHERE "id" = ${run.id}::uuid FOR UPDATE
+        `;
+        await tx.manualTestRunScenario.update({
+          where: { id: target.id },
+          data: { result: "blocked", resultById: userId },
+        });
+        pendingUpdates.push(
+          executeAction(createActionCatalog(userId), {
+            actionId: "testportal-update-manual-test-run",
+            arguments: {
+              projectId,
+              runId: run.id,
+              title: "Racing edit",
+              scenarioIds: [scenarioOne.id],
+              environmentProperties: [],
+            },
+          }),
+        );
+        for (let attempt = 0; attempt < 100; attempt++) {
+          const [state] = await tx.$queryRaw<Array<{ blocked: boolean }>>`
+            SELECT EXISTS (
+              SELECT 1 FROM pg_locks
+              WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))
+            ) AS blocked
+          `;
+          if (state?.blocked) return;
+          await setTimeout(10);
+        }
+        throw new Error(
+          "Expected the membership update to wait on the run lock",
+        );
+      });
+      const [rejected] = await Promise.all(pendingUpdates);
+      expect(rejected?.isError).toBe(true);
+      expect(rejected?.content[0]).toMatchObject({
+        text: expect.stringContaining('"blocked":1'),
+      });
+      expect(
+        await dbClient.manualTestRunScenario.findUnique({
+          where: { id: target.id },
+        }),
+      ).toMatchObject({
+        result: "blocked",
+      });
+    });
+
+    it("appends and removes snapshots through dedicated scoped MCP actions", async () => {
+      const additional = await createScenario({
+        title: "First appended scenario",
+        scenarioKey: "TP-SC-92",
+        scenarioNumber: 92,
+        steps: [],
+      });
+      const run = await manualTestRunCreationModel.createFromCatalog({
+        projectId,
+        executedById: userId,
+        scenarioIds: [scenarioOne.id],
+      });
+      const first = run?.scenarios[0];
+      if (!run || !first) throw new Error("Missing initial snapshot");
+      const catalog = createActionCatalog(userId);
+      const call = (
+        operation: "add" | "remove",
+        args: Record<string, unknown>,
+      ) =>
+        executeAction(catalog, {
+          actionId: `testportal-${operation}-manual-test-run-scenarios`,
+          arguments: { projectId, runId: run.id, ...args },
+        });
+      expect(
+        (await call("add", { sourceScenarioIds: [first.id] })).isError,
+      ).toBe(true);
+      expect(
+        (await call("remove", { scenarioIds: [scenarioOne.id] })).isError,
+      ).toBe(true);
+      expect(
+        (await call("remove", { scenarioIds: [first.id] })).content[0],
+      ).toMatchObject({
+        text: expect.stringContaining("at least one"),
+      });
+      const added = await call("add", {
+        sourceScenarioIds: [additional.id, scenarioOne.id, scenarioTwo.id],
+      });
+      expect(added.isError).not.toBe(true);
+      const saved = await manualTestRunCreationModel.findById(
+        projectId,
+        run.id,
+      );
+      const target = saved?.scenarios[1];
+      if (!target) throw new Error("Missing appended snapshot");
+      expect(saved?.scenarios).toMatchObject([
+        { id: first.id, sourceScenarioId: scenarioOne.id, result: "untested" },
+        { sourceScenarioId: additional.id, result: "untested" },
+        { sourceScenarioId: scenarioTwo.id, result: "untested" },
+      ]);
+      await manualTestRunMutationModel.updateResult({
+        projectId,
+        runId: run.id,
+        scenarioId: target.id,
+        result: "failed",
+        resultById: userId,
+      });
+      const rejected = await call("remove", { scenarioIds: [target.id] });
+      expect(rejected.isError).toBe(true);
+      expect(rejected.content[0]).toMatchObject({
+        text: expect.stringContaining('"failed":1'),
+      });
+      const removed = await call("remove", {
+        scenarioIds: [target.id],
+        confirmResultRemoval: true,
+      });
+      const content = removed.content[0];
+      if (content?.type !== "text") throw new Error("Expected MCP text");
+      expect(JSON.parse(content.text)).toMatchObject({
+        removedResultCounts: { passed: 0, failed: 1, blocked: 0, skipped: 0 },
+        scenarios: [
+          { id: first.id, sourceScenarioId: scenarioOne.id },
+          { sourceScenarioId: scenarioTwo.id },
+        ],
+      });
+      await manualTestRunLifecycleModel.complete({
+        projectId,
+        runId: run.id,
+        completedById: userId,
+      });
+      for (const locked of [
+        await call("add", { sourceScenarioIds: [additional.id] }),
+        await call("remove", {
+          scenarioIds: [first.id],
+          confirmResultRemoval: true,
+        }),
+      ]) {
+        expect(locked.isError).toBe(true);
+        expect(locked.content[0]).toMatchObject({
+          text: expect.stringContaining("runs are locked"),
+        });
+      }
+    });
+
+    it("reorders by snapshot ID and applies MCP bulk filters across pages", async () => {
+      const bulkProjectId = randomUUID();
+      await dbClient.project.create({
+        data: { id: bulkProjectId, name: bulkProjectId, ownerId: userId },
+      });
+      try {
+        const sourceIds = Array.from({ length: 31 }, () => randomUUID());
+        const unmatchedSourceId = randomUUID();
+        const runSourceIds = [...sourceIds, unmatchedSourceId];
+        await dbClient.testScenario.createMany({
+          data: runSourceIds.map((id, index) => ({
+            id,
+            projectId: bulkProjectId,
+            title:
+              id === unmatchedSourceId
+                ? "Unmatched scenario"
+                : `Bulk match ${index}`,
+            contentMd: "",
+            contentMdHash: "",
+            createdById: userId,
+            scenarioNumber: index + 1,
+            scenarioKey: `TP-SC-${index + 1}`,
+          })),
+        });
+        const tag = await dbClient.scenarioTag.create({
+          data: { projectId: bulkProjectId, name: "Bulk filter" },
+        });
+        await dbClient.scenarioTagAssignment.createMany({
+          data: sourceIds.map((scenarioId) => ({
+            projectId: bulkProjectId,
+            scenarioId,
+            tagId: tag.id,
+          })),
+        });
+        const run = await manualTestRunCreationModel.createFromCatalog({
+          projectId: bulkProjectId,
+          executedById: userId,
+          scenarioIds: runSourceIds,
+        });
+        if (!run) throw new Error("Missing bulk fixture");
+        const ids = run.scenarios.map(({ id }) => id).reverse();
+        const catalog = createActionCatalog(assigneeId);
+        const call = (actionId: string, args: Record<string, unknown> = {}) =>
+          executeAction(catalog, {
+            actionId: `testportal-${actionId}`,
+            arguments: { projectId: bulkProjectId, runId: run.id, ...args },
+          });
+        const reorder = "reorder-manual-test-run-scenarios";
+        const results = "bulk-update-manual-test-run-scenario-results";
+        const assignees = "bulk-update-manual-test-run-scenario-assignees";
+        expect(
+          (await call(reorder, { scenarioIds: ids.slice(1) })).isError,
+        ).toBe(true);
+        expect((await call(reorder, { scenarioIds: ids })).isError).not.toBe(
+          true,
+        );
+        expect(
+          (
+            await call(results, {
+              scenarioIds: [unmatchedSourceId],
+              result: "failed",
+            })
+          ).isError,
+        ).toBe(true);
+        expect(
+          (
+            await call(assignees, {
+              filters: {},
+              scenarioIds: ids,
+              assigneeId,
+            })
+          ).isError,
+        ).toBe(true);
+        expect(
+          (
+            await call(assignees, {
+              filters: {
+                search: " BULK match ",
+                results: ["untested"],
+                folderPaths: [null],
+                assigneeIds: [null],
+                tagIds: [tag.id],
+              },
+              assigneeId,
+            })
+          ).isError,
+        ).not.toBe(true);
+        expect(
+          (
+            await call(results, {
+              filters: { assigneeIds: [assigneeId] },
+              result: "passed",
+            })
+          ).isError,
+        ).not.toBe(true);
+        const saved = await manualTestRunCreationModel.findById(
+          bulkProjectId,
+          run.id,
+        );
+        expect(saved?.scenarios.map(({ id }) => id)).toEqual(ids);
+        expect(
+          saved?.scenarios.filter(
+            ({ assigneeId: owner, result, resultById }) =>
+              owner === assigneeId &&
+              result === "passed" &&
+              resultById === assigneeId,
+          ),
+        ).toHaveLength(sourceIds.length);
+        expect(saved?.scenarios[0]).toMatchObject({
+          sourceScenarioId: unmatchedSourceId,
+          result: "untested",
+          assigneeId: null,
+        });
+        expect(
+          (await call(assignees, { scenarioIds: ids, assigneeId: null }))
+            .isError,
+        ).not.toBe(true);
+        expect(
+          await dbClient.manualTestRunScenario.count({
+            where: { manualTestRunId: run.id, assigneeId: null },
+          }),
+        ).toBe(ids.length);
+        await manualTestRunLifecycleModel.complete({
+          projectId: bulkProjectId,
+          runId: run.id,
+          completedById: userId,
+        });
+        expect(
+          (await call(results, { filters: {}, result: "blocked" })).isError,
+        ).toBe(true);
+      } finally {
+        await dbClient.project.delete({ where: { id: bulkProjectId } });
+      }
+    });
+
     it("rolls back detail metadata and membership if adding a copied step fails", async () => {
       const run = await manualTestRunCreationModel.createFromCatalog({
         projectId,
@@ -410,6 +813,17 @@ describePostgres(
       const step = scenario?.steps[0];
       if (!scenario || !step)
         throw new Error("Scenario evidence fixture is missing");
+      const catalog = createActionCatalog(assigneeId);
+      const call = (actionId: string, args: Record<string, unknown> = {}) =>
+        executeAction(catalog, {
+          actionId: `testportal-${actionId}`,
+          arguments: { projectId, runId: run.id, ...args },
+        });
+      const updateEvidence = (args: Record<string, unknown>) =>
+        call("update-manual-test-run-scenario-evidence", {
+          scenarioId: scenario.id,
+          ...args,
+        });
       await manualTestRunMutationModel.updateResult({
         projectId,
         runId: run.id,
@@ -417,12 +831,15 @@ describePostgres(
         result: "blocked",
         resultById: userId,
       });
+      const set = await updateEvidence({
+        executionComment: "Waiting for service",
+        defectReference: "BUG-100",
+      });
+      expect(set.isError).not.toBe(true);
       const saved = await manualTestRunMutationModel.updateScenarioEvidence({
         projectId,
         runId: run.id,
         scenarioId: scenario.id,
-        executionComment: "Waiting for service",
-        defectReference: "BUG-100",
         steps: [
           {
             id: step.id,
@@ -498,23 +915,71 @@ describePostgres(
           executionComment: "Locked",
         }),
       ).rejects.toBeInstanceOf(ManualTestRunConflictError);
-      const reopened = await manualTestRunLifecycleModel.reopen({
-        projectId,
-        runId: run.id,
-        reopenedById: assigneeId,
+      const locked = await updateEvidence({ executionComment: null });
+      expect(locked.isError).toBe(true);
+      expect(locked.content[0]).toMatchObject({
+        text: expect.stringContaining("runs are locked"),
       });
-      expect(reopened?.scenarios[0]).toMatchObject({
-        executionComment: "Waiting for service",
-        defectReference: "BUG-100",
-        steps: [
+      const reopened = await call("reopen-manual-test-run");
+      expect(reopened.isError).not.toBe(true);
+      const reopenedContent = reopened.content[0];
+      if (reopenedContent?.type !== "text")
+        throw new Error("Expected MCP text");
+      expect(JSON.parse(reopenedContent.text)).toMatchObject({
+        status: "in_progress",
+        scenarios: [
           {
-            failedFlag: true,
-            blockedFlag: true,
-            blockedComment: "Service unavailable",
+            id: scenario.id,
+            result: "failed",
+            executionComment: "Waiting for service",
+            defectReference: "BUG-100",
+            steps: [
+              {
+                failedFlag: true,
+                blockedFlag: true,
+                blockedComment: "Service unavailable",
+              },
+            ],
           },
         ],
       });
-      await manualTestRunLifecycleModel.delete({ projectId, runId: run.id });
+      expect(
+        (await updateEvidence({ executionComment: null })).isError,
+      ).not.toBe(true);
+      expect(
+        await dbClient.manualTestRunScenario.findUnique({
+          where: { id: scenario.id },
+        }),
+      ).toMatchObject({
+        executionComment: null,
+        defectReference: "BUG-100",
+      });
+      expect(
+        (await updateEvidence({ defectReference: null })).isError,
+      ).not.toBe(true);
+      expect(
+        await dbClient.manualTestRunScenario.findUnique({
+          where: { id: scenario.id },
+        }),
+      ).toMatchObject({
+        executionComment: null,
+        defectReference: null,
+      });
+      const deleted = await call("delete-manual-test-run");
+      expect(deleted.isError).not.toBe(true);
+      expect(deleted.content[0]).toMatchObject({
+        text: expect.stringContaining('"deleted": true'),
+      });
+      expect(
+        await dbClient.manualTestRunScenarioResultHistory.count({
+          where: { scenarioId: scenario.id },
+        }),
+      ).toBe(0);
+      expect(
+        await dbClient.manualTestRunLifecycleInterval.count({
+          where: { manualTestRunId: run.id },
+        }),
+      ).toBe(0);
       expect(
         await dbClient.manualTestRunScenario.findUnique({
           where: { id: scenario.id },
@@ -1017,21 +1482,39 @@ describePostgres(
 
     it("rejects fully-marked completion when a scenario becomes untested and preserves the run", async () => {
       const run = await manualTestRunCreationModel.createFromCatalog({
-        projectId, executedById: userId, scenarioIds: [scenarioOne.id],
+        projectId,
+        executedById: userId,
+        scenarioIds: [scenarioOne.id],
       });
-      if (!run?.scenarios[0]) throw new Error("Expected a run with one scenario");
+      if (!run?.scenarios[0])
+        throw new Error("Expected a run with one scenario");
       const scenarioId = run.scenarios[0].id;
-      await expect(manualTestRunLifecycleModel.complete({
-        projectId, runId: run.id, completedById: userId, requireAllMarked: true,
-      })).rejects.toBeInstanceOf(ManualTestRunConflictError);
-      const unchanged = await manualTestRunCreationModel.findById(projectId, run.id);
+      await expect(
+        manualTestRunLifecycleModel.complete({
+          projectId,
+          runId: run.id,
+          completedById: userId,
+          requireAllMarked: true,
+        }),
+      ).rejects.toBeInstanceOf(ManualTestRunConflictError);
+      const unchanged = await manualTestRunCreationModel.findById(
+        projectId,
+        run.id,
+      );
       expect(unchanged?.status).toBe("in_progress");
       expect(unchanged?.scenarios[0]?.result).toBe("untested");
       await manualTestRunMutationModel.updateResult({
-        projectId, runId: run.id, scenarioId, result: "passed", resultById: userId,
+        projectId,
+        runId: run.id,
+        scenarioId,
+        result: "passed",
+        resultById: userId,
       });
       const completed = await manualTestRunLifecycleModel.complete({
-        projectId, runId: run.id, completedById: userId, requireAllMarked: true,
+        projectId,
+        runId: run.id,
+        completedById: userId,
+        requireAllMarked: true,
       });
       expect(completed?.status).toBe("completed");
       expect(completed?.skippedAtCompletion).toBe(0);

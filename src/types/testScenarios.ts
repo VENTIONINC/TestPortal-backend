@@ -82,6 +82,12 @@ export interface CreateTestScenarioStepInput {
   expectedResult?: string | undefined;
 }
 
+export type ScenarioTagSelector = { tagId: string } | { name: string };
+export interface ScenarioTagChange {
+  operation: "set" | "add" | "remove";
+  tags: ScenarioTagSelector[];
+}
+
 export interface CreateTestScenarioParams {
   projectId: string;
   title: string;
@@ -96,12 +102,14 @@ export interface CreateTestScenarioParams {
   priority?: TestScenarioPriority | null | undefined;
   relatedIssueUrl?: string | null | undefined;
   tagIds?: string[] | undefined;
+  tags?: ScenarioTagSelector[] | undefined;
   steps?: CreateTestScenarioStepInput[] | undefined;
   suiteIds?: string[] | undefined;
   newSuites?: Array<{ name: string }> | undefined;
 }
 
 export interface UpdateTestScenarioParams {
+  tagChange?: ScenarioTagChange | undefined;
   actorId?: string | undefined;
   expectedRevision?: number | undefined;
   steps?:
@@ -223,7 +231,10 @@ export interface TestScenarioMcpGetParams {
   issueLimit?: number | undefined;
 }
 
-export type TestScenarioMcpUpdateParams = UpdateTestScenarioParams;
+export interface TestScenarioMcpUpdateParams extends UpdateTestScenarioParams {
+  actorId: string;
+  tags?: ScenarioTagSelector[] | undefined;
+}
 
 export interface TestScenarioMcpDeleteParams {
   scenarioId: string;

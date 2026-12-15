@@ -243,6 +243,7 @@ describe("mcpTestScenarioHandler", () => {
       const params = {
         scenarioId,
         projectId,
+        actorId: "33333333-3333-4333-8333-333333333333",
         ...fields,
       } as TestScenarioMcpUpdateParams;
 

@@ -86,7 +86,14 @@ export function deleteScenarioTags(
       ) {
         throw new OrganizationError("Deletion identifier already used", 409);
       }
-      return { operationId };
+      return {
+        operationId,
+        affectedCount: new Set(
+          priorTags.flatMap((tag) =>
+            tag.assignments.map(({ scenarioId }) => scenarioId),
+          ),
+        ).size,
+      };
     }
     const snapshot = await impact(tx, projectId, tagIds);
     if (snapshot.revision !== revision)
@@ -101,7 +108,7 @@ export function deleteScenarioTags(
     await tx.scenarioTag.deleteMany({
       where: { projectId, id: { in: tagIds } },
     });
-    return { operationId };
+    return { operationId, affectedCount: snapshot.affectedCount };
   });
 }
 export async function undoScenarioTagDeletion(

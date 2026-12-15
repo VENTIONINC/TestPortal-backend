@@ -10,6 +10,8 @@ import {
 } from "@/models/testScenarioTransactions";
 
 import { OrganizationError } from "@/models/testScenarioOrganizationErrors";
+import { MAX_FOLDER_DEPTH } from "@/types/testScenarioOrganization";
+import type { FolderDeletionSnapshot } from "@/schemas/testScenarioOrganizationSchemas";
 import type {
   MoveSuiteMembershipInput,
   MutateSuiteMembersInput,
@@ -563,24 +565,25 @@ export async function restoreSuiteMove(input: RestoreSuiteMoveInput): Promise<{
 
 async function mutateMembers(
   input: MutateSuiteMembersInput,
+  tx?: Prisma.TransactionClient,
 ): Promise<TestSuiteMember[]> {
-  return await withScenarioTransaction(async (tx) => {
+  const mutate = async (tx: Prisma.TransactionClient) => {
     await requireOrganizationActor(tx, input.updatedById);
 
     await lockScenarios(tx, input.projectId, input.scenarioIds);
     await lockSuites(tx, input.projectId, [input.suiteId]);
 
     const suite = { id: input.suiteId };
-    const memberships = await tx.testSuiteMember.findMany({
-      where: { suiteId: suite.id, testScenarioId: { in: input.scenarioIds } },
-      select: { testScenarioId: true },
-    });
-    const existingIds = memberships.map((m) => m.testScenarioId);
+    const existing = await readOrderedMembers(tx, suite.id);
+    const existingIds = new Set(existing.map((m) => m.testScenarioId));
     const changedIds = input.scenarioIds.filter((id) =>
-      input.operation === "add"
-        ? !existingIds.includes(id)
-        : existingIds.includes(id),
+      input.operation === "add" ? !existingIds.has(id) : existingIds.has(id),
     );
+    if (
+      input.operation === "add" &&
+      existing.length + changedIds.length > 10_000
+    )
+      throw invalid("Resulting membership exceeds 10000 scenarios");
 
     await advanceScenarioRevisions(
       tx,
@@ -592,24 +595,21 @@ async function mutateMembers(
       await tx.testSuiteMember.deleteMany({
         where: {
           suiteId: suite.id,
-          testScenarioId: { in: input.scenarioIds },
+          testScenarioId: { in: changedIds },
         },
       });
     } else {
-      const existing = await tx.testSuiteMember.findMany({
-        where: { suiteId: suite.id },
-        orderBy: { position: "asc" },
-      });
-      if (existing.length + changedIds.length > 10_000)
-        throw invalid("Resulting membership exceeds 10000 scenarios");
-      let next =
+      const next =
         existing.reduce((max, member) => Math.max(max, member.position), -1) +
         1;
-      for (const id of input.scenarioIds)
-        if (!existing.some((member) => member.testScenarioId === id))
-          await tx.testSuiteMember.create({
-            data: { suiteId: suite.id, testScenarioId: id, position: next++ },
-          });
+      await createMembers(
+        tx,
+        suite.id,
+        changedIds.map((scenarioId, index) => ({
+          scenarioId,
+          position: next + index,
+        })),
+      );
     }
     if (changedIds.length)
       await tx.testSuite.update({
@@ -620,7 +620,8 @@ async function mutateMembers(
       where: { suiteId: suite.id },
       orderBy: { position: "asc" },
     });
-  });
+  };
+  return tx ? await mutate(tx) : await withScenarioTransaction(mutate);
 }
 
 async function reorderMembers(
@@ -697,21 +698,7 @@ async function deleteFolder(input: {
   updatedById?: string;
 }): Promise<{
   deleted: true;
-  restoreData: {
-    folders: Array<{
-      id: string;
-      projectId: string;
-      name: string;
-      description: string | null;
-      parentId: string | null;
-      position: number;
-    }>;
-    scenarios: Array<{
-      scenarioId: string;
-      folderId: string;
-      expectedRevision: number;
-    }>;
-  };
+  restoreData: FolderDeletionSnapshot;
 }> {
   return await withScenarioTransaction(async (tx) => {
     await requireOrganizationActor(tx, input.updatedById);
@@ -740,6 +727,16 @@ async function deleteFolder(input: {
         position: true,
       },
     });
+    const externalParentIds = folderRecords.flatMap((folder) =>
+      folder.parentId && !folderIds.includes(folder.parentId)
+        ? [folder.parentId]
+        : [],
+    );
+    const { ancestors } = await readFolderAncestry(
+      tx,
+      input.projectId,
+      externalParentIds,
+    );
     const discovered = await tx.testScenario.findMany({
       where: { projectId: input.projectId, folderId: { in: folderIds } },
       select: { id: true },
@@ -788,6 +785,7 @@ async function deleteFolder(input: {
       deleted: true as const,
       restoreData: {
         folders: folderRecords,
+        externalAncestors: [...ancestors.values()],
         scenarios: current.map((s) => ({
           scenarioId: s.id,
           folderId: s.folderId as string,
@@ -799,23 +797,39 @@ async function deleteFolder(input: {
   });
 }
 
+async function readFolderAncestry(
+  tx: Prisma.TransactionClient,
+  projectId: string,
+  parentIds: string[],
+): Promise<{
+  ancestors: Map<string, { id: string; parentId: string | null }>;
+  depths: Map<string, number>;
+}> {
+  const ancestors = new Map<string, { id: string; parentId: string | null }>();
+  const depths = new Map<string, number>();
+  for (const parentId of parentIds) {
+    const visited = new Set<string>();
+    let currentId: string | null = parentId;
+    while (currentId) {
+      if (visited.has(currentId)) throw conflict();
+      visited.add(currentId);
+      const parent: { id: string; parentId: string | null } | null =
+        await tx.testScenarioFolder.findFirst({
+          where: { id: currentId, projectId },
+          select: { id: true, parentId: true },
+        });
+      if (!parent) throw conflict();
+      ancestors.set(parent.id, parent);
+      currentId = parent.parentId;
+    }
+    depths.set(parentId, visited.size);
+  }
+  return { ancestors, depths };
+}
+
 async function restoreFolderDeletion(input: {
   projectId: string;
-  restoreData: {
-    folders: Array<{
-      id: string;
-      projectId: string;
-      name: string;
-      description: string | null;
-      parentId: string | null;
-      position: number;
-    }>;
-    scenarios: Array<{
-      scenarioId: string;
-      folderId: string;
-      expectedRevision: number;
-    }>;
-  };
+  restoreData: FolderDeletionSnapshot;
   updatedById?: string;
 }) {
   return await withScenarioTransaction(async (tx) => {
@@ -848,22 +862,21 @@ async function restoreFolderDeletion(input: {
       })) !== externalParentIds.length
     )
       throw conflict();
-    const depths = new Map<string, number>();
-    for (const parentId of externalParentIds) {
-      let depth = 0;
-      let currentId: string | null = parentId;
-      while (currentId) {
-        if (++depth > 5) throw conflict();
-        const parent: { parentId: string | null } | null =
-          await tx.testScenarioFolder.findFirst({
-            where: { id: currentId, projectId: input.projectId },
-            select: { parentId: true },
-          });
-        if (!parent) throw conflict();
-        currentId = parent.parentId;
-      }
-      depths.set(parentId, depth);
-    }
+    const { depths, ancestors } = await readFolderAncestry(
+      tx,
+      input.projectId,
+      externalParentIds,
+    );
+    const originalAncestors = input.restoreData.externalAncestors;
+    const unchangedAncestry =
+      originalAncestors !== undefined &&
+      originalAncestors.length === ancestors.size &&
+      new Set(originalAncestors.map(({ id }) => id)).size ===
+        originalAncestors.length &&
+      originalAncestors.every(
+        ({ id, parentId }) =>
+          ancestors.has(id) && ancestors.get(id)?.parentId === parentId,
+      );
     await lockScenarios(tx, input.projectId, scenarioIds);
 
     if (await tx.testScenarioFolder.count({ where: { id: { in: folderIds } } }))
@@ -901,7 +914,7 @@ async function restoreFolderDeletion(input: {
         const depth = folder.parentId
           ? (depths.get(folder.parentId) ?? 0) + 1
           : 1;
-        if (depth > 5) throw conflict();
+        if (depth > MAX_FOLDER_DEPTH && !unchangedAncestry) throw conflict();
         await tx.testScenarioFolder.create({ data: folder });
         restoredIds.add(folder.id);
         depths.set(folder.id, depth);
@@ -929,12 +942,15 @@ async function restoreFolderDeletion(input: {
   });
 }
 
-async function moveScenarios(input: {
-  projectId: string;
-  scenarioIds: string[];
-  folderId: string | null;
-  updatedById?: string;
-}): Promise<{
+async function moveScenarios(
+  input: {
+    projectId: string;
+    scenarioIds: string[];
+    folderId: string | null;
+    updatedById?: string;
+  },
+  tx?: Prisma.TransactionClient,
+): Promise<{
   moved: number;
   restoreData: Array<{
     scenarioId: string;
@@ -943,7 +959,7 @@ async function moveScenarios(input: {
     expectedRevision: number;
   }>;
 }> {
-  return await withScenarioTransaction(async (tx) => {
+  const move = async (tx: Prisma.TransactionClient) => {
     await requireOrganizationActor(tx, input.updatedById);
 
     await lockScenarios(tx, input.projectId, input.scenarioIds);
@@ -1003,7 +1019,8 @@ async function moveScenarios(input: {
           expectedRevision: after.find((a) => a.id === s.id)?.revision ?? 0,
         })),
     };
-  });
+  };
+  return tx ? await move(tx) : await withScenarioTransaction(move);
 }
 
 async function restoreScenarioFolders(input: {

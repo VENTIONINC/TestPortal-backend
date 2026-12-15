@@ -16,9 +16,24 @@ function withUsage({ _count, ...tag }: TagWithCount) {
 }
 
 export const scenarioTagModel = {
-  async list(projectId: string) {
-    const rows = await dbClient.scenarioTag.findMany({
-      where: { projectId },
+  async list(
+    projectId: string,
+    search?: string,
+    tx?: Prisma.TransactionClient,
+  ) {
+    const literal = search?.replace(/[\\%_]/g, "\\$&");
+    const rows = await (tx ?? dbClient).scenarioTag.findMany({
+      where: {
+        projectId,
+        ...(literal
+          ? {
+              OR: [
+                { name: { contains: literal, mode: "insensitive" } },
+                { description: { contains: literal, mode: "insensitive" } },
+              ],
+            }
+          : {}),
+      },
       orderBy: { position: "asc" },
       select,
     });

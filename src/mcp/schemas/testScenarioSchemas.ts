@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { z } from "zod/v3";
+import { scenarioTagSelectorSchema } from "@/mcp/schemas/scenarioTagSchemas";
 import {
   scenarioCreatorIdsFilterSchema,
+  scenarioTagIdsFilterSchema,
   SCENARIO_PRIORITY_FILTER_PATTERN,
   validateScenarioAuthorFilter,
 } from "@/schemas/testScenarioSchemas";
@@ -27,6 +29,7 @@ export const createTestScenarioSchema = z
     projectId: z.string().uuid(),
     folderId: z.string().uuid().nullable().optional(),
     title: z.string().trim().min(1),
+    tags: z.array(scenarioTagSelectorSchema).optional(),
     details: z.string().trim().min(1).optional(),
     preconditions: z.string().trim().min(1).optional(),
     testData: z.string().trim().min(1).optional(),
@@ -49,104 +52,151 @@ const uuid = () => z.string().uuid();
 const page = () => z.number().int().min(1);
 const limit = () => z.number().int().min(1).max(100);
 
-export const listTestScenariosSchema = z
-  .object({
-    projectId: uuid().describe("The UUID of the project"),
-    folderId: z
-      .union([uuid(), z.literal("unfiled")])
-      .optional()
-      .describe(
-        "Folder UUID or unfiled; folder UUIDs include descendants by default",
-      ),
-    includeDescendants: z
-      .boolean()
-      .optional()
-      .describe("Set false to select direct folder assignments only"),
-    suiteId: uuid()
-      .optional()
-      .describe("Filter to members of this project suite"),
-    page: page().default(1),
-    limit: limit().default(30),
-    search: z
-      .string()
-      .optional()
-      .describe(
-        "Optional case-insensitive literal substring matched against title or scenarioKey; surrounding whitespace is trimmed by the service",
-      ),
-    createdById: uuid()
-      .optional()
-      .describe(
-        "Optional creator User UUID filter; may identify any user, not only the authenticated user",
-      ),
-    createdByIds: z
-      .string()
-      .min(1)
-      .refine(
-        (value) => scenarioCreatorIdsFilterSchema.safeParse(value).success,
-        "Use a comma-separated list of distinct creator UUIDs",
-      )
-      .optional()
-      .describe(
-        "Comma-separated creator UUIDs; matches any listed author. Use instead of createdById.",
-      ),
-    priority: z
-      .string()
-      .regex(SCENARIO_PRIORITY_FILTER_PATTERN)
-      .optional()
-      .describe(
-        "One or more priorities (low, medium, high), separated by commas; matches any listed priority.",
-      ),
-    sort: z
-      .enum(TEST_SCENARIO_SORT_VALUES)
-      .optional()
-      .describe(
-        "Ordering: recently_created (default, createdAt DESC then id DESC), recently_updated (updatedAt DESC then id DESC), or title_asc (title ASC then id ASC under database collation)",
-      ),
-    timeZone: z.string().optional(),
-    sortField: z.enum(TEST_SCENARIO_SORT_FIELDS).optional(),
-    sortDirection: z.enum(["asc", "desc"]).optional(),
-    scenarioKey: z
-      .string()
-      .trim()
-      .optional()
-      .transform((value) => value || undefined),
-    title: z
-      .string()
-      .trim()
-      .optional()
-      .transform((value) => value || undefined),
-    details: z
-      .string()
-      .trim()
-      .optional()
-      .transform((value) => value || undefined),
-    folder: z
-      .string()
-      .trim()
-      .optional()
-      .transform((value) => value || undefined),
-    createdBy: z
-      .string()
-      .trim()
-      .optional()
-      .transform((value) => value || undefined),
-  })
+const catalogScenarioFilters = {
+  folderId: z
+    .union([uuid(), z.literal("unfiled")])
+    .optional()
+    .describe(
+      "Folder UUID or unfiled; folder UUIDs include descendants by default",
+    ),
+  includeDescendants: z
+    .boolean()
+    .optional()
+    .describe("Set false to select direct folder assignments only"),
+  suiteId: uuid()
+    .optional()
+    .describe("Filter to members of this project suite"),
+  search: z
+    .string()
+    .optional()
+    .describe(
+      "Optional case-insensitive literal substring matched against title or scenarioKey; surrounding whitespace is trimmed by the service",
+    ),
+  createdById: uuid()
+    .optional()
+    .describe(
+      "Optional creator User UUID filter; may identify any user, not only the authenticated user",
+    ),
+  createdByIds: z
+    .string()
+    .min(1)
+    .refine(
+      (value) => scenarioCreatorIdsFilterSchema.safeParse(value).success,
+      "Use a comma-separated list of distinct creator UUIDs",
+    )
+    .optional()
+    .describe(
+      "Comma-separated creator UUIDs; matches any listed author. Use instead of createdById.",
+    ),
+  priority: z
+    .string()
+    .regex(SCENARIO_PRIORITY_FILTER_PATTERN)
+    .optional()
+    .describe(
+      "One or more priorities (low, medium, high), separated by commas; matches any listed priority.",
+    ),
+  scenarioKey: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined),
+  title: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined),
+  details: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined),
+  folder: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined),
+  createdBy: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || undefined),
+  tagIds: z
+    .string()
+    .refine(
+      (value) => scenarioTagIdsFilterSchema.safeParse(value).success,
+      "Use a comma-separated list of distinct tag UUIDs",
+    )
+    .optional(),
+};
+
+export const catalogScenarioFiltersSchema = z
+  .object(catalogScenarioFilters)
   .strict()
-  .superRefine((value, context) => {
-    validateScenarioAuthorFilter(value, context);
-    if (value.sortDirection && !value.sortField)
-      context.addIssue({
-        code: "custom",
-        path: ["sortDirection"],
-        message: "sortDirection requires sortField",
-      });
-    if (value.sortField && value.sort !== undefined)
-      context.addIssue({
-        code: "custom",
-        path: ["sort"],
-        message: "sort cannot be combined with sortField",
-      });
-  }) satisfies MCPToolSchema;
+  .superRefine(validateScenarioAuthorFilter);
+export const scenarioSelectionShape = {
+  scenarioIds: z
+    .array(uuid().toLowerCase())
+    .min(1)
+    .refine(
+      (ids) => ids.length === new Set(ids).size,
+      "Scenario IDs must be unique",
+    )
+    .optional(),
+  filters: catalogScenarioFiltersSchema.optional(),
+};
+
+export function oneScenarioSelection({
+  scenarioIds,
+  filters,
+}: {
+  scenarioIds?: string[] | undefined;
+  filters?: unknown;
+}): boolean {
+  return (scenarioIds === undefined) !== (filters === undefined);
+}
+
+const scenarioListFields = {
+  projectId: uuid().describe("The UUID of the project"),
+  page: page().default(1),
+  limit: limit().default(30),
+  sort: z
+    .enum(TEST_SCENARIO_SORT_VALUES)
+    .optional()
+    .describe(
+      "Ordering: recently_created (default, createdAt DESC then id DESC), recently_updated (updatedAt DESC then id DESC), or title_asc (title ASC then id ASC under database collation)",
+    ),
+  timeZone: z.string().optional(),
+  sortField: z.enum(TEST_SCENARIO_SORT_FIELDS).optional(),
+  sortDirection: z.enum(["asc", "desc"]).optional(),
+  ...catalogScenarioFilters,
+};
+
+const validateScenarioList = (
+  value: z.infer<z.ZodObject<typeof scenarioListFields>>,
+  context: z.RefinementCtx,
+) => {
+  validateScenarioAuthorFilter(value, context);
+  if (value.sortDirection && !value.sortField)
+    context.addIssue({
+      code: "custom",
+      path: ["sortDirection"],
+      message: "sortDirection requires sortField",
+    });
+  if (value.sortField && value.sort !== undefined)
+    context.addIssue({
+      code: "custom",
+      path: ["sort"],
+      message: "sort cannot be combined with sortField",
+    });
+};
+export const listTestScenariosSchema = z
+  .object(scenarioListFields)
+  .strict()
+  .superRefine(validateScenarioList) satisfies MCPToolSchema;
+export const listTestSuiteScenariosSchema = z
+  .object({ ...scenarioListFields, suiteId: uuid() })
+  .strict()
+  .superRefine(validateScenarioList) satisfies MCPToolSchema;
 
 export const getTestScenarioSchema = z
   .object({
@@ -164,6 +214,7 @@ export const updateTestScenarioSchema = z
     scenarioId: uuid().describe("The UUID of the Test Scenario"),
     projectId: uuid().describe("The UUID of the project"),
     title: z.string().trim().min(1).optional(),
+    tags: z.array(scenarioTagSelectorSchema).optional(),
     details: z.string().trim().min(1).nullable().optional(),
     preconditions: z.string().trim().min(1).nullable().optional(),
     testData: z.string().trim().min(1).nullable().optional(),

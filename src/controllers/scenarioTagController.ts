@@ -81,15 +81,16 @@ export const scenarioTagController = {
   preview: projectRoute(({ projectId, body }) =>
     previewTagDeletion(projectId, tagSelection.parse(body).tagIds),
   ),
-  remove: projectRoute(({ projectId, actorId, body }) => {
+  remove: projectRoute(async ({ projectId, actorId, body }) => {
     const { tagIds, revision, operationId } = tagDelete.parse(body);
-    return deleteScenarioTags(
+    const deleted = await deleteScenarioTags(
       projectId,
       actorId,
       tagIds,
       revision,
       operationId,
     );
+    return { operationId: deleted.operationId };
   }),
   undo: projectRoute(
     ({ projectId, actorId, body }) =>

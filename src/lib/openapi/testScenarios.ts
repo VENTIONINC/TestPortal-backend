@@ -577,6 +577,14 @@ const FolderSnapshotSchema = z.object({
   position: z.number().int(),
 });
 const FolderRestoreDataSchema = z.object({
+  externalAncestors: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        parentId: z.string().uuid().nullable(),
+      }),
+    )
+    .optional(),
   folders: z.array(FolderSnapshotSchema),
   scenarios: z.array(
     z.object({
