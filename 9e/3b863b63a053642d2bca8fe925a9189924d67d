@@ -1,0 +1,19 @@
+.github/workflows/deploy-be-ecs.yml
+  s_8d34b6d804391c::t_780a18214e8d8a 67,81,96-101,105-138,140-142,145-146,154-162,174-175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9e3b863b63a053642d2bca8fe925a9189924d67d",
+  "prompts": {},
+  "sessions": {
+    "s_8d34b6d804391c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27f9e-2ff1-70d3-9acc-8784ebda4d8f",
+        "model": "unknown"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
