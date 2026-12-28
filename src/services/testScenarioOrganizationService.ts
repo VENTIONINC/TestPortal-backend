@@ -1,8 +1,9 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
-import { Prisma } from "@prisma/client";
+import { Prisma, type TestSuite } from "@prisma/client";
 
+import { testScenarioModel } from "@/models/testScenarioModel";
 import { OrganizationError } from "@/models/testScenarioOrganizationErrors";
 import {
   deleteScenarioSuite,
@@ -343,6 +344,13 @@ export const testScenarioOrganizationService = {
   },
 
   // Suite operations
+  async listSuiteOptions(
+    projectId: string,
+  ): Promise<Pick<TestSuite, "id" | "name">[]> {
+    await requireProject(projectId);
+    return await testScenarioModel.listSuiteOptions(projectId);
+  },
+
   async listSuites(projectId: string) {
     await requireProject(projectId);
     return await dbClient.testSuite.findMany({

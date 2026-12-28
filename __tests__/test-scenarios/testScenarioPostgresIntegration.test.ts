@@ -342,6 +342,7 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       return JSON.parse(block.text);
     };
 
+    const beforeRuns = await testScenarioModel.automationCoverage({ projectId });
     const run = await call("start-manual-test-run", {
       projectId,
       scenarioIds: [scenario.id],
@@ -356,6 +357,7 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       scenarioId: runScenario.id,
       result: "passed",
     });
+    expect(await testScenarioModel.automationCoverage({projectId})).toEqual(beforeRuns);
     expect(updatedRun.scenarios[0]).toMatchObject({
       result: "passed",
       resultById: userId,
@@ -423,6 +425,9 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     expect((await call("list-test-scenario-spec-links", ctx)).total).toBe(3);
     const before = await call("get-test-scenario", ctx);
     expect(before.resultEvidence.total).toBe(3);
+    expect(await testScenarioModel.automationCoverage({projectId})).toEqual({
+      total: 2, automated: 0, manual: 2,
+    });
     expect(before.issueEvidence.total).toBe(1);
 
     const snapshot = {
@@ -565,6 +570,11 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     if (!manualRunBefore)
       throw new Error("Failed to retrieve MCP lifecycle manual run");
 
+    const marked = await mcpTestScenarioHandler.updateTestScenario({
+      projectId, actorId: created.createdById, scenarioId: created.id, isAutomated: true,
+    });
+    expect(marked.isAutomated).toBe(true);
+    expect(await testScenarioModel.automationCoverage({projectId})).toEqual({total:1, automated:1, manual:0});
     const originalIds = created.steps.map(({ id }) => id);
     const firstOriginalId = originalIds[0];
     const secondOriginalId = originalIds[1];
@@ -580,6 +590,7 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     });
     const appendedId = appended.steps[2]?.id;
     if (!appendedId) throw new Error("Expected appended step ID");
+    expect(appended.isAutomated).toBe(true);
     expect(appended.steps.slice(0, 2).map(({ id }) => id)).toEqual(originalIds);
 
     const actionEdited = await mcpTestScenarioHandler.updateTestScenarioStep({
@@ -677,6 +688,121 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       where: { id: { in: [userId, otherUserId] } },
     });
     await dbClient.$disconnect();
+  });
+
+  it("counts automation once per matching scenario across pages and memberships", async () => {
+    const app = express();
+    app.use("/api", scenarioRouter);
+    const token = jwtService.generateAccessToken({
+      userId,
+      email: `${userId}@example.test`,
+    });
+    const path = "/api/v2/test-scenarios/automation-coverage";
+    const read = (filters = {}) =>
+      request(app)
+        .get(path)
+        .set("Authorization", `Bearer ${token}`)
+        .query({ projectId, ...filters });
+    await request(app).get(path).query({ projectId }).expect(401);
+    await request(app)
+      .get(path)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(400);
+    await read({ priority: "invalid" }).expect(400);
+    await read({ page: 1 }).expect(400);
+    await read({
+      folderId: (
+        await organization.createFolder({
+          projectId: otherProjectId,
+          name: "Other",
+        })
+      ).id,
+    }).expect(404);
+    await read({
+      suiteId: (
+        await organization.createSuite({
+          projectId: otherProjectId,
+          name: "Other",
+        })
+      ).id,
+    }).expect(404);
+    await createScenarioFor(otherProjectId, otherUserId, {
+      title: "Hidden",
+      isAutomated: true,
+    });
+    await read().expect(200, { total: 0, automated: 0, manual: 0 });
+    const parent = await organization.createFolder({
+      projectId,
+      name: "Coverage",
+    });
+    const child = await organization.createFolder({
+      projectId,
+      name: "Child",
+      parentId: parent.id,
+    });
+    const suite = await organization.createSuite({
+      projectId,
+      name: "Coverage",
+    });
+    const extra = await organization.createSuite({ projectId, name: "Second" });
+    const tagIds = [randomUUID(), randomUUID()];
+    await dbClient.scenarioTag.createMany({
+      data: tagIds.map((id) => ({ id, projectId, name: id })),
+    });
+    for (let i = 0; i < 5; i++) {
+      await createScenario({
+        title: `Coverage ${i}`,
+        isAutomated: i < 3,
+        folderId: child.id,
+        priority: i === 0 ? "medium" : "high",
+        suiteIds: [suite.id, extra.id],
+        tagIds: i === 0 ? tagIds : tagIds.slice(1),
+      });
+    }
+    for (let i = 0; i < 26; i++) {
+      await createScenarioFor(projectId, otherUserId, {
+        title: `Outside ${i}`,
+        priority: "low",
+      });
+    }
+    const five = { total: 5, automated: 3, manual: 2 };
+    const authorScope = {
+      folderId: parent.id,
+      suiteId: suite.id,
+      priority: "medium,high",
+      tagIds: tagIds.join(","),
+    };
+    const authors = await request(app)
+      .get("/api/v2/test-scenarios/authors")
+      .set("Authorization", `Bearer ${token}`)
+      .query({ projectId, ...authorScope })
+      .expect(200);
+    expect(authors.body.authors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: userId, scenarioCount: five.total }),
+        expect.objectContaining({ id: otherUserId, scenarioCount: 0 }),
+      ]),
+    );
+    const filters = { ...authorScope, createdByIds: userId };
+    await read().expect(200, { total: 31, automated: 3, manual: 28 });
+    for (const [key, value] of Object.entries(filters))
+      await read({ [key]: value }).expect(200, five);
+    await read(filters).expect(200, five);
+    await read({ ...filters, createdByIds: otherUserId }).expect(200, {
+      total: 0,
+      automated: 0,
+      manual: 0,
+    });
+    await read({ folderId: parent.id, includeDescendants: false }).expect(200, {
+      total: 0,
+      automated: 0,
+      manual: 0,
+    });
+    await read({ folderId: "unfiled" }).expect(200, {
+      total: 26,
+      automated: 0,
+      manual: 26,
+    });
   });
 
   it("filters literal titles within the project and paginates matching totals", async () => {
@@ -2157,6 +2283,19 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     expect(selection.body.total).toBe(selection.body.scenarioIds.length);
     expect(selection.body.scenarioIds).toContain(routeScenario.id);
     await request(app).post(`/api/v2/test-suites/${suite.body.id}/members`).set("Authorization", `Bearer ${token}`).send({ projectId: routeProjectId, scenarioIds: [routeScenario.id] }).expect(200);
+    const optionsPath = "/api/v2/test-suites/options";
+    await request(app).get(optionsPath).query({ projectId: routeProjectId }).expect(401);
+    await request(app).get(optionsPath).set("Authorization", `Bearer ${token}`).expect(400);
+    const options = await request(app)
+      .get(optionsPath)
+      .set("Authorization", `Bearer ${token}`)
+      .query({ projectId: routeProjectId })
+      .expect(200);
+    expect(options.body).toHaveLength(2);
+    expect(options.body).toEqual(expect.arrayContaining([
+      { id: suite.body.id, name: suite.body.name },
+      { id: duplicateSuite.body.id, name: duplicateSuite.body.name },
+    ]));
     await request(app).put(`/api/v2/test-suites/${suite.body.id}/members/order`).set("Authorization", `Bearer ${token}`).send({ projectId: routeProjectId, scenarioIds: [routeScenario.id] }).expect(200);
     await request(app).delete(`/api/v2/test-suites/${suite.body.id}/members`).set("Authorization", `Bearer ${token}`).send({ projectId: routeProjectId, scenarioIds: [routeScenario.id] }).expect(200);
     await request(app).get(`/api/v2/test-suites/${suite.body.id}?projectId=${routeProjectId}`).set("Authorization", `Bearer ${token}`).expect(200);

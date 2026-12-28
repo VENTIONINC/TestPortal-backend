@@ -47,6 +47,7 @@ const TestScenarioSchema = z
     preconditions: z.string().nullable(),
     testData: z.string().nullable(),
     priority: testScenarioPrioritySchema,
+    isAutomated: z.boolean(),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable(),
     steps: z.array(
       z
@@ -86,6 +87,7 @@ const CreateTestScenarioRequestSchema = z
     preconditions: z.string().min(1).regex(/\S/).optional(),
     testData: z.string().min(1).regex(/\S/).optional(),
     priority: testScenarioPrioritySchema.default("medium"),
+    isAutomated: z.boolean().default(false),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
     steps: z.array(CreateTestScenarioStepSchema).default([]),
     tagIds: z.array(z.string().uuid()).optional(),
@@ -134,6 +136,7 @@ const updateTestScenarioFields = {
   details: UpdateTestScenarioFieldSchema.optional(),
   preconditions: UpdateTestScenarioFieldSchema.optional(),
   testData: UpdateTestScenarioFieldSchema.optional(),
+  isAutomated: z.boolean().optional(),
   priority: testScenarioPrioritySchema.optional(),
   relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
 };
@@ -392,6 +395,25 @@ const TestScenarioAuthorsQuerySchema = TestScenarioListQueryBaseSchema.omit({
 })
   .strict()
   .openapi("TestScenarioAuthorsQuery");
+const AutomationCoverageQuerySchema = TestScenarioListQueryBaseSchema.pick({
+  projectId: true,
+  folderId: true,
+  includeDescendants: true,
+  suiteId: true,
+  priority: true,
+  tagIds: true,
+  createdByIds: true,
+})
+  .strict()
+  .openapi("AutomationCoverageQuery");
+const AutomationCoverageSchema = z
+  .object({
+    total: z.number().int().nonnegative(),
+    automated: z.number().int().nonnegative(),
+    manual: z.number().int().nonnegative(),
+  })
+  .strict()
+  .openapi("AutomationCoverage");
 const TestScenarioPriorityCountsQuerySchema =
   TestScenarioListQueryBaseSchema.omit({
     page: true,
@@ -694,6 +716,8 @@ function organizationResponseSchema(path: string, method: string): ZodTypeAny {
     return method === "get"
       ? z.array(FolderResponseSchema)
       : FolderRecordResponseSchema;
+  if (path === "/api/v2/test-suites/options")
+    return z.array(SuiteResponseSchema.pick({ id: true, name: true }));
   if (path === "/api/v2/test-suites" && method === "get")
     return z.array(SuiteResponseSchema);
   return SuiteResponseSchema;
@@ -1282,6 +1306,12 @@ export function registerTestScenarioRoutes(registry: OpenAPIRegistry): void {
       "Returns project creators and counts matching the supplied catalog scope and filters, excluding author selection and pagination.",
     ],
     [
+      "/api/v2/test-scenarios/automation-coverage",
+      AutomationCoverageQuerySchema,
+      AutomationCoverageSchema,
+      "Counts distinct matching scenarios by saved automation status across all pages. Empty selections return zero counts when no scenarios match.",
+    ],
+    [
       "/api/v2/test-scenarios/priority-counts",
       TestScenarioPriorityCountsQuerySchema,
       TestScenarioPriorityCountsResponseSchema,
@@ -1451,6 +1481,7 @@ export function registerTestScenarioRoutes(registry: OpenAPIRegistry): void {
     "/api/v2/test-scenario-folders/restoration": ["post"],
     "/api/v2/test-scenarios/folder-restoration": ["post"],
     "/api/v2/test-suites": ["get", "post"],
+    "/api/v2/test-suites/options": ["get"],
     "/api/v2/test-suites/{suiteId}": ["get", "patch", "delete"],
     "/api/v2/test-suites/{suiteId}/members": ["post", "delete"],
     "/api/v2/test-suites/{suiteId}/membership-changes": ["post"],

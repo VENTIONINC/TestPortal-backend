@@ -91,6 +91,7 @@ export const createTestScenarioSchema = z
     preconditions: nonBlankText.optional(),
     testData: nonBlankText.optional(),
     priority: testScenarioPrioritySchema.default("medium"),
+    isAutomated: z.boolean().optional(),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
     steps: z.array(createStepSchema).default([]),
     tagIds: z.array(uuidSchema).optional(),
@@ -109,6 +110,7 @@ export const updateTestScenarioSchema = z
     preconditions: updateFieldSchema.optional(),
     testData: updateFieldSchema.optional(),
     priority: testScenarioPrioritySchema.optional(),
+    isAutomated: z.boolean().optional(),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
     steps: z
       .array(editorStepSchema)
@@ -292,6 +294,21 @@ export const testScenarioAuthorsQuerySchema = testScenarioListQueryBaseSchema
     timeZone: true,
   })
   .strict();
+export const automationCoverageQuerySchema = testScenarioListQueryBaseSchema
+  .pick({
+    projectId: true,
+    folderId: true,
+    includeDescendants: true,
+    suiteId: true,
+    priority: true,
+    tagIds: true,
+    createdByIds: true,
+  })
+  .strict();
+export type AutomationCoverageQuery = z.infer<
+  typeof automationCoverageQuerySchema
+>;
+
 export const testScenarioPriorityCountsQuerySchema =
   testScenarioListQueryBaseSchema
     .omit({

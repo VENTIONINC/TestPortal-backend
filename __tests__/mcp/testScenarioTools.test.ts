@@ -77,6 +77,7 @@ const scenario: TestScenarioResponse = {
   preconditions: null,
   testData: null,
   priority: "medium",
+  isAutomated: false,
   relatedIssueUrl: null,
   contentMdHash:
     "0000000000000000000000000000000000000000000000000000000000000000",

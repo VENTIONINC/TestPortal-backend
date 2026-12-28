@@ -11,6 +11,7 @@ import {
   testScenarioRelatedIssueUrlSchema,
 } from "@/schemas/testScenarioSchemas";
 import type {
+  AutomationCoverageQuery,
   TestScenarioAuthorsQuery,
   TestScenarioPriorityCountsQuery,
   TestScenarioSelectionQuery,
@@ -20,6 +21,7 @@ import { testScenarioModel } from "@/models/testScenarioModel";
 import {
   TestScenarioNotFoundError,
   TestScenarioValidationError,
+  type AutomationCoverage,
   type AppendTestScenarioStepParams,
   type CreateTestScenarioParams,
   type DeleteTestScenarioStepParams,
@@ -46,9 +48,16 @@ const SCENARIO_FIELDS = [
   "preconditions",
   "testData",
   "priority",
+  "isAutomated",
   "relatedIssueUrl",
 ] as const;
 const IDENTIFIER_FIELDS = ["scenarioId", "projectId"] as const;
+
+function normalizeAutomation(value: unknown): boolean {
+  if (typeof value !== "boolean")
+    throw new TestScenarioValidationError("isAutomated must be boolean");
+  return value;
+}
 
 function normalizePriority(
   value: unknown,
@@ -318,6 +327,9 @@ export const testScenarioService = {
         undefined,
       testData:
         normalizeCreateOptional(params.testData, "Test data") ?? undefined,
+      isAutomated: normalizeAutomation(
+        params.isAutomated === undefined ? false : params.isAutomated,
+      ),
       priority: normalizePriority(
         params.priority === undefined ? "medium" : params.priority,
       ),
@@ -562,6 +574,14 @@ export const testScenarioService = {
     });
   },
 
+  async automationCoverage(
+    params: AutomationCoverageQuery,
+  ): Promise<AutomationCoverage> {
+    if (!(await projectModel.exists(params.projectId)))
+      throw new TestScenarioNotFoundError("Project not found");
+    return testScenarioModel.automationCoverage(params);
+  },
+
   async listScenarioPriorityCounts(
     params: TestScenarioPriorityCountsQuery,
   ): Promise<{
@@ -801,6 +821,8 @@ export const testScenarioService = {
         data.folderId = params.folderId;
       } else if (field === "title") {
         data.title = normalizeNonBlank(params.title, "Title");
+      } else if (field === "isAutomated") {
+        data.isAutomated = normalizeAutomation(params.isAutomated);
       } else if (field === "priority") {
         data.priority = normalizePriority(params.priority);
       } else if (field === "relatedIssueUrl") {

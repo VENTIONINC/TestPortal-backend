@@ -34,6 +34,11 @@ router.post(
 );
 router.get("/v2/test-suites", authMiddleware, controller.listSuites);
 router.post("/v2/test-suites", authMiddleware, controller.createSuite);
+router.get(
+  "/v2/test-suites/options",
+  authMiddleware,
+  controller.listSuiteOptions,
+);
 router.get("/v2/test-suites/:suiteId", authMiddleware, controller.getSuite);
 router.patch(
   "/v2/test-suites/:suiteId",

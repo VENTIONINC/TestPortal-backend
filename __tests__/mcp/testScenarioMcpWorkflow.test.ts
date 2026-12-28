@@ -73,6 +73,7 @@ const scenario: TestScenarioResponse = {
   details: null,
   preconditions: null,
   testData: null,
+  isAutomated: false,
   priority: "medium",
   relatedIssueUrl: null,
   steps: [
@@ -248,6 +249,7 @@ describe("Test Scenario MCP workflow", () => {
   it("updates valid structured fields through the action dispatcher", async () => {
     const { response, data } = await dispatchUpdate({
       preconditions: "  An active account exists  ",
+      isAutomated: false,
       priority: "high",
       relatedIssueUrl: null,
     });
@@ -264,6 +266,7 @@ describe("Test Scenario MCP workflow", () => {
       projectId,
       actorId,
       preconditions: "An active account exists",
+      isAutomated: false,
       priority: "high",
       relatedIssueUrl: null,
     });
@@ -271,6 +274,7 @@ describe("Test Scenario MCP workflow", () => {
 
   it.each([
     ["a caller-supplied scenario key", { scenarioKey: "R3" }],
+    ["a non-boolean flag", { isAutomated: "false" }],
     ["a null priority", { priority: null }],
   ])("rejects %s before calling the update service", async (_, rejected) => {
     const { response, data } = await dispatchUpdate({

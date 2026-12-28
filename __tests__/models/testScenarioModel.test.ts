@@ -68,6 +68,7 @@ const scenario: TestScenario = {
   details: null,
   preconditions: null,
   testData: null,
+  isAutomated: false,
   priority: "medium",
   relatedIssueUrl: null,
   contentMd: "# Login\n\n## Steps\n_No steps defined._\n",
@@ -168,6 +169,7 @@ describe("testScenarioModel", () => {
     });
     expect(scenarioCreateMock).toHaveBeenCalledWith({
       data: expect.objectContaining({
+        isAutomated: false,
         priority: "medium",
         relatedIssueUrl: null,
       }),
@@ -175,6 +177,7 @@ describe("testScenarioModel", () => {
     scenarioFindFirstMock.mockResolvedValue({
       ...aggregate,
       priority: "medium",
+      isAutomated: true,
       relatedIssueUrl: "https://example.com/1",
     });
     const result = await testScenarioModel.findById(
@@ -184,6 +187,7 @@ describe("testScenarioModel", () => {
     );
     expect(result).toMatchObject({
       priority: "medium",
+      isAutomated: true,
       relatedIssueUrl: "https://example.com/1",
     });
     expect(result).not.toHaveProperty("objective");
@@ -229,6 +233,7 @@ describe("testScenarioModel", () => {
         | { select?: Record<string, unknown> }
         | undefined
     )?.select;
+    expect(selection).not.toHaveProperty("isAutomated");
     expect(selection).not.toHaveProperty("contentMd");
     expect(selection).not.toHaveProperty("steps");
     expect(selection).toHaveProperty("priority", true);
@@ -275,6 +280,28 @@ describe("testScenarioModel", () => {
       isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
     });
   });
+
+  it.each([
+    [0, 0],
+    [4, 0],
+    [4, 4],
+    [5, 3],
+  ])(
+    "counts a scoped catalog with %i total and %i automated",
+    async (total, automated) => {
+      queryRawMock.mockResolvedValueOnce([
+        { total: BigInt(total), automated: BigInt(automated) },
+      ]);
+      const projectId = scenario.projectId;
+      await expect(
+        testScenarioModel.automationCoverage({ projectId, priority: "high" }),
+      ).resolves.toEqual({ total, automated, manual: total - automated });
+      expect(queryRawMock).toHaveBeenCalledTimes(1);
+      expect(queryRawMock.mock.calls[0]?.[0]).toMatchObject({
+        values: expect.arrayContaining([projectId, "high"]),
+      });
+    },
+  );
 
   it("applies exact priority filtering before list pagination", async () => {
     await testScenarioModel.listSummaries({ projectId: scenario.projectId, page: 1, limit: 10, priority: "high" });

@@ -1,8 +1,9 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
-import type { Project, TestScenarioStep } from "@prisma/client";
+import type { Project, TestScenarioStep, TestSuite } from "@prisma/client";
 import { Prisma } from "@prisma/client";
+import type { AutomationCoverageQuery } from "@/schemas/testScenarioSchemas";
 import { changeScenarioTags } from "@/models/scenarioTagAssignment";
 import { dbClient } from "@/prisma/client";
 import {
@@ -11,6 +12,7 @@ import {
   TEST_SCENARIO_MARKDOWN_FORMAT_VERSION,
 } from "@/lib/testScenarioMarkdown";
 import type {
+  AutomationCoverage,
   AppendTestScenarioStepParams,
   CreateTestScenarioParams,
   DeleteTestScenarioStepParams,
@@ -150,7 +152,7 @@ async function buildSummaryPredicate(
         where: { id: params.folderId, projectId: params.projectId },
         select: { id: true },
       });
-      if (!folder) throw new Error("Folder not found");
+      if (!folder) throw new TestScenarioNotFoundError("Folder not found");
       folderIds = [params.folderId];
     } else {
       const rows = await transaction.$queryRaw<
@@ -161,7 +163,7 @@ async function buildSummaryPredicate(
           UNION ALL SELECT child."id" FROM "TestScenarioFolder" child JOIN folders parent ON child."parentId" = parent."id" WHERE child."projectId" = ${params.projectId}::uuid
         ) SELECT "id" FROM folders
       `);
-      if (!rows.length) throw new Error("Folder not found");
+      if (!rows.length) throw new TestScenarioNotFoundError("Folder not found");
       folderIds = rows.map(({ id }) => id);
     }
   }
@@ -172,7 +174,7 @@ async function buildSummaryPredicate(
       select: { id: true },
     }))
   )
-    throw new Error("Suite not found");
+    throw new TestScenarioNotFoundError("Suite not found");
 
   const needsFolderPaths = Boolean(
     params.folder || params.sortField === "folder",
@@ -363,6 +365,7 @@ function toResponse(scenario: ScenarioAggregate): TestScenarioResponse {
     details: scenario.details,
     preconditions: scenario.preconditions,
     testData: scenario.testData,
+    isAutomated: scenario.isAutomated,
     priority: scenario.priority,
     relatedIssueUrl: scenario.relatedIssueUrl,
     revision: scenario.revision,
@@ -509,6 +512,7 @@ function contentCreateData(
     details: data.details ?? null,
     preconditions: data.preconditions ?? null,
     testData: data.testData ?? null,
+    isAutomated: data.isAutomated ?? false,
     priority: data.priority ?? "medium",
     relatedIssueUrl: data.relatedIssueUrl ?? null,
     contentMd,
@@ -831,6 +835,34 @@ export const testScenarioModel = {
     );
   },
 
+  async automationCoverage(
+    params: AutomationCoverageQuery,
+  ): Promise<AutomationCoverage> {
+    return dbClient.$transaction(
+      async (transaction) => {
+        const predicate = await buildSummaryPredicate(transaction, {
+          ...params,
+          page: 1,
+          limit: 1,
+        });
+        const [counts] = await transaction.$queryRaw<
+          Array<{ total: bigint; automated: bigint }>
+        >(Prisma.sql`
+          ${predicate.folderCte}
+          SELECT COUNT(*) AS total,
+                 COUNT(*) FILTER (WHERE s."isAutomated") AS automated
+          ${predicate.from}
+          WHERE ${predicate.where}
+        `);
+        if (!counts) throw new Error("Missing scenario aggregate");
+        const total = Number(counts.total);
+        const automated = Number(counts.automated);
+        return { total, automated, manual: total - automated };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  },
+
   async listScenarioPriorityCounts(
     projectId: string,
     filters: ScenarioPriorityCountFilters = {},
@@ -879,6 +911,16 @@ export const testScenarioModel = {
         select: { id: true },
       })) !== null
     );
+  },
+
+  async listSuiteOptions(
+    projectId: string,
+  ): Promise<Pick<TestSuite, "id" | "name">[]> {
+    return await dbClient.testSuite.findMany({
+      where: { projectId },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      select: { id: true, name: true },
+    });
   },
 
   async suiteBelongsToProject(
@@ -973,6 +1015,9 @@ export const testScenarioModel = {
             ? { preconditions: data.preconditions }
             : {}),
           ...(data.testData !== undefined ? { testData: data.testData } : {}),
+          ...(data.isAutomated !== undefined
+            ? { isAutomated: data.isAutomated }
+            : {}),
           ...(data.priority !== undefined
             ? { priority: data.priority ?? "medium" }
             : {}),

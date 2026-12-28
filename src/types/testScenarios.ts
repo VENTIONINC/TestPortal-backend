@@ -31,6 +31,7 @@ export interface TestScenarioResponse {
   preconditions: string | null;
   testData: string | null;
   priority: TestScenarioPriority;
+  isAutomated: boolean;
   relatedIssueUrl: string | null;
   revision: number;
   createdBy: TestScenarioCreatorSummary;
@@ -100,12 +101,19 @@ export interface CreateTestScenarioParams {
   preconditions?: string | undefined;
   testData?: string | undefined;
   priority?: TestScenarioPriority | null | undefined;
+  isAutomated?: boolean | undefined;
   relatedIssueUrl?: string | null | undefined;
   tagIds?: string[] | undefined;
   tags?: ScenarioTagSelector[] | undefined;
   steps?: CreateTestScenarioStepInput[] | undefined;
   suiteIds?: string[] | undefined;
   newSuites?: Array<{ name: string }> | undefined;
+}
+
+export interface AutomationCoverage {
+  total: number;
+  automated: number;
+  manual: number;
 }
 
 export interface UpdateTestScenarioParams {
@@ -132,6 +140,7 @@ export interface UpdateTestScenarioParams {
   preconditions?: string | null | undefined;
   testData?: string | null | undefined;
   priority?: TestScenarioPriority | null | undefined;
+  isAutomated?: boolean | undefined;
   relatedIssueUrl?: string | null | undefined;
 }
 

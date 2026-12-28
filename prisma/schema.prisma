@@ -263,6 +263,7 @@ model TestScenario {
   scenarioNumber         Int
   revision               Int                  @default(1)
   updatedById            String?              @db.Uuid
+  isAutomated            Boolean              @default(false)
   priority               TestScenarioPriority @default(medium)
   relatedIssueUrl        String?              @db.Text
   details                String?              @db.Text

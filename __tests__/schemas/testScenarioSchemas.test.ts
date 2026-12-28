@@ -16,6 +16,41 @@ const projectId = "11111111-1111-1111-1111-111111111111";
 const stepId = "22222222-2222-2222-2222-222222222222";
 
 describe("structured Test Scenario schemas", () => {
+  it.each([true, false])(
+    "accepts an explicit automation boolean (%s)",
+    (isAutomated) => {
+      expect(
+        createTestScenarioSchema.parse({
+          projectId,
+          title: "Test",
+          isAutomated,
+        }).isAutomated,
+      ).toBe(isAutomated);
+      expect(updateTestScenarioSchema.parse({ isAutomated })).toEqual({
+        isAutomated,
+      });
+      expect(
+        updateTestScenarioSchema.parse({ title: "Test" }),
+      ).not.toHaveProperty("isAutomated");
+    },
+  );
+
+  it.each([null, "false", 1])(
+    "rejects non-boolean automation (%s)",
+    (isAutomated) => {
+      expect(
+        createTestScenarioSchema.safeParse({
+          projectId,
+          title: "Test",
+          isAutomated,
+        }).success,
+      ).toBe(false);
+      expect(updateTestScenarioSchema.safeParse({ isAutomated }).success).toBe(
+        false,
+      );
+    },
+  );
+
   it("accepts one author filter for priority counts", () => {
     const createdById = "44444444-4444-4444-8444-444444444444";
     expect(testScenarioPriorityCountsQuerySchema.safeParse({ projectId, createdByIds: createdById }).success).toBe(true);

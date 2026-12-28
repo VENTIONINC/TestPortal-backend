@@ -35,6 +35,37 @@ describePostgres("atomic scenario editor", () => {
     await dbClient.user.delete({ where: { id: createdById } });
     await dbClient.$disconnect();
   });
+  it("preserves automation through content edits and preserves projection through flag edits", async () => {
+    const saved = await service.createScenario({
+      projectId,
+      createdById,
+      title: "Flag",
+      isAutomated: true,
+    });
+    const target = { scenarioId: saved.id, projectId, actorId: createdById };
+    expect(saved.isAutomated).toBe(true);
+    const step = await service.appendStep({ ...target, action: "Click" });
+    expect(step.isAutomated).toBe(true);
+    const edited = await service.updateScenario({
+      ...target,
+      title: "Renamed",
+    });
+    expect(edited.isAutomated).toBe(true);
+    const cleared = await service.updateScenario({
+      ...target,
+      isAutomated: false,
+    });
+    expect(cleared).toMatchObject({
+      isAutomated: false,
+      revision: edited.revision + 1,
+      updatedBy: { id: createdById },
+      contentMd: edited.contentMd,
+      contentMdHash: edited.contentMdHash,
+      contentMdFormatVersion: edited.contentMdFormatVersion,
+      steps: edited.steps,
+    });
+    expect(await service.getScenarioById(saved.id, projectId)).toEqual(cleared);
+  });
   it("rolls back an injected failure after all aggregate writes and rejects unknown actors", async () => {
     const scenario = await service.createScenario({ projectId, createdById, title: "Transaction baseline", steps: [{ action: "Original" }], suiteIds: [], newSuites: [{ name: "Rollback baseline" }] });
     await expect(dbClient.$transaction(async (tx) => {
@@ -74,6 +105,7 @@ describePostgres("atomic scenario editor", () => {
       scenarioId: scenario.id,
       projectId,
       actorId: createdById,
+      isAutomated: true,
       title: "Updated",
       expectedRevision: scenario.revision,
       steps: [
@@ -89,6 +121,7 @@ describePostgres("atomic scenario editor", () => {
     });
     expect(updated).toMatchObject({
       revision: 2,
+      isAutomated: true,
       title: "Updated",
       steps: [
         { id: scenario.steps[1]?.id, position: 0, action: "Second edited" },
@@ -103,6 +136,7 @@ describePostgres("atomic scenario editor", () => {
         scenarioId: scenario.id,
         projectId,
         actorId: createdById,
+        isAutomated: false,
         title: "Stale",
         expectedRevision: scenario.revision,
         steps: [],
@@ -110,9 +144,7 @@ describePostgres("atomic scenario editor", () => {
         newSuites: [],
       }),
     ).rejects.toMatchObject({ code: "TEST_SCENARIO_CONFLICT" });
-    expect((await service.getScenarioById(scenario.id, projectId)).title).toBe(
-      "Updated",
-    );
+    expect(await service.getScenarioById(scenario.id, projectId)).toEqual(updated);
   });
   it("creates duplicate-named suites independently and rolls back invalid aggregate writes", async () => {
     const before = await dbClient.project.findUniqueOrThrow({
@@ -153,6 +185,7 @@ describePostgres("atomic scenario editor", () => {
         scenarioId: scenario.id,
         projectId,
         actorId: createdById,
+        isAutomated: true,
         title: "Invalid",
         steps: [{ id: randomUUID(), action: "Foreign" }],
         suiteIds: [],
@@ -160,9 +193,7 @@ describePostgres("atomic scenario editor", () => {
         expectedRevision: scenario.revision,
       }),
     ).rejects.toMatchObject({ code: "TEST_SCENARIO_NOT_FOUND" });
-    expect((await service.getScenarioById(scenario.id, projectId)).title).toBe(
-      "Foreign rows",
-    );
+    expect(await service.getScenarioById(scenario.id, projectId)).toEqual(scenario);
     expect(
       await dbClient.testSuite.count({
         where: { projectId, name: "Should roll back" },

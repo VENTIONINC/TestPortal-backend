@@ -34,6 +34,7 @@ export const createTestScenarioSchema = z
     preconditions: z.string().trim().min(1).optional(),
     testData: z.string().trim().min(1).optional(),
     priority: testScenarioPrioritySchema.default("medium"),
+    isAutomated: z.boolean().optional(),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
     steps: z
       .array(
@@ -219,6 +220,7 @@ export const updateTestScenarioSchema = z
     preconditions: z.string().trim().min(1).nullable().optional(),
     testData: z.string().trim().min(1).nullable().optional(),
     priority: testScenarioPrioritySchema.optional(),
+    isAutomated: z.boolean().optional(),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
   })
   .strict()
