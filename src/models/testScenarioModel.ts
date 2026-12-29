@@ -4,6 +4,7 @@
 import type { Project, TestScenarioStep, TestSuite } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 import type { AutomationCoverageQuery } from "@/schemas/testScenarioSchemas";
+import { projectModel } from "@/models/projectModel";
 import { changeScenarioTags } from "@/models/scenarioTagAssignment";
 import { dbClient } from "@/prisma/client";
 import {
@@ -837,9 +838,12 @@ export const testScenarioModel = {
 
   async automationCoverage(
     params: AutomationCoverageQuery,
-  ): Promise<AutomationCoverage> {
+  ): Promise<AutomationCoverage | null> {
     return dbClient.$transaction(
       async (transaction) => {
+        if (!(await projectModel.exists(params.projectId, transaction)))
+          return null;
+
         const predicate = await buildSummaryPredicate(transaction, {
           ...params,
           page: 1,

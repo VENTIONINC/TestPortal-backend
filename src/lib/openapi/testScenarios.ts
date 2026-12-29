@@ -1343,6 +1343,7 @@ export function registerTestScenarioRoutes(registry: OpenAPIRegistry): void {
           description: "Unauthorized",
           content: { "application/json": { schema: ErrorResponseSchema } },
         },
+        403: errorResponse("Inactive account"),
         404: {
           description: "Project, folder, or suite not found",
           content: { "application/json": { schema: ErrorResponseSchema } },
@@ -1461,6 +1462,7 @@ export function registerTestScenarioRoutes(registry: OpenAPIRegistry): void {
       description: "Unauthorized",
       content: { "application/json": { schema: ErrorResponseSchema } },
     },
+    403: errorResponse("Inactive account"),
     404: {
       description: "Project or resource not found",
       content: { "application/json": { schema: ErrorResponseSchema } },

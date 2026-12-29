@@ -281,6 +281,15 @@ describe("testScenarioModel", () => {
     });
   });
 
+  it("distinguishes a missing project from an empty catalog", async () => {
+    projectFindUniqueMock.mockResolvedValueOnce(null);
+    queryRawMock.mockResolvedValue([{ total: 0n, automated: 0n }]);
+
+    await expect(
+      testScenarioModel.automationCoverage({ projectId: scenario.projectId }),
+    ).resolves.toBeNull();
+  });
+
   it.each([
     [0, 0],
     [4, 0],

@@ -40,6 +40,7 @@ describe("structured Test Scenario OpenAPI contract", () => {
       "200",
       "400",
       "401",
+      "403",
       "404",
     ]);
     expect(
@@ -56,6 +57,16 @@ describe("structured Test Scenario OpenAPI contract", () => {
     expect(spec.components?.schemas?.AutomationCoverage).toMatchObject({
       required: ["total", "automated", "manual"],
     });
+  });
+
+  it.each([
+    "/api/v2/test-scenarios/automation-coverage",
+    "/api/v2/test-suites/options",
+  ])("documents the inactive account response for GET %s", (path) => {
+    const read = generateOpenAPISpec().paths?.[path]?.get;
+    expect(
+      read?.responses?.["403"]?.content?.["application/json"]?.schema,
+    ).toEqual({ $ref: "#/components/schemas/ErrorResponse" });
   });
 
   it("publishes non-null priority", () => {

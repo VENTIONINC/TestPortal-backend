@@ -577,9 +577,10 @@ export const testScenarioService = {
   async automationCoverage(
     params: AutomationCoverageQuery,
   ): Promise<AutomationCoverage> {
-    if (!(await projectModel.exists(params.projectId)))
+    const coverage = await testScenarioModel.automationCoverage(params);
+    if (coverage === null)
       throw new TestScenarioNotFoundError("Project not found");
-    return testScenarioModel.automationCoverage(params);
+    return coverage;
   },
 
   async listScenarioPriorityCounts(

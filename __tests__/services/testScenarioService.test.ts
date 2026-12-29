@@ -4,11 +4,14 @@
 import "@/test-utils/testEnv";
 import { jest } from "@jest/globals";
 import type {
+  AutomationCoverage,
   TestScenarioSummary,
   TestScenarioResponse,
 } from "@/types/testScenarios";
 
 const projectExistsMock = jest.fn<() => Promise<boolean>>();
+const automationCoverageMock =
+  jest.fn<() => Promise<AutomationCoverage | null>>();
 const suiteBelongsToProjectMock = jest.fn<() => Promise<boolean>>();
 const priorityCountsMock = jest.fn<(...args: never[]) => Promise<{ low: number; medium: number; high: number; unprioritized: number }>>();
 const createMock =
@@ -41,6 +44,7 @@ jest.mock("@/models/projectModel", () => ({
 }));
 jest.mock("@/models/testScenarioModel", () => ({
   testScenarioModel: {
+    automationCoverage: automationCoverageMock,
     create: createMock,
     listSummaries: listSummariesMock,
     suiteBelongsToProject: suiteBelongsToProjectMock,
@@ -123,7 +127,7 @@ describe("testScenarioService", () => {
   });
 
   it("rejects coverage for missing projects", async () => {
-    projectExistsMock.mockResolvedValue(false);
+    automationCoverageMock.mockResolvedValueOnce(null);
     await expect(
       testScenarioService.automationCoverage({ projectId }),
     ).rejects.toBeInstanceOf(TestScenarioNotFoundError);

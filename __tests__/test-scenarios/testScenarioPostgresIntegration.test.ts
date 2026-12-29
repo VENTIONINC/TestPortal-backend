@@ -3,6 +3,7 @@
 
 import "@/test-utils/testEnv";
 import { randomUUID } from "node:crypto";
+import { jest } from "@jest/globals";
 import { Prisma } from "@prisma/client";
 import express from "express";
 import request from "supertest";
@@ -688,6 +689,41 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       where: { id: { in: [userId, otherUserId] } },
     });
     await dbClient.$disconnect();
+  });
+
+  it("keeps the coverage snapshot when the project is deleted after lookup", async () => {
+    const project = await dbClient.project.create({
+      data: { name: randomUUID(), ownerId: userId },
+    });
+    const scope = { projectId: project.id };
+    const exists = projectModel.exists;
+    const lookup = jest.spyOn(projectModel, "exists");
+    try {
+      await createScenarioFor(project.id, userId, {
+        title: "Automated before deletion",
+        isAutomated: true,
+      });
+      lookup.mockImplementationOnce(async (id, tx) => {
+        const found = await exists(id, tx);
+        // Commit the deletion on a separate connection before counting.
+        await projectModel.deleteWithCascade(project.id);
+        return found;
+      });
+
+      await expect(
+        testScenarioService.automationCoverage(scope),
+      ).resolves.toEqual({
+        total: 1,
+        automated: 1,
+        manual: 0,
+      });
+      await expect(
+        testScenarioService.automationCoverage(scope),
+      ).rejects.toBeInstanceOf(TestScenarioNotFoundError);
+    } finally {
+      lookup.mockRestore();
+      await dbClient.project.deleteMany({ where: { id: project.id } });
+    }
   });
 
   it("counts automation once per matching scenario across pages and memberships", async () => {
