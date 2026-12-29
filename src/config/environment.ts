@@ -1,6 +1,10 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
+import { readFileSync } from "node:fs";
+
+import { z } from "zod";
+
 const COGNITO_USER_POOL_ID = process.env.COGNITO_USER_POOL_ID ?? "";
 const COGNITO_CLIENT_ID = process.env.COGNITO_CLIENT_ID ?? "";
 const COGNITO_POOL_REGION = process.env.COGNITO_POOL_REGION ?? "";
@@ -11,7 +15,9 @@ const DEFAULT_PROJECT_ID =
 const TEST_USER_EMAIL = process.env.TEST_USER_EMAIL ?? "test@example.com";
 const TEST_USER_PASSWORD = process.env.TEST_USER_PASSWORD ?? "testpassword123";
 
-const APP_VERSION = process.env.npm_package_version ?? "0.0.0";
+const APP_VERSION = z
+  .object({ version: z.string().min(1) })
+  .parse(JSON.parse(readFileSync("package.json", "utf8"))).version;
 
 // LangSmith Configuration
 const LANGSMITH_TRACING =

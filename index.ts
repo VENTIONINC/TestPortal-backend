@@ -1,8 +1,10 @@
 import "dotenv/config";
 
 import { app, createRetrievalServer } from "@/app";
-
+import { initializeAiConfig } from "@/config/aiConfig";
 import { isLocalRetrieval } from "@/lib/retrievalEnvironment";
+
+await initializeAiConfig();
 
 const PORT: number = parseInt(process.env.PORT ?? "3001", 10);
 const retrievalServer = createRetrievalServer();

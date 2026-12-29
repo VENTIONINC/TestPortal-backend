@@ -62,7 +62,9 @@ describe("manual run MCP handler adapters", () => {
     };
 
     await mcpManualTestRunHandler.update(details);
-    expect(mockUpdateRun).toHaveBeenCalledWith(details);
+    expect(mockUpdateRun).toHaveBeenCalledWith(details, {
+      confirmResultRemoval: undefined,
+    });
 
     await mcpManualTestRunHandler.updateStep({
       ...scope,

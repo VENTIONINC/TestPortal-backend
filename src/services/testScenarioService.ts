@@ -1,6 +1,8 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
+import type { Prisma } from "@prisma/client";
+
 import {
   editorStepSchema,
   scenarioSuiteIdsSchema,
@@ -239,7 +241,50 @@ function scenarioNotFound(scenarioId: string): TestScenarioNotFoundError {
   );
 }
 
+export interface ScenarioSelection {
+  scenarioIds?: string[] | undefined;
+  filters?: Omit<TestScenarioSelectionQuery, "projectId"> | undefined;
+}
+
+export async function resolveScenarioIds(
+  projectId: string,
+  { scenarioIds, filters }: ScenarioSelection,
+  tx?: Prisma.TransactionClient,
+): Promise<string[]> {
+  if ((scenarioIds === undefined) === (filters === undefined)) {
+    throw new TestScenarioValidationError("Specify scenarioIds or filters");
+  }
+  const ids =
+    scenarioIds ??
+    (
+      await testScenarioService.resolveScenarioSelection(
+        {
+          ...filters,
+          projectId,
+        },
+        tx,
+      )
+    ).scenarioIds;
+  if (!ids.length)
+    throw new TestScenarioValidationError("No scenarios match the selection");
+  return ids;
+}
+
 export const testScenarioService = {
+  async cloneScenario(
+    projectId: string,
+    scenarioId: string,
+    createdById: string,
+  ): Promise<TestScenarioResponse> {
+    const clone = await testScenarioModel.clone(
+      projectId,
+      scenarioId,
+      createdById,
+    );
+    if (!clone) throw scenarioNotFound(scenarioId);
+    return clone;
+  },
+
   async createScenario(
     params: CreateTestScenarioParams,
   ): Promise<TestScenarioResponse> {
@@ -251,6 +296,8 @@ export const testScenarioService = {
       "priority",
       "folderId",
       ...SCENARIO_FIELDS.filter((field) => field !== "title"),
+      "tagIds",
+      "tags",
       "steps",
       "suiteIds",
       "newSuites",
@@ -275,6 +322,8 @@ export const testScenarioService = {
         params.priority === undefined ? "medium" : params.priority,
       ),
       relatedIssueUrl: normalizeRelatedIssueUrl(params.relatedIssueUrl ?? null),
+      ...(params.tagIds !== undefined ? { tagIds: params.tagIds } : {}),
+      ...(params.tags !== undefined ? { tags: params.tags } : {}),
       steps: validateCreateSteps(params.steps),
       ...normalizeSuites(params),
     };
@@ -306,6 +355,8 @@ export const testScenarioService = {
       "createdByIds",
       "priority",
       "sort",
+      "tagIds",
+      "timeZone",
       "sortField",
       "sortDirection",
       "scenarioKey",
@@ -359,6 +410,15 @@ export const testScenarioService = {
       throw new TestScenarioValidationError(
         "sort cannot be combined with sortField",
       );
+    let timeZone = params.timeZone;
+    if (timeZone !== undefined) {
+      try {
+        timeZone = new Intl.DateTimeFormat("en", { timeZone }).resolvedOptions()
+          .timeZone;
+      } catch {
+        throw new TestScenarioValidationError("Unknown time zone");
+      }
+    }
     const sort = normalizeSort(params.sort);
     const filters = {
       scenarioKey: normalizeColumnFilter(params.scenarioKey, "scenarioKey"),
@@ -387,37 +447,41 @@ export const testScenarioService = {
       throw new TestScenarioNotFoundError("Suite not found");
     }
 
-    const { scenarios, total } = await testScenarioModel.listSummaries({
-      projectId: params.projectId,
-      page,
-      limit,
-      ...(search !== undefined ? { search } : {}),
-      ...(params.createdById !== undefined
-        ? { createdById: params.createdById }
-        : {}),
-      ...(createdByIds !== undefined ? { createdByIds } : {}),
-      ...(params.priority !== undefined ? { priority: params.priority } : {}),
-      ...(!params.suiteId || params.sort !== undefined ? { sort } : {}),
-      ...(params.sortField !== undefined
-        ? { sortField: params.sortField }
-        : {}),
-      ...(params.sortDirection !== undefined
-        ? { sortDirection: params.sortDirection }
-        : {}),
-      ...(filters.scenarioKey ? { scenarioKey: filters.scenarioKey } : {}),
-      ...(filters.title ? { title: filters.title } : {}),
-      ...(filters.details ? { details: filters.details } : {}),
-      ...(filters.folder ? { folder: filters.folder } : {}),
-      ...(filters.createdBy ? { createdBy: filters.createdBy } : {}),
-      ...(params.folderId !== undefined ? { folderId: params.folderId } : {}),
-      ...(params.includeDescendants !== undefined
-        ? { includeDescendants: params.includeDescendants }
-        : {}),
-      ...(params.suiteId !== undefined ? { suiteId: params.suiteId } : {}),
-    });
+    const { scenarios, total, tagCounts } =
+      await testScenarioModel.listSummaries({
+        projectId: params.projectId,
+        page,
+        limit,
+        ...(params.tagIds !== undefined ? { tagIds: params.tagIds } : {}),
+        ...(search !== undefined ? { search } : {}),
+        ...(params.createdById !== undefined
+          ? { createdById: params.createdById }
+          : {}),
+        ...(createdByIds !== undefined ? { createdByIds } : {}),
+        ...(params.priority !== undefined ? { priority: params.priority } : {}),
+        ...(!params.suiteId || params.sort !== undefined ? { sort } : {}),
+        ...(timeZone !== undefined ? { timeZone } : {}),
+        ...(params.sortField !== undefined
+          ? { sortField: params.sortField }
+          : {}),
+        ...(params.sortDirection !== undefined
+          ? { sortDirection: params.sortDirection }
+          : {}),
+        ...(filters.scenarioKey ? { scenarioKey: filters.scenarioKey } : {}),
+        ...(filters.title ? { title: filters.title } : {}),
+        ...(filters.details ? { details: filters.details } : {}),
+        ...(filters.folder ? { folder: filters.folder } : {}),
+        ...(filters.createdBy ? { createdBy: filters.createdBy } : {}),
+        ...(params.folderId !== undefined ? { folderId: params.folderId } : {}),
+        ...(params.includeDescendants !== undefined
+          ? { includeDescendants: params.includeDescendants }
+          : {}),
+        ...(params.suiteId !== undefined ? { suiteId: params.suiteId } : {}),
+      });
 
     return {
       scenarios,
+      tagCounts,
       total,
       page,
       limit,
@@ -432,6 +496,7 @@ export const testScenarioService = {
   > {
     validateKeys(params as unknown as Record<string, unknown>, [
       "projectId",
+      "tagIds",
       "search",
       "priority",
       "scenarioKey",
@@ -481,6 +546,7 @@ export const testScenarioService = {
         `Project with id '${params.projectId}' not found`,
       );
     return await testScenarioModel.listScenarioAuthors(params.projectId, {
+      ...(params.tagIds !== undefined ? { tagIds: params.tagIds } : {}),
       ...(search !== undefined ? { search } : {}),
       ...(params.priority !== undefined ? { priority: params.priority } : {}),
       ...(filters.scenarioKey ? { scenarioKey: filters.scenarioKey } : {}),
@@ -506,6 +572,7 @@ export const testScenarioService = {
   }> {
     validateKeys(params as unknown as Record<string, unknown>, [
       "projectId",
+      "tagIds",
       "search",
       "scenarioKey",
       "title",
@@ -562,6 +629,7 @@ export const testScenarioService = {
           ? { createdById: params.createdById }
           : {}),
         ...(createdByIds !== undefined ? { createdByIds } : {}),
+        ...(params.tagIds !== undefined ? { tagIds: params.tagIds } : {}),
         ...(search !== undefined ? { search } : {}),
         ...(filters.scenarioKey ? { scenarioKey: filters.scenarioKey } : {}),
         ...(filters.title ? { title: filters.title } : {}),
@@ -579,6 +647,7 @@ export const testScenarioService = {
 
   async resolveScenarioSelection(
     params: TestScenarioSelectionQuery,
+    tx?: Prisma.TransactionClient,
   ): Promise<{ scenarioIds: string[]; total: number }> {
     requireIdentifier(params.projectId, "Project ID");
     if (params.createdById !== undefined)
@@ -608,6 +677,7 @@ export const testScenarioService = {
       !(await testScenarioModel.folderBelongsToProject(
         params.folderId,
         params.projectId,
+        tx,
       ))
     )
       throw new TestScenarioNotFoundError("Folder not found");
@@ -616,32 +686,37 @@ export const testScenarioService = {
       !(await testScenarioModel.suiteBelongsToProject(
         params.suiteId,
         params.projectId,
+        tx,
       ))
     )
       throw new TestScenarioNotFoundError("Suite not found");
-    if (!(await projectModel.exists(params.projectId)))
+    if (!(await projectModel.exists(params.projectId, tx)))
       throw new TestScenarioNotFoundError(
         `Project with id '${params.projectId}' not found`,
       );
-    const scenarioIds = await testScenarioModel.resolveSelection({
-      projectId: params.projectId,
-      ...(search !== undefined ? { search } : {}),
-      ...(params.createdById !== undefined
-        ? { createdById: params.createdById }
-        : {}),
-      ...(createdByIds !== undefined ? { createdByIds } : {}),
-      ...(params.priority !== undefined ? { priority: params.priority } : {}),
-      ...(filters.scenarioKey ? { scenarioKey: filters.scenarioKey } : {}),
-      ...(filters.title ? { title: filters.title } : {}),
-      ...(filters.details ? { details: filters.details } : {}),
-      ...(filters.folder ? { folder: filters.folder } : {}),
-      ...(filters.createdBy ? { createdBy: filters.createdBy } : {}),
-      ...(params.folderId !== undefined ? { folderId: params.folderId } : {}),
-      ...(params.includeDescendants !== undefined
-        ? { includeDescendants: params.includeDescendants }
-        : {}),
-      ...(params.suiteId !== undefined ? { suiteId: params.suiteId } : {}),
-    });
+    const scenarioIds = await testScenarioModel.resolveSelection(
+      {
+        projectId: params.projectId,
+        ...(params.tagIds !== undefined ? { tagIds: params.tagIds } : {}),
+        ...(search !== undefined ? { search } : {}),
+        ...(params.createdById !== undefined
+          ? { createdById: params.createdById }
+          : {}),
+        ...(createdByIds !== undefined ? { createdByIds } : {}),
+        ...(params.priority !== undefined ? { priority: params.priority } : {}),
+        ...(filters.scenarioKey ? { scenarioKey: filters.scenarioKey } : {}),
+        ...(filters.title ? { title: filters.title } : {}),
+        ...(filters.details ? { details: filters.details } : {}),
+        ...(filters.folder ? { folder: filters.folder } : {}),
+        ...(filters.createdBy ? { createdBy: filters.createdBy } : {}),
+        ...(params.folderId !== undefined ? { folderId: params.folderId } : {}),
+        ...(params.includeDescendants !== undefined
+          ? { includeDescendants: params.includeDescendants }
+          : {}),
+        ...(params.suiteId !== undefined ? { suiteId: params.suiteId } : {}),
+      },
+      tx,
+    );
     return { scenarioIds, total: scenarioIds.length };
   },
 
@@ -672,6 +747,7 @@ export const testScenarioService = {
       "newSuites",
       "expectedRevision",
       "actorId",
+      "tagChange",
     ]);
     requireIdentifier(params.scenarioId, "Scenario ID");
     requireIdentifier(params.projectId, "Project ID");
@@ -697,7 +773,7 @@ export const testScenarioService = {
       throw new TestScenarioValidationError(
         "Editor saves require all collections and a positive expectedRevision",
       );
-    if (supplied.length === 0 && editorCount === 0) {
+    if (supplied.length === 0 && editorCount === 0 && !params.tagChange) {
       throw new TestScenarioValidationError(
         "At least one editable field is required",
       );
@@ -705,6 +781,7 @@ export const testScenarioService = {
 
     const data: Omit<UpdateTestScenarioParams, "scenarioId" | "projectId"> = {
       ...(params.actorId !== undefined ? { actorId: params.actorId } : {}),
+      ...(params.tagChange ? { tagChange: params.tagChange } : {}),
       ...(params.expectedRevision !== undefined
         ? { expectedRevision: params.expectedRevision }
         : {}),

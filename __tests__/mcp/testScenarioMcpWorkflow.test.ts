@@ -48,7 +48,6 @@ import {
   deleteTestScenarioStep,
   getTestScenario,
   reorderTestScenarioSteps,
-  updateTestScenario,
   updateTestScenarioStep,
 } from "@/mcp/tools/test-scenarios";
 import { testUuid } from "@/test-utils/testUuid";
@@ -57,6 +56,7 @@ const projectId = "11111111-1111-1111-1111-111111111111";
 const scenarioId = "22222222-2222-2222-2222-222222222222";
 const appendedStepId = testUuid(5);
 const scenario: TestScenarioResponse = {
+  tags: [],
   id: scenarioId,
   projectId,
   createdById: "33333333-3333-3333-3333-333333333333",
@@ -288,11 +288,7 @@ describe("Test Scenario MCP workflow", () => {
 
   it("surfaces shared service errors as MCP errors", async () => {
     scenarioUpdateMock.mockRejectedValueOnce(new Error("wrong project"));
-    const { response } = await invoke(updateTestScenario[3], {
-      scenarioId,
-      projectId,
-      title: "No",
-    });
+    const { response } = await dispatchUpdate({ title: "No" });
     expect(response.isError).toBe(true);
   });
 

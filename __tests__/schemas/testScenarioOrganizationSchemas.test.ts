@@ -1,12 +1,20 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
-import { bulkFolderBody, folderCreateBody, folderDeleteQuery, folderUpdateBody, memberBody, memberOrderBody, suiteMembershipChangeBody, suiteMoveBody } from "@/schemas/testScenarioOrganizationSchemas";
+import { bulkFolderBody, folderCreateBody, folderDeleteQuery, folderRestoreBody, folderUpdateBody, memberBody, memberOrderBody, suiteMembershipChangeBody, suiteMoveBody } from "@/schemas/testScenarioOrganizationSchemas";
 
 const projectId = "11111111-1111-4111-8111-111111111111";
 const id = "22222222-2222-4222-8222-222222222222";
 
 describe("test scenario organization schemas", () => {
+  it("preserves ancestry snapshots and still accepts older deletion snapshots", () => {
+    const restoreData = { folders: [{ id, projectId, name: "Folder", description: null, parentId: projectId, position: 0 }], scenarios: [] };
+    expect(folderRestoreBody.parse({ projectId, restoreData }).restoreData).toEqual(restoreData);
+    const withAncestry = { ...restoreData, externalAncestors: [{ id: projectId, parentId: null }] };
+    expect(folderRestoreBody.parse({ projectId, restoreData: withAncestry }).restoreData).toEqual(withAncestry);
+    expect(folderRestoreBody.safeParse({ projectId, restoreData: { ...restoreData, externalAncestors: [{ id: "invalid", parentId: null }] } }).success).toBe(false);
+  });
+
   it("accepts null folder assignment for atomic unfiling", () => {
     expect(bulkFolderBody.safeParse({ projectId, scenarioIds: [id], folderId: null }).success).toBe(true);
   });

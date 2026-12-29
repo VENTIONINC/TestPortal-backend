@@ -40,6 +40,9 @@ export const folderUpdateBody = z
 export const folderDeleteQuery = z.object({ projectId: uuid }).strict();
 const folderSnapshot = z
   .object({
+    externalAncestors: z
+      .array(z.object({ id: uuid, parentId: uuid.nullable() }).strict())
+      .optional(),
     folders: z.array(
       z
         .object({
@@ -63,6 +66,7 @@ const folderSnapshot = z
     ),
   })
   .strict();
+export type FolderDeletionSnapshot = z.infer<typeof folderSnapshot>;
 export const folderRestoreBody = z
   .object({ projectId: uuid, restoreData: folderSnapshot })
   .strict();

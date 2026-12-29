@@ -3,6 +3,7 @@
 
 import { testScenarioIntegrationService } from "@/services/testScenarioIntegrationService";
 import { testScenarioService } from "@/services/testScenarioService";
+import { requireScenarioWrite } from "@/services/scenarioTagService";
 import type { TestScenarioEvidenceParams } from "@/types/testScenarioIntegration";
 import type {
   CreateTestScenarioParams,
@@ -21,9 +22,22 @@ import type {
 } from "@/types/testScenarios";
 
 export const mcpTestScenarioHandler = {
+  async cloneScenario(
+    { projectId, scenarioId }: TestScenarioMcpDeleteParams,
+    actorId: string,
+  ) {
+    await requireScenarioWrite(actorId);
+    return await testScenarioService.cloneScenario(
+      projectId,
+      scenarioId,
+      actorId,
+    );
+  },
   async createTestScenario(
     params: CreateTestScenarioParams,
   ): Promise<TestScenarioResponse> {
+    if (params.tags !== undefined)
+      await requireScenarioWrite(params.createdById);
     return await testScenarioService.createScenario(params);
   },
   async listTestScenarios(
@@ -71,10 +85,17 @@ export const mcpTestScenarioHandler = {
     };
   },
 
-  async updateTestScenario(
-    params: TestScenarioMcpUpdateParams,
-  ): Promise<TestScenarioResponse> {
-    return await testScenarioService.updateScenario(params);
+  async updateTestScenario({
+    tags,
+    ...params
+  }: TestScenarioMcpUpdateParams): Promise<TestScenarioResponse> {
+    if (tags === undefined)
+      return await testScenarioService.updateScenario(params);
+    await requireScenarioWrite(params.actorId);
+    return await testScenarioService.updateScenario({
+      ...params,
+      tagChange: { operation: "set", tags },
+    });
   },
 
   async deleteTestScenario(

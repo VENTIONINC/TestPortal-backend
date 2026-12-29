@@ -64,6 +64,7 @@ jobs:
 
           {
             echo "image_tag=${TAG}"
+            echo "image_repository=${REGISTRY}/${ECR_REPO}"
             echo "image_uri=${REGISTRY}/${ECR_REPO}:${TAG}"
             echo "image_uri_latest=${REGISTRY}/${ECR_REPO}:latest"
             echo "ecs_cluster=${ECS_CLUSTER}"
@@ -77,6 +78,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build & push image
+        id: build
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -91,21 +93,72 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Trigger ECS deployment
+        id: deploy
+        env:
+          ECS_CLUSTER: ${{ steps.vars.outputs.ecs_cluster }}
+          ECS_SERVICE: ${{ steps.vars.outputs.ecs_service }}
+          CONTAINER_NAME: ${{ inputs.environment }}-be-container
+          IMAGE_URI: ${{ steps.vars.outputs.image_repository }}@${{ steps.build.outputs.digest }}
         shell: bash
         run: |
           set -euo pipefail
+
+          # Copy the service's selected revision, preserving secrets and runtime settings.
+          CURRENT_TASK_DEFINITION="$(aws ecs describe-services \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE" \
+            --query 'services[0].taskDefinition' --output text)"
+
+          aws ecs describe-task-definition \
+            --task-definition "$CURRENT_TASK_DEFINITION" \
+            --query taskDefinition \
+            > "$RUNNER_TEMP/current-task-definition.json"
+
+          jq --arg container "$CONTAINER_NAME" --arg image "$IMAGE_URI" '
+            del(.taskDefinitionArn, .revision, .status, .requiresAttributes,
+                .compatibilities, .registeredAt, .registeredBy, .deregisteredAt)
+            | if ([.containerDefinitions[] | select(.name == $container)] | length) != 1 then
+                error("Expected exactly one backend container: " + $container)
+              else
+                .containerDefinitions |= map(
+                  if .name == $container then .image = $image else . end
+                )
+              end
+          ' "$RUNNER_TEMP/current-task-definition.json" \
+            > "$RUNNER_TEMP/next-task-definition.json"
+
+          TASK_DEFINITION="$(aws ecs register-task-definition \
+            --cli-input-json "file://$RUNNER_TEMP/next-task-definition.json" \
+            --query 'taskDefinition.taskDefinitionArn' --output text)"
+
+          {
+            echo "image_uri=$IMAGE_URI"
+            echo "task_definition=$TASK_DEFINITION"
+          } >> "$GITHUB_OUTPUT"
+
           aws ecs update-service \
-            --cluster "${{ steps.vars.outputs.ecs_cluster }}" \
-            --service "${{ steps.vars.outputs.ecs_service }}" \
-            --force-new-deployment >/dev/null
+            --cluster "$ECS_CLUSTER" \
+            --service "$ECS_SERVICE" \
+            --task-definition "$TASK_DEFINITION" >/dev/null
 
       - name: Wait for service to stabilize
+        env:
+          EXPECTED_TASK_DEFINITION: ${{ steps.deploy.outputs.task_definition }}
         shell: bash
         run: |
           set -euo pipefail
           aws ecs wait services-stable \
             --cluster "${{ steps.vars.outputs.ecs_cluster }}" \
             --services "${{ steps.vars.outputs.ecs_service }}"
+
+          ACTIVE_TASK_DEFINITION="$(aws ecs describe-services \
+            --cluster "${{ steps.vars.outputs.ecs_cluster }}" \
+            --services "${{ steps.vars.outputs.ecs_service }}" \
+            --query 'services[0].taskDefinition' --output text)"
+          if [ "$ACTIVE_TASK_DEFINITION" != "$EXPECTED_TASK_DEFINITION" ]; then
+            echo "::error::The service did not stabilize on the new task definition."
+            exit 1
+          fi
 
       - name: Deployment summary
         if: always()
@@ -118,7 +171,8 @@ jobs:
             echo "| Field | Value |"
             echo "| --- | --- |"
             echo "| Environment | \`${{ inputs.environment }}\` |"
-            echo "| Image       | \`${{ steps.vars.outputs.image_uri }}\` |"
+            echo "| Image       | \`${{ steps.deploy.outputs.image_uri }}\` |"
+            echo "| Task definition | \`${{ steps.deploy.outputs.task_definition }}\` |"
             echo "| Cluster     | \`${{ steps.vars.outputs.ecs_cluster }}\` |"
             echo "| Service     | \`${{ steps.vars.outputs.ecs_service }}\` |"
             echo "| Commit      | \`${GITHUB_SHA}\` |"

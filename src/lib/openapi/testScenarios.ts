@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
+import { tagSummary } from "@/schemas/scenarioTagSchemas";
 import { ErrorResponseSchema } from "./common";
 import { ResultSchema } from "./results";
 import { z } from "./zod";
@@ -11,6 +12,7 @@ import {
   TEST_SCENARIO_SORT_VALUES,
 } from "@/types/testScenarios";
 
+const issuedScenarioKeySchema = z.string().regex(/^[A-Z]{3}-[1-9][0-9]*$/);
 const testScenarioPrioritySchema = z.enum(["low", "medium", "high"]);
 const testScenarioRelatedIssueUrlSchema = z
   .string()
@@ -35,11 +37,12 @@ const TestScenarioSchema = z
       .object({ id: z.string().uuid(), name: z.string(), email: z.string() })
       .strict()
       .nullable(),
+    tags: z.array(tagSummary),
     suites: z.array(
       z.object({ id: z.string().uuid(), name: z.string() }).strict(),
     ),
     title: z.string(),
-    scenarioKey: z.string().regex(/^TMS-[1-9][0-9]*$/),
+    scenarioKey: issuedScenarioKeySchema,
     details: z.string().nullable(),
     preconditions: z.string().nullable(),
     testData: z.string().nullable(),
@@ -85,6 +88,7 @@ const CreateTestScenarioRequestSchema = z
     priority: testScenarioPrioritySchema.default("medium"),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
     steps: z.array(CreateTestScenarioStepSchema).default([]),
+    tagIds: z.array(z.string().uuid()).optional(),
     suiteIds: z.array(z.string().uuid()).optional(),
     newSuites: z
       .array(z.object({ name: z.string().trim().min(1) }).strict())
@@ -108,7 +112,7 @@ const TestScenarioSummarySchema = z
     projectId: z.string().uuid(),
     createdById: z.string().uuid(),
     title: z.string(),
-    scenarioKey: z.string().regex(/^TMS-[1-9][0-9]*$/),
+    scenarioKey: issuedScenarioKeySchema,
     details: z.string().nullable(),
     priority: z.union([testScenarioPrioritySchema, z.null()]),
     createdBy: TestScenarioCreatorSummarySchema,
@@ -116,6 +120,7 @@ const TestScenarioSummarySchema = z
     updatedAt: z.string(),
     folderId: z.string().uuid().nullable(),
     folderName: z.string().nullable(),
+    tags: z.array(tagSummary),
     matchedSuiteId: z.string().uuid().nullable().optional(),
   })
   .strict()
@@ -251,6 +256,9 @@ const TestScenarioListQueryBaseSchema = z.object({
       "Optional creator User UUID filter. It may identify any user; a valid UUID with no matching scenarios returns an empty page.",
     example: "33333333-3333-4333-8333-333333333333",
   }),
+  tagIds: z.string().optional().openapi({
+    description: "Comma-separated tag UUIDs, matching any selected tag.",
+  }),
   createdByIds: z
     .string()
     .regex(
@@ -277,6 +285,7 @@ const TestScenarioListQueryBaseSchema = z.object({
       "Ordering: recently_created (createdAt DESC, id DESC), recently_updated (updatedAt DESC, id DESC), or title_asc (title ASC, id ASC).",
     example: "title_asc",
   }),
+  timeZone: z.string().optional(),
   sortField: z.enum(TEST_SCENARIO_SORT_FIELDS).optional().openapi({
     description:
       "Single sort column. Defaults to createdAt descending when omitted. Cannot be combined with legacy sort.",
@@ -337,6 +346,7 @@ const TestScenarioListQuerySchema = TestScenarioListQueryBaseSchema.superRefine(
 
 const TestScenarioListResponseSchema = z
   .object({
+    tagCounts: z.record(z.number().int().nonnegative()),
     scenarios: z.array(TestScenarioSummarySchema),
     total: z.number().int().nonnegative(),
     page: z.number().int().positive(),
@@ -351,6 +361,7 @@ const TestScenarioSelectionQuerySchema = TestScenarioListQueryBaseSchema.omit({
   sort: true,
   sortField: true,
   sortDirection: true,
+  timeZone: true,
 })
   .strict()
   .superRefine((value, context) => {
@@ -377,6 +388,7 @@ const TestScenarioAuthorsQuerySchema = TestScenarioListQueryBaseSchema.omit({
   sort: true,
   sortField: true,
   sortDirection: true,
+  timeZone: true,
 })
   .strict()
   .openapi("TestScenarioAuthorsQuery");
@@ -388,6 +400,7 @@ const TestScenarioPriorityCountsQuerySchema =
     sort: true,
     sortField: true,
     sortDirection: true,
+    timeZone: true,
   })
     .strict()
     .superRefine((value, context) => {
@@ -564,6 +577,14 @@ const FolderSnapshotSchema = z.object({
   position: z.number().int(),
 });
 const FolderRestoreDataSchema = z.object({
+  externalAncestors: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        parentId: z.string().uuid().nullable(),
+      }),
+    )
+    .optional(),
   folders: z.array(FolderSnapshotSchema),
   scenarios: z.array(
     z.object({
@@ -1218,7 +1239,7 @@ export function registerTestScenarioRoutes(registry: OpenAPIRegistry): void {
     method: "get",
     path: "/api/v2/test-scenarios",
     description:
-      "Lists lightweight project-scoped Test Scenario summaries without Markdown bodies. Global search matches title or scenarioKey; the independent scenarioKey, title, details, folder-path, and creator-name/email filters are combined before sorting and pagination. Text matching is case-insensitive literal substring matching; whitespace-only column filters are ignored. sortField supports scenarioKey, title, details, folder, createdBy, createdAt, and updatedAt; sortDirection defaults to desc. Omit sortField for createdAt DESC then id DESC. Legacy sort presets remain supported and cannot be combined with sortField. Totals count matching scenarios.",
+      "Lists lightweight project-scoped Test Scenario summaries without Markdown bodies. Global search matches title or scenarioKey; the independent scenarioKey, title, details, folder-path, and creator-name/email filters are combined before sorting and pagination. Text matching is case-insensitive literal substring matching; whitespace-only column filters are ignored. sortField supports scenarioKey, title, details, folder, createdBy, createdAt, and updatedAt; sortDirection defaults to desc. Before pagination, sortField=scenarioKey orders all matches alphabetically by each key's original prefix, then numerically within each prefix. The direction applies to both. Omit sortField for createdAt DESC then id DESC. Legacy sort presets remain supported and cannot be combined with sortField. Totals count matching scenarios.",
     request: {
       query: TestScenarioListQuerySchema,
     },

@@ -1,6 +1,8 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
+export const MAX_FOLDER_DEPTH = 3;
+
 interface SuiteMembershipSnapshot {
   projectId: string;
   suiteId: string;

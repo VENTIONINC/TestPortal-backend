@@ -171,10 +171,70 @@ describePostgres("organization scenario revisions", () => {
     const snapshot = await service.deleteFolder({ projectId, folderId: root.id, updatedById: userId });
     const top = await service.createFolder({ projectId, name: `Top ${randomUUID()}` });
     const middle = await service.createFolder({ projectId, name: "Middle", parentId: top.id });
-    const lower = await service.createFolder({ projectId, name: "Lower", parentId: middle.id });
-    await service.updateFolder({ projectId, folderId: parent.id, parentId: lower.id });
+    await service.updateFolder({ projectId, folderId: parent.id, parentId: middle.id });
     await expect(service.restoreFolderDeletion({ projectId, restoreData: snapshot.restoreData, updatedById: userId })).rejects.toMatchObject({ status: 409 });
     expect(await dbClient.testScenarioFolder.count({ where: { id: { in: [root.id, child.id] } } })).toBe(0);
+  });
+  it.each([0, 3])("restores an unchanged legacy hierarchy with %i external ancestors", async (externalDepth) => {
+    const folders: Array<{ id: string }> = [];
+    for (let depth = 1; depth <= 5; depth++) {
+      folders.push(await dbClient.testScenarioFolder.create({ data: {
+        projectId, name: `Legacy ${depth} ${randomUUID()}`,
+        parentId: folders.at(-1)?.id ?? null,
+      } }));
+    }
+    const deletedRoot = folders[externalDepth];
+    const leaf = folders.at(-1);
+    if (!deletedRoot || !leaf) throw new Error("Missing fixture folder");
+    const scenario = await scenarios.createScenario({ projectId, createdById: userId, title: "Legacy Undo", folderId: leaf.id });
+    const snapshot = await service.deleteFolder({ projectId, folderId: deletedRoot.id, updatedById: userId });
+    expect(snapshot.restoreData.externalAncestors).toHaveLength(externalDepth);
+    if (externalDepth > 0) {
+      const parent = folders[externalDepth - 1];
+      if (!parent) throw new Error("Missing parent fixture");
+      await service.updateFolder({ projectId, folderId: parent.id, name: "Renamed ancestor" });
+    }
+    await service.restoreFolderDeletion({ projectId, restoreData: snapshot.restoreData, updatedById: userId });
+    expect((await scenarios.getScenarioById(scenario.id, projectId)).folderId).toBe(leaf.id);
+    expect(await dbClient.testScenarioFolder.count({ where: { id: { in: folders.map(({ id }) => id) } } })).toBe(5);
+  });
+  it("rejects legacy restoration when ancestry changes even at the same depth, without restoring scenarios", async () => {
+    const top = await service.createFolder({ projectId, name: `Legacy top ${randomUUID()}` });
+    const alternate = await service.createFolder({ projectId, name: `Alternate ${randomUUID()}` });
+    const parent = await service.createFolder({ projectId, name: "Parent", parentId: top.id });
+    const child = await service.createFolder({ projectId, name: "Child", parentId: parent.id });
+    const leaf = await dbClient.testScenarioFolder.create({ data: { projectId, name: "Legacy leaf", parentId: child.id } });
+    const scenario = await scenarios.createScenario({ projectId, createdById: userId, title: "Legacy conflict", folderId: leaf.id });
+    const snapshot = await service.deleteFolder({ projectId, folderId: child.id, updatedById: userId });
+    await service.updateFolder({ projectId, folderId: parent.id, parentId: alternate.id });
+    await expect(service.restoreFolderDeletion({ projectId, restoreData: snapshot.restoreData, updatedById: userId })).rejects.toMatchObject({ status: 409 });
+    expect(await dbClient.testScenarioFolder.count({ where: { id: { in: [child.id, leaf.id] } } })).toBe(0);
+    expect((await scenarios.getScenarioById(scenario.id, projectId)).folderId).toBeNull();
+  });
+  it("accepts older snapshots within three levels but rejects deeper restoration without ancestry", async () => {
+    const root = await service.createFolder({ projectId, name: `Old snapshot ${randomUUID()}` });
+    const child = await service.createFolder({ projectId, name: "Child", parentId: root.id });
+    const snapshot = await service.deleteFolder({ projectId, folderId: child.id, updatedById: userId });
+    const { externalAncestors: _ancestors, ...oldSnapshot } = snapshot.restoreData;
+    await service.restoreFolderDeletion({ projectId, restoreData: oldSnapshot, updatedById: userId });
+    const deleted = await service.deleteFolder({ projectId, folderId: child.id, updatedById: userId });
+    const top = await service.createFolder({ projectId, name: `New top ${randomUUID()}` });
+    const middle = await service.createFolder({ projectId, name: "Middle", parentId: top.id });
+    await service.updateFolder({ projectId, folderId: root.id, parentId: middle.id });
+    const { externalAncestors: _deletedAncestors, ...oldDeepSnapshot } = deleted.restoreData;
+    await expect(service.restoreFolderDeletion({ projectId, restoreData: oldDeepSnapshot, updatedById: userId })).rejects.toMatchObject({ status: 409 });
+    expect(await dbClient.testScenarioFolder.findUnique({ where: { id: child.id } })).toBeNull();
+  });
+  it("rejects uppercase self and descendant parents and accepts a valid uppercase move", async () => {
+    const root = await service.createFolder({ projectId, name: `Uppercase ${randomUUID()}` });
+    const child = await service.createFolder({ projectId, name: "Child", parentId: root.id });
+    for (const parentId of [root.id, child.id]) {
+      await expect(service.updateFolder({ projectId, folderId: root.id, parentId: parentId.toUpperCase() })).rejects.toMatchObject({ status: 400, message: "Folder cannot be moved into itself or a descendant" });
+      expect((await dbClient.testScenarioFolder.findUniqueOrThrow({ where: { id: root.id } })).parentId).toBeNull();
+    }
+    const destination = await service.createFolder({ projectId, name: `Destination ${randomUUID()}` });
+    expect(await service.updateFolder({ projectId, folderId: child.id, parentId: destination.id.toUpperCase() })).toMatchObject({ parentId: destination.id });
+    expect(await service.updateFolder({ projectId, folderId: child.id, parentId: null })).toMatchObject({ parentId: null });
   });
   it("restores mixed scenario folder placements atomically and rejects stale revisions", async () => {
     const firstFolder = await service.createFolder({ projectId, name: `Prior A ${randomUUID()}` });

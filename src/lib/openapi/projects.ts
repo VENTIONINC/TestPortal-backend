@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
+import {
+  projectScenarioKeyPrefix,
+  projectScenarioKeyPrefixInput,
+} from "@/schemas/projectScenarioKeyPrefix";
 import { z } from "./zod";
 import { ErrorResponseSchema } from "./common";
 
@@ -29,6 +33,9 @@ const ProjectSchema = z
         "Creator/owner attribution. This field is not a visibility or authorization boundary in the shared workspace.",
       ),
     categoryWeights: ProjectCategoryWeightsSchema,
+    scenarioKeyPrefix: projectScenarioKeyPrefix.describe(
+      "Uppercase prefix for newly issued scenario keys. Defaults to TMS.",
+    ),
     createdAt: z.string(),
     updatedAt: z.string(),
     _count: z
@@ -45,6 +52,11 @@ const CreateProjectRequestSchema = z
   .object({
     name: z.string(),
     description: z.string().optional(),
+    scenarioKeyPrefix: projectScenarioKeyPrefixInput
+      .optional()
+      .describe(
+        "Supply exactly 3 ASCII letters. Stored in uppercase and used from the first scenario. Omit to use TMS.",
+      ),
     categoryWeights: ProjectCategoryWeightsSchema.optional(),
   })
   .openapi("CreateProjectRequest");
@@ -54,6 +66,11 @@ const UpdateProjectRequestSchema = z
     name: z.string().optional(),
     description: z.string().optional(),
     isActive: z.boolean().optional(),
+    scenarioKeyPrefix: projectScenarioKeyPrefixInput
+      .optional()
+      .describe(
+        "Supply exactly 3 ASCII letters. Stored in uppercase and used for future scenarios. Omit to keep the current prefix.",
+      ),
     categoryWeights: ProjectCategoryWeightsSchema.optional(),
   })
   .openapi("UpdateProjectRequest");

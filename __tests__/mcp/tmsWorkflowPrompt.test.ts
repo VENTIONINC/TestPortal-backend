@@ -66,7 +66,7 @@ describe("TMS workflow prompt registration", () => {
 
       for (const rule of [
         "structured scenario fields",
-        "exact generated TMS-N match",
+        "exact stored key",
         "Markdown is generated read-only",
         "complete current ordering",
         "same-project Spec UUID",

@@ -1,6 +1,8 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
+import type { ScenarioTagSummary } from "@/types/testScenarios";
+
 export type ManualTestRunStatus = "in_progress" | "completed";
 export type ManualTestRunScenarioResult =
   | "untested"
@@ -9,6 +11,26 @@ export type ManualTestRunScenarioResult =
   | "blocked"
   | "skipped";
 export type ManualTestRunStepStatus = ManualTestRunScenarioResult;
+
+export type RemovedManualTestRunResults = Record<
+  Exclude<ManualTestRunScenarioResult, "untested">,
+  number
+>;
+export const MAX_MANUAL_RUN_SCENARIOS = 10_000;
+
+export interface ManualTestRunRemovalConfirmation {
+  confirmResultRemoval?: boolean | undefined;
+}
+
+export interface ChangeManualTestRunMembershipParams {
+  projectId: string;
+  runId: string;
+  scenarioIds: string[];
+}
+
+export interface ManualTestRunMembershipResponse extends ManualTestRunResponse {
+  removedResultCounts?: RemovedManualTestRunResults;
+}
 
 export const MANUAL_TEST_RUN_STATUSES = [
   "in_progress",
@@ -58,6 +80,7 @@ export interface ManualTestRunRequirementContext {
 
 export interface ManualTestRunScenarioResponse {
   id: string;
+  tags: ScenarioTagSummary[];
   sourceScenarioId: string;
   sourceScenarioKey: string;
   title: string;
@@ -236,10 +259,19 @@ export interface ReorderManualTestRunScenariosParams {
 export interface BulkUpdateManualTestRunScenariosParams {
   projectId: string;
   runId: string;
-  scenarioIds: string[];
+  scenarioIds?: string[] | undefined;
+  filters?: ManualTestRunScenarioFilters | undefined;
   result?: ManualTestRunScenarioResult;
   assigneeId?: string | null;
   resultById?: string;
+}
+
+export interface ManualTestRunScenarioFilters {
+  search?: string | undefined;
+  results?: ManualTestRunScenarioResult[] | undefined;
+  folderPaths?: Array<string | null> | undefined;
+  assigneeIds?: Array<string | null> | undefined;
+  tagIds?: string[] | undefined;
 }
 
 export interface CompleteManualTestRunParams {
@@ -279,5 +311,16 @@ export class ManualTestRunConflictError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "ManualTestRunConflictError";
+  }
+}
+
+export class ManualTestRunRemovalConfirmationError extends Error {
+  readonly code = "MANUAL_TEST_RUN_REMOVAL_CONFIRMATION_REQUIRED" as const;
+
+  constructor(readonly removedResultCounts: RemovedManualTestRunResults) {
+    super(
+      `Removing these scenarios will discard recorded results. Set confirmResultRemoval to true to proceed. removedResultCounts: ${JSON.stringify(removedResultCounts)}`,
+    );
+    this.name = "ManualTestRunRemovalConfirmationError";
   }
 }

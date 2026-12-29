@@ -3,6 +3,7 @@
 
 import { getManualRunPeriodBounds } from "@/lib/manualTestRunPeriod";
 import { manualTestRunHistoryModel } from "@/models/manualTestRunHistoryModel";
+import { manualTestRunScenarioModel } from "@/models/manualTestRunScenarioModel";
 import {
   ManualTestRunNotFoundError,
   ManualTestRunValidationError,
@@ -10,6 +11,7 @@ import {
   type ListManualTestRunsParams,
   type ManualTestRunPage,
   type ManualTestRunResponse,
+  type ManualTestRunScenarioFilters,
   type ManualTestRunPeriod,
   type ManualTestRunShowFilter,
 } from "@/types/manualTestRuns";
@@ -140,25 +142,53 @@ function validateListParams(
   };
 }
 
+function validateRunScope(params: GetManualTestRunParams): void {
+  validateKeys(params, ["projectId", "runId"]);
+  requireUuid(params.projectId, "Project ID");
+  requireUuid(params.runId, "Run ID");
+}
+
+function runNotFound(runId: string): ManualTestRunNotFoundError {
+  return new ManualTestRunNotFoundError(
+    `Manual test run with id '${runId}' not found in the requested project`,
+  );
+}
+
 export const manualTestRunHistoryService = {
+  async listScenarios(
+    scope: GetManualTestRunParams,
+    filters: ManualTestRunScenarioFilters,
+    page: number,
+    limit: number,
+  ) {
+    validateRunScope(scope);
+    const result = await manualTestRunScenarioModel.findPage(
+      scope,
+      filters,
+      page,
+      limit,
+    );
+    if (!result) throw runNotFound(scope.runId);
+    return {
+      ...scope,
+      ...result,
+      page,
+      limit,
+      totalPages: Math.ceil(result.total / limit),
+    };
+  },
   async listRuns(params: ListManualTestRunsParams): Promise<ManualTestRunPage> {
     const normalized = validateListParams(params);
     return await manualTestRunHistoryModel.list(normalized);
   },
 
   async getRun(params: GetManualTestRunParams): Promise<ManualTestRunResponse> {
-    validateKeys(params, ["projectId", "runId"]);
-    requireUuid(params.projectId, "Project ID");
-    requireUuid(params.runId, "Run ID");
+    validateRunScope(params);
     const run = await manualTestRunHistoryModel.findById(
       params.projectId,
       params.runId,
     );
-    if (!run) {
-      throw new ManualTestRunNotFoundError(
-        `Manual test run with id '${params.runId}' not found in the requested project`,
-      );
-    }
+    if (!run) throw runNotFound(params.runId);
     return run;
   },
 };
