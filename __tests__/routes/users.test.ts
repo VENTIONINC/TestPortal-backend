@@ -4,6 +4,9 @@
 import "@/test-utils/testEnv";
 import { jest } from "@jest/globals";
 import argon2 from "argon2";
+import express from "express";
+import request from "supertest";
+import router from "@/routes/users";
 import type { Response } from "express";
 import type { PrismaUser } from "@/types";
 import { userController } from "@/controllers/userController";
@@ -399,6 +402,68 @@ describe("Users Routes", () => {
       expect(res.statusCode).toBe(200);
       const body = res.body;
       expect(body?.name).toBe("NewEve");
+    });
+
+    it("serves stable owner deadlines across the HTTP credential lifecycle", async () => {
+      await signup("Owner", "owner@ventionteams.com");
+      approveUser("owner@ventionteams.com");
+      const owner = users.find(
+        (user) => user.email === "owner@ventionteams.com",
+      );
+      if (!owner) throw new Error("Missing owner");
+      owner.role = "admin";
+      const issued = Date.UTC(2026, 11, 28, 12, 0, 0, 123);
+      const clock = jest.spyOn(Date, "now").mockReturnValue(issued);
+      try {
+        const token = (await login(owner.email)).body.accessToken;
+        const app = express().use("/api", router);
+        const path = `/api/v2/users/${owner.id}`;
+        const auth = { Authorization: `Bearer ${token}` };
+        const profile = async () =>
+          (await request(app).get(path).set(auth).expect(200)).body;
+        expect((await profile()).mcpTokenExpiresAt).toBeNull();
+        for (const offset of [0, 1000]) {
+          clock.mockReturnValue(issued + offset);
+          const previous = owner.mcpToken;
+          const { body } = await request(app)
+            .post(`${path}/mcp-token`)
+            .set(auth)
+            .expect(200);
+          expect(body.mcpToken).toBeTruthy();
+          expect(body.mcpToken).not.toBe(previous);
+          expect(body.expiresAt).toBe(
+            new Date(issued + offset + 2592000000).toISOString(),
+          );
+          for (const age of [0, 500, 2592000001]) {
+            clock.mockReturnValue(issued + offset + age);
+            if (age > 2592000000)
+              auth.Authorization = `Bearer ${(await login(owner.email)).body.accessToken}`;
+            expect(await profile()).toMatchObject({
+              mcpToken: body.mcpToken,
+              mcpTokenExpiresAt: body.expiresAt,
+            });
+          }
+        }
+        clock.mockReturnValue(issued + 2000);
+        auth.Authorization = `Bearer ${token}`;
+        const admin = await request(app)
+          .get("/api/v2/admin/users")
+          .set(auth)
+          .expect(200);
+        expect(admin.body[0]).toBeDefined();
+        expect(admin.body[0]).not.toHaveProperty("mcpToken");
+        expect(admin.body[0]).not.toHaveProperty("mcpTokenExpiresAt");
+        await request(app)
+          .delete(`${path}/mcp-token`)
+          .set(auth)
+          .expect(200);
+        expect(await profile()).toMatchObject({
+          mcpToken: null,
+          mcpTokenExpiresAt: null,
+        });
+      } finally {
+        clock.mockRestore();
+      }
     });
 
     it("uses the authenticated user when route userId differs", async () => {
