@@ -16,7 +16,7 @@ interface ScenarioSnapshotRecord {
   structuredText?: string;
 }
 
-interface ScenarioSnapshot {
+export interface ScenarioSnapshot {
   projectId: string;
   snapshotTime: Date;
   scenarios: ScenarioSnapshotRecord[];
@@ -99,4 +99,12 @@ export async function readTestScenarioSnapshot(
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
   );
+}
+
+export async function listSnapshotProjects(): Promise<string[]> {
+  const projects = await dbClient.project.findMany({
+    select: { id: true },
+    orderBy: { id: "asc" },
+  });
+  return projects.map(({ id }) => id);
 }

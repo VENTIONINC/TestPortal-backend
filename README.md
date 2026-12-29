@@ -161,9 +161,13 @@ continues to export version 1.
 ## Configure private related-scenario retrieval
 
 Set `SCENARIO_SEARCH_URL` to the private HTTPS origin of TestPortal Search and
-`SCENARIO_SEARCH_TOKEN` to the search service's `SEARCH_SERVICE_TOKEN`. For local
-Compose verification, put a loopback HTTPS proxy in front of the search API and
-add its CA certificate to the backend process with `NODE_EXTRA_CA_CERTS`.
+`SCENARIO_SEARCH_TOKEN` to the search service's `SEARCH_SERVICE_TOKEN`. For local development on macOS, run the backend on the host with
+`NODE_ENV=development`, `RETRIEVAL_ENV=local`, and
+`SCENARIO_SEARCH_URL=http://127.0.0.1:8080`. The export server then listens on
+HTTP loopback port 8443 without certificates. In Search Compose set
+`RETRIEVAL_ENV=local` and `BACKEND_ORIGIN=http://host.docker.internal:8443`.
+Use the same random `RETRIEVAL_EXPORT_TOKEN` on both sides, separate from the
+search token. Keep AWS dev on `RETRIEVAL_ENV=dev` with HTTPS.
 
 An authorized internal workflow can call
 `POST /api/internal/v1/scenarios/related` with its Test Portal access token and

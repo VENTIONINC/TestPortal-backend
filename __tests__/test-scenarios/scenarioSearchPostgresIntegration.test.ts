@@ -93,6 +93,11 @@ describePostgres("internal related scenario operation", () => {
       .set("Authorization", `Bearer ${token}`)
       .send({ projectId: randomUUID(), sourceScenarioId })
       .expect(404);
+    await request(app)
+      .post(route)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ projectId, sourceScenarioId, suiteId: randomUUID() })
+      .expect(400);
     expect(search).not.toHaveBeenCalled();
   });
 
@@ -104,12 +109,19 @@ describePostgres("internal related scenario operation", () => {
       SCENARIO_SEARCH_TOKEN: "test-service-token",
     };
     try {
+      const indexed = [{ scenarioId: randomUUID(), revision: 3, excerpt: "Indexed title" }];
       const search = jest
         .spyOn(globalThis, "fetch")
+        .mockResolvedValueOnce(Response.json(indexed))
         .mockResolvedValueOnce(Response.json([]))
         .mockResolvedValueOnce(Response.json({}, { status: 503 }));
       const token = jwtService.generateAccessToken({ userId, email });
       const query = { projectId, sourceScenarioId };
+      await request(app)
+        .post(route)
+        .set("Authorization", `Bearer ${token}`)
+        .send(query)
+        .expect(200, indexed);
       await request(app)
         .post(route)
         .set("Authorization", `Bearer ${token}`)

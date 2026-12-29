@@ -1,6 +1,7 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
+import { isLocalRetrieval } from "@/lib/retrievalEnvironment";
 import { z } from "zod";
 
 const relatedMatchesSchema = z
@@ -57,7 +58,15 @@ async function requestMatches(
       throw new Error("Scenario search is not configured");
 
     const url = new URL(`/internal/v1/scenarios/${operation}`, baseUrl);
-    if (url.protocol !== "https:" || url.username || url.password) {
+    const localHttp =
+      isLocalRetrieval() &&
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (
+      (!localHttp && url.protocol !== "https:") ||
+      url.username ||
+      url.password
+    ) {
       throw new Error("Scenario search requires a credential-free HTTPS URL");
     }
 
