@@ -10,25 +10,7 @@
   },
   {
     "prompt": 0,
-    "mode": "agent",
-    "directReads": 0,
-    "programs": 3,
-    "reads": 18,
-    "pathVerified": true,
-    "success": true
-  },
-  {
-    "prompt": 0,
     "mode": "server",
-    "directReads": 0,
-    "programs": 3,
-    "reads": 18,
-    "pathVerified": true,
-    "success": true
-  },
-  {
-    "prompt": 0,
-    "mode": "agent",
     "directReads": 0,
     "programs": 3,
     "reads": 18,
@@ -50,15 +32,6 @@
     "directReads": 17,
     "programs": 0,
     "reads": 0,
-    "pathVerified": true,
-    "success": true
-  },
-  {
-    "prompt": 1,
-    "mode": "agent",
-    "directReads": 0,
-    "programs": 3,
-    "reads": 18,
     "pathVerified": true,
     "success": true
   },
@@ -95,15 +68,6 @@
     "directReads": 17,
     "programs": 0,
     "reads": 0,
-    "pathVerified": true,
-    "success": true
-  },
-  {
-    "prompt": 1,
-    "mode": "agent",
-    "directReads": 0,
-    "programs": 3,
-    "reads": 18,
     "pathVerified": true,
     "success": true
   }

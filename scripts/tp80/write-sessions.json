@@ -1,0 +1,44 @@
+[
+  {
+    "mode": "direct",
+    "input_tokens": 51732,
+    "output_tokens": 163,
+    "mcp_calls": 12,
+    "elapsed_ms": 11432
+  },
+  {
+    "mode": "server",
+    "input_tokens": 70115,
+    "output_tokens": 786,
+    "mcp_calls": 2,
+    "elapsed_ms": 21496
+  },
+  {
+    "mode": "batch",
+    "input_tokens": 51800,
+    "output_tokens": 151,
+    "mcp_calls": 1,
+    "elapsed_ms": 9662
+  },
+  {
+    "mode": "batch",
+    "input_tokens": 45843,
+    "output_tokens": 154,
+    "mcp_calls": 1,
+    "elapsed_ms": 8999
+  },
+  {
+    "mode": "server",
+    "input_tokens": 70094,
+    "output_tokens": 767,
+    "mcp_calls": 2,
+    "elapsed_ms": 22099
+  },
+  {
+    "mode": "direct",
+    "input_tokens": 57212,
+    "output_tokens": 188,
+    "mcp_calls": 12,
+    "elapsed_ms": 10628
+  }
+]

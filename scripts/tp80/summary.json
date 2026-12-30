@@ -7,25 +7,11 @@
     "elapsed_ms": 72019
   },
   {
-    "mode": "agent",
-    "input_tokens": 132892,
-    "output_tokens": 694,
-    "mcp_calls": 21,
-    "elapsed_ms": 24055
-  },
-  {
     "mode": "server",
     "input_tokens": 139106,
     "output_tokens": 804,
     "mcp_calls": 7,
     "elapsed_ms": 25883
-  },
-  {
-    "mode": "agent",
-    "input_tokens": 126120,
-    "output_tokens": 649,
-    "mcp_calls": 21,
-    "elapsed_ms": 23160
   },
   {
     "mode": "server",

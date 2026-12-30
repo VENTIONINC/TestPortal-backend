@@ -1,0 +1,12 @@
+{
+  "committedBeforeBudgetError": 100,
+  "committedBeforeDeniedEdit": 5,
+  "revisionAfterOverwrite": 3,
+  "revisionAfterReplay": 4,
+  "duplicateSteps": 2,
+  "foreignTagAssignments": 0,
+  "conflicts": 1,
+  "updates": 9,
+  "replayChanges": 0,
+  "unapprovedChanges": 0
+}

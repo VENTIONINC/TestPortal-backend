@@ -23,6 +23,7 @@ const maxJson = 65536;
 export function runProgram(
   input: Program,
   catalog: Map<string, ActionTool>,
+  allowed: ReadonlySet<string> = reads,
 ): Promise<string> {
   const request = JSON.stringify(input);
   if (
@@ -71,7 +72,7 @@ export function runProgram(
           bytes += Buffer.byteLength(msg.read);
           if (bytes > 4194304) return finish("Bridge limit");
           const call = executeActionSchema.parse(JSON.parse(msg.read));
-          if (!reads.has(call.actionId)) return finish("Forbidden action");
+          if (!allowed.has(call.actionId)) return finish("Forbidden action");
           busy = true;
           const response = await executeAction(catalog, call);
           if (stopped) return;

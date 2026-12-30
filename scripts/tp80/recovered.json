@@ -1,12 +1,5 @@
 [
   {
-    "mode": "agent",
-    "input_tokens": 126084,
-    "output_tokens": 613,
-    "mcp_calls": 21,
-    "elapsed_ms": 21890
-  },
-  {
     "mode": "server",
     "input_tokens": 240675,
     "output_tokens": 1172,
@@ -33,12 +26,5 @@
     "output_tokens": 1694,
     "mcp_calls": 20,
     "elapsed_ms": 58535
-  },
-  {
-    "mode": "agent",
-    "input_tokens": 124524,
-    "output_tokens": 642,
-    "mcp_calls": 21,
-    "elapsed_ms": 23293
   }
 ]

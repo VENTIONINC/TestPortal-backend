@@ -1,0 +1,32 @@
+[
+  {
+    "mode": "direct",
+    "updated": 12,
+    "success": true
+  },
+  {
+    "mode": "server",
+    "updated": 12,
+    "success": true
+  },
+  {
+    "mode": "batch",
+    "updated": 12,
+    "success": true
+  },
+  {
+    "mode": "batch",
+    "updated": 12,
+    "success": true
+  },
+  {
+    "mode": "server",
+    "updated": 12,
+    "success": true
+  },
+  {
+    "mode": "direct",
+    "updated": 12,
+    "success": true
+  }
+]

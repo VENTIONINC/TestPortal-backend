@@ -25,7 +25,7 @@ Object.assign(process.env, {
 const { default: router } = await import("../../dist/src/mcp/server.js");
 const { generateMcpToken } = await import("../../dist/src/lib/mcp-token.js");
 const { dbClient: db } = await import("../../dist/prisma/client.js");
-import { ids, createBridge, clientProgram, validPath } from "./bridge.mjs";
+import { ids, validPath } from "./paths.mjs";
 import { channel } from "node:diagnostics_channel";
 const completed = channel("tp80.completed");
 const id = key(1);
@@ -46,12 +46,10 @@ const prompts = [
   'Return {"total":number,"passed":number,"failed":number,"missing":number,"failures":[{"key":"TMS-N","link":"/manual-test-runs/<runId>"}]} for latest outcomes. Include each latest failure in numeric key order.',
   "Return a JSON array of scenario keys in numeric order where the latest result passed and an earlier run failed.",
 ];
-const modes = ["direct", "agent", "server"];
+const modes = ["direct", "server"];
 const instructions = {
   direct:
     "Make every read individually through MCP Execute. Do not use any code tool.",
-  agent:
-    "Use the client_program tool for your JavaScript. It accepts source (async function body) and params. Use sequential await execute(actionId,args) returning decoded JSON.",
   server:
     "Find testportal-code and use it via Execute for your JavaScript. Use sequential await execute(actionId,args) returning decoded JSON.",
 };
@@ -73,7 +71,6 @@ async function session(mode, index) {
     evidence.reads += reads;
   };
   completed.subscribe(record);
-  const bridge = createBridge(forward);
   const app = express();
   const path = "/" + crypto.randomUUID();
   app.post(path, express.json({ limit: "2mb" }), async (req, res) => {
@@ -85,32 +82,23 @@ async function session(mode, index) {
       { readOnlyHint: true, openWorldHint: false },
       (a) => forward("testportal-find-action", a),
     );
-    if (mode !== "agent")
-      server.tool(
-        "execute",
-        "Execute an action",
-        {
-          actionId:
-            mode === "server" ? z.literal("testportal-code") : z.enum(ids),
-          arguments: z.record(z.unknown()),
-        },
-        { readOnlyHint: true, openWorldHint: false },
-        async (a) => {
-          if (a.actionId !== "testportal-code") evidence.directReads++;
-          const result = await forward("testportal-execute-action", a);
-          if (a.actionId === "testportal-code" && !result.isError)
-            evidence.programs++;
-          return result;
-        },
-      );
-    if (mode === "agent")
-      server.tool(
-        "client_program",
-        "Local async JS body returning JSON",
-        { source: z.string(), params: z.record(z.unknown()) },
-        { readOnlyHint: true, openWorldHint: false },
-        (a) => clientProgram(a, bridge, evidence),
-      );
+    server.tool(
+      "execute",
+      "Execute an action",
+      {
+        actionId:
+          mode === "server" ? z.literal("testportal-code") : z.enum(ids),
+        arguments: z.record(z.unknown()),
+      },
+      { readOnlyHint: true, openWorldHint: false },
+      async (a) => {
+        if (a.actionId !== "testportal-code") evidence.directReads++;
+        const result = await forward("testportal-execute-action", a);
+        if (a.actionId === "testportal-code" && !result.isError)
+          evidence.programs++;
+        return result;
+      },
+    );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -201,11 +189,12 @@ async function main() {
   await db.user.update({ where: { id }, data: { mcpToken: token } });
   try {
     const proofs = [];
-    const scores = { direct: 0, agent: 0, server: 0 };
+    const scores = { direct: 0, server: 0 };
     for (let i = 0; i < 2; i++) {
       const rows = [];
-      for (let j = 0; j < 6; j++) {
-        const mode = modes[(j + i + Math.floor(j / 3)) % 3];
+      for (let j = 0; j < modes.length * 2; j++) {
+        const mode =
+          modes[(j + i + Math.floor(j / modes.length)) % modes.length];
         const { row, success, proof } = await session(mode, i);
         rows.push(row);
         proofs.push({ prompt: i, ...proof });
