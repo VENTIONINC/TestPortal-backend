@@ -1,0 +1,31 @@
+src/controllers/userController.ts
+  s_51ffed9de89f98::t_73598fe406737f 4,67-70,169
+src/lib/openapi/users.ts
+  s_51ffed9de89f98::t_73598fe406737f 23-24,33-36,73-74,291
+__tests__/lib/mcp-token.test.ts
+  s_51ffed9de89f98::t_73598fe406737f 5-9,15-33
+  s_51ffed9de89f98::t_6eb09121f6330f 34
+src/lib/mcp-token.ts
+  s_51ffed9de89f98::t_73598fe406737f 23-30,55-56
+__tests__/routes/users.test.ts
+  s_51ffed9de89f98::t_73598fe406737f 7-9,407-466
+  s_51ffed9de89f98::t_412d53e64687bc 467-468
+__tests__/lib/openapi/users.test.ts
+  s_51ffed9de89f98::t_73598fe406737f 17-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8833457c8c1d83f4b7f37ea469d75344c6ec4539",
+  "prompts": {},
+  "sessions": {
+    "s_51ffed9de89f98": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bd24-e9cf-7683-bd98-d0b579661265",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
