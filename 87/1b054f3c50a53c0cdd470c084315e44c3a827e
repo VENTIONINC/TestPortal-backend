@@ -1,0 +1,31 @@
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_c3c3f76f72206a::t_d8f93d8b0d9a72 729-766
+src/models/testScenarioModel.ts
+  s_4f071a747bbb31::t_bd6c404f56a3ba 932-943
+src/services/testScenarioOrganizationService.ts
+  s_4f071a747bbb31::t_4fb1933f097c32 350-352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "871b054f3c50a53c0cdd470c084315e44c3a827e",
+  "prompts": {},
+  "sessions": {
+    "s_4f071a747bbb31": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c651-e6c9-7f11-88c9-051839de0b66",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    },
+    "s_c3c3f76f72206a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c635-e7e8-7982-bb95-94dd74199ad9",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
