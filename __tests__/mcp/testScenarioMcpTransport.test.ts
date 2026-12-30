@@ -63,17 +63,24 @@ const stepId = testUuid(4);
 const secret = "scenario-mcp-transport-test-secret";
 
 describe("Test Scenario MCP transport validation", () => {
+  let mcpRouter: express.Router;
+
+  beforeAll(async () => {
+    // Keep the server's session cleanup interval out of the HTTP tests.
+    jest.useFakeTimers({ doNotFake: ["setImmediate"] });
+    try {
+      mcpRouter = (await import("@/mcp/server")).default;
+    } finally {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    }
+  }, 15_000);
+
   beforeEach(() => {
-    jest.useFakeTimers();
     jest.clearAllMocks();
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
   it("discovers the public tools and existing and TMS prompts", async () => {
-    const { default: mcpRouter } = await import("@/mcp/server");
     const app = express();
     app.use(express.json());
     app.use("/api", mcpRouter);
@@ -149,7 +156,6 @@ describe("Test Scenario MCP transport validation", () => {
   });
 
   it("rejects legacy read and mutation names without running their handlers", async () => {
-    const { default: mcpRouter } = await import("@/mcp/server");
     const app = express();
     app.use(express.json());
     app.use("/api", mcpRouter);
@@ -203,7 +209,6 @@ describe("Test Scenario MCP transport validation", () => {
   });
 
   it("keeps strict and refined schemas active at the transport boundary", async () => {
-    const { default: mcpRouter } = await import("@/mcp/server");
     const app = express();
     app.use(express.json());
     app.use("/api", mcpRouter);
@@ -300,7 +305,6 @@ describe("Test Scenario MCP transport validation", () => {
   });
 
   it("runs a scenario step lifecycle through the authenticated MCP transport", async () => {
-    const { default: mcpRouter } = await import("@/mcp/server");
     const app = express();
     app.use(express.json());
     app.use("/api", mcpRouter);

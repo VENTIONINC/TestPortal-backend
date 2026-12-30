@@ -116,6 +116,8 @@ type SummaryListParams = Pick<
   | "createdBy"
 > & { _folderIds?: string[] };
 
+type CreationPeriod = Pick<AutomationCoverageQuery, "period">;
+
 type ScenarioAuthorCountFilters = Pick<
   SummaryListParams,
   | "search"
@@ -144,7 +146,7 @@ interface SummaryPredicate {
 
 async function buildSummaryPredicate(
   transaction: Prisma.TransactionClient,
-  params: SummaryListParams,
+  params: SummaryListParams & CreationPeriod,
 ): Promise<SummaryPredicate> {
   let folderIds: string[] | undefined;
   if (params.folderId && params.folderId !== "unfiled") {
@@ -193,6 +195,14 @@ async function buildSummaryPredicate(
   const where: Prisma.Sql[] = [
     Prisma.sql`s."projectId" = ${params.projectId}::uuid`,
   ];
+  if (params.period !== undefined) {
+    const today = Prisma.sql`(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date`;
+    const yesterday = params.period === "yesterday";
+    const startOffset = yesterday ? -1 : 1 - Number(params.period);
+    const endOffset = yesterday ? 0 : 1;
+    where.push(Prisma.sql`s."createdAt" >= ${today} + ${startOffset}::int
+      AND s."createdAt" < ${today} + ${endOffset}::int`);
+  }
   if (params.createdByIds)
     where.push(
       Prisma.sql`s."createdById" IN (${Prisma.join(params.createdByIds.split(",").map((id) => Prisma.sql`${id}::uuid`))})`,
@@ -793,7 +803,7 @@ export const testScenarioModel = {
 
   async listScenarioAuthors(
     projectId: string,
-    filters: ScenarioAuthorCountFilters = {},
+    filters: ScenarioAuthorCountFilters & CreationPeriod = {},
   ): Promise<
     Array<{ id: string; name: string; email: string; scenarioCount: number }>
   > {

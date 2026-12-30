@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
+import { scenarioCreationPeriodSchema } from "@/schemas/testScenarioSchemas";
 import { tagSummary } from "@/schemas/scenarioTagSchemas";
 import { ErrorResponseSchema } from "./common";
 import { ResultSchema } from "./results";
@@ -393,6 +394,7 @@ const TestScenarioAuthorsQuerySchema = TestScenarioListQueryBaseSchema.omit({
   sortDirection: true,
   timeZone: true,
 })
+  .extend({ period: scenarioCreationPeriodSchema.optional() })
   .strict()
   .openapi("TestScenarioAuthorsQuery");
 const AutomationCoverageQuerySchema = TestScenarioListQueryBaseSchema.pick({
@@ -404,6 +406,7 @@ const AutomationCoverageQuerySchema = TestScenarioListQueryBaseSchema.pick({
   tagIds: true,
   createdByIds: true,
 })
+  .extend({ period: scenarioCreationPeriodSchema.optional() })
   .strict()
   .openapi("AutomationCoverageQuery");
 const AutomationCoverageSchema = z

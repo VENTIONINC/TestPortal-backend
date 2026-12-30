@@ -3,6 +3,8 @@
 
 import {
   appendTestScenarioStepSchema,
+  automationCoverageQuerySchema,
+  testScenarioAuthorsQuerySchema,
   createTestScenarioSchema,
   reorderTestScenarioStepsSchema,
   testScenarioListQuerySchema,
@@ -16,6 +18,24 @@ const projectId = "11111111-1111-1111-1111-111111111111";
 const stepId = "22222222-2222-2222-2222-222222222222";
 
 describe("structured Test Scenario schemas", () => {
+  it.each(["1", "yesterday", "7", "30", "90", "180", undefined])(
+    "accepts the creation period %s for coverage and author counts",
+    (period) => {
+      for (const schema of [automationCoverageQuerySchema, testScenarioAuthorsQuerySchema]) {
+        expect(schema.parse({ projectId, period }).period).toBe(period);
+      }
+    },
+  );
+
+  it.each(["", "0", "-1", "7days", "1.5", "1000", ["7", "30"]])(
+    "rejects an invalid creation period %s",
+    (period) => {
+      for (const schema of [automationCoverageQuerySchema, testScenarioAuthorsQuerySchema]) {
+        expect(schema.safeParse({ projectId, period }).success).toBe(false);
+      }
+    },
+  );
+
   it.each([true, false])(
     "accepts an explicit automation boolean (%s)",
     (isAutomated) => {

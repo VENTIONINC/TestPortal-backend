@@ -49,11 +49,15 @@ describe("structured Test Scenario OpenAPI contract", () => {
       "createdByIds",
       "folderId",
       "includeDescendants",
+      "period",
       "priority",
       "projectId",
       "suiteId",
       "tagIds",
     ]);
+    expect(
+      spec.paths?.["/api/v2/test-scenarios/authors"]?.get?.parameters,
+    ).toContainEqual(expect.objectContaining({ name: "period", in: "query" }));
     expect(spec.components?.schemas?.AutomationCoverage).toMatchObject({
       required: ["total", "automated", "manual"],
     });

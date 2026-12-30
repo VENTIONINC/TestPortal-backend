@@ -508,6 +508,7 @@ export const testScenarioService = {
   > {
     validateKeys(params as unknown as Record<string, unknown>, [
       "projectId",
+      "period",
       "tagIds",
       "search",
       "priority",
@@ -558,6 +559,7 @@ export const testScenarioService = {
         `Project with id '${params.projectId}' not found`,
       );
     return await testScenarioModel.listScenarioAuthors(params.projectId, {
+      ...(params.period !== undefined ? { period: params.period } : {}),
       ...(params.tagIds !== undefined ? { tagIds: params.tagIds } : {}),
       ...(search !== undefined ? { search } : {}),
       ...(params.priority !== undefined ? { priority: params.priority } : {}),

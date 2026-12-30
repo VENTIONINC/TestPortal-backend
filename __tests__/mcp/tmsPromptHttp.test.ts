@@ -37,16 +37,25 @@ const messages = (text: string) =>
     .map((line) => JSON.parse(line.slice(6)));
 
 describe("authenticated prompt HTTP protocol", () => {
+  let mcpRouter: express.Router;
+
+  beforeAll(async () => {
+    // Keep the server's session cleanup interval out of the HTTP tests.
+    jest.useFakeTimers({ doNotFake: ["setImmediate"] });
+    try {
+      mcpRouter = (await import("@/mcp/server")).default;
+    } finally {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    }
+  }, 15_000);
+
   it("preserves retrieval, validation and session isolation", async () => {
-    jest.useFakeTimers();
     process.env.MCP_SECRET = secret;
-    const { default: router } = await import("@/mcp/server");
-    jest.clearAllTimers();
-    jest.useRealTimers();
 
     const app = express();
     app.use(express.json());
-    app.use("/api", router);
+    app.use("/api", mcpRouter);
     app.use("/api", promptRouter);
     const post = () =>
       request(app)

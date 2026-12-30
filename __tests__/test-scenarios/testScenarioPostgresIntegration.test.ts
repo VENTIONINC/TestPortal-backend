@@ -726,6 +726,66 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     }
   });
 
+  it("filters coverage and author counts by creation day in UTC, including both calendar boundaries", async () => {
+    const app = express();
+    app.use("/api", scenarioRouter);
+    const token = jwtService.generateAccessToken({
+      userId,
+      email: `${userId}@example.test`,
+    });
+    const read = (endpoint: string, filters: Record<string, string>) =>
+      request(app)
+        .get(`/api/v2/test-scenarios/${endpoint}`)
+        .set("Authorization", `Bearer ${token}`)
+        .query({ projectId, ...filters });
+
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const day = 86_400_000;
+    const add = async (
+      offset: number,
+      isAutomated: boolean,
+      priority: "high" | "medium" | "low" = "high",
+    ) => {
+      const scenario = await createScenario({ title: String(offset), isAutomated, priority });
+      // Updating a scenario today must not bring an older creation into the period.
+      await dbClient.testScenario.update({
+        where: { id: scenario.id },
+        data: { createdAt: new Date(today.getTime() + offset) },
+      });
+    };
+    await add(0, true);
+    await add(-1, true, "medium");
+    await add(-6 * day, true);
+    await add(-6 * day - 1, false);
+    await add(-10 * day, false, "low");
+    await add(-29 * day, false);
+    await add(-29 * day - 1, true);
+    await add(day, false);
+
+    const coverage = (period: string) => read("automation-coverage", { period });
+    await coverage("1").expect(200, { total: 1, automated: 1, manual: 0 });
+    await coverage("yesterday").expect(200, { total: 1, automated: 1, manual: 0 });
+    await coverage("7").expect(200, { total: 3, automated: 3, manual: 0 });
+    await coverage("30").expect(200, { total: 6, automated: 3, manual: 3 });
+    await coverage("0").expect(400);
+    await read("automation-coverage", {}).expect(200, { total: 8, automated: 4, manual: 4 });
+    await read("automation-coverage", { period: "7", priority: "low" }).expect(200, {
+      total: 0, automated: 0, manual: 0,
+    });
+    await read("automation-coverage", { period: "yesterday", priority: "high" }).expect(200, {
+      total: 0, automated: 0, manual: 0,
+    });
+    const filters = { period: "30", priority: "high,medium" };
+    await read("automation-coverage", { ...filters, createdByIds: userId }).expect(200, {
+      total: 5, automated: 3, manual: 2,
+    });
+    const authors = await read("authors", filters).expect(200);
+    expect(authors.body.authors).toEqual([
+      expect.objectContaining({ id: userId, scenarioCount: 5 }),
+    ]);
+  });
+
   it("counts automation once per matching scenario across pages and memberships", async () => {
     const app = express();
     app.use("/api", scenarioRouter);
