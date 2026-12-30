@@ -2,11 +2,35 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { jest } from "@jest/globals";
-import { generateMcpToken, validateMcpToken } from "@/lib/mcp-token";
+import {
+  mcpTokenExpiry,
+  generateMcpToken,
+  validateMcpToken,
+} from "@/lib/mcp-token";
 
 describe("MCP Token Generation and Validation", () => {
   const mockSecret = "test-secret-key";
   const mockUserId = "550e8400-e29b-41d4-a716-446655440000";
+
+  it("keeps the original deadline through the inclusive cutoff", () => {
+    const clock = jest.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 0, 1));
+    try {
+      const token = generateMcpToken(mockUserId, mockSecret);
+      const cutoff = Date.UTC(2026, 0, 31);
+      clock.mockReturnValue(cutoff);
+      expect(validateMcpToken(token, mockSecret)).toBeTruthy();
+      expect(validateMcpToken(token, "wrong")).toBeNull();
+      clock.mockReturnValue(cutoff + 1);
+      expect(validateMcpToken(token, mockSecret)).toBeNull();
+      expect(mcpTokenExpiry(token)?.getTime()).toBe(cutoff);
+      expect(
+        mcpTokenExpiry(token.replace("1767225600000", "123bad")),
+      ).toBeNull();
+      expect(mcpTokenExpiry(null)).toBeNull();
+    } finally {
+      clock.mockRestore();
+    }
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();

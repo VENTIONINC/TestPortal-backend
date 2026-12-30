@@ -20,7 +20,8 @@ const UserSchema = z
     role: UserRoleSchema,
     createdAt: z.string(),
     updatedAt: z.string(),
-    mcpToken: z.string().optional(),
+    mcpToken: z.string().nullable().optional(),
+    mcpTokenExpiresAt: z.string().datetime().nullable().optional(),
     reportPortalUrl: z.string().nullable().optional(),
     reportPortalEnabled: z.boolean(),
     monitoringPortalUrl: z.string().nullable().optional(),
@@ -29,9 +30,10 @@ const UserSchema = z
   })
   .openapi("User");
 
-const AdminManagedUserSchema = UserSchema.omit({ mcpToken: true }).openapi(
-  "AdminManagedUser",
-);
+const AdminManagedUserSchema = UserSchema.omit({
+  mcpToken: true,
+  mcpTokenExpiresAt: true,
+}).openapi("AdminManagedUser");
 
 const ActiveUserDirectoryEntrySchema = z
   .object({
@@ -68,8 +70,8 @@ const UserIntegrationsUpdateRequestSchema = z
 
 const McpTokenResponseSchema = z
   .object({
-    token: z.string(),
-    expiresAt: z.string(),
+    mcpToken: z.string(),
+    expiresAt: z.string().datetime(),
     message: z.string(),
   })
   .openapi("McpTokenResponse");
@@ -286,7 +288,7 @@ export function registerUserRoutes(registry: OpenAPIRegistry) {
     },
     security: [{ BearerAuth: [] }],
     responses: {
-      201: {
+      200: {
         description: "MCP token generated successfully",
         content: {
           "application/json": {

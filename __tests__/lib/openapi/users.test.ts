@@ -14,7 +14,16 @@ describe("active user directory OpenAPI contract", () => {
     expect(token?.post?.description).toContain("invalidating");
     expect(token?.delete?.description).toContain("existing sessions");
 
-    expect(token?.post?.responses?.["201"]).toBeDefined();
+    expect(token?.post?.responses?.["200"]).toMatchObject({
+      content: {
+        "application/json": {
+          schema: { $ref: "#/components/schemas/McpTokenResponse" },
+        },
+      },
+    });
+    expect(spec.components?.schemas?.McpTokenResponse).toMatchObject({
+      required: expect.arrayContaining(["mcpToken", "expiresAt"]),
+    });
     expect(token?.delete?.responses?.["200"]).toBeDefined();
     expect(
       spec.paths?.["/api/v2/admin/users/{userId}/suspend"]?.post?.description,
