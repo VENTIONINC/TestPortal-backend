@@ -1,0 +1,70 @@
+scripts/tp80/benchmark.mjs
+  s_bc2c510588c360::t_4cb47235b01233 54,97
+  s_bc2c510588c360::t_588b8923ee09cd 90-92
+src/mcp/schemas/testScenarioSchemas.ts
+  s_bc2c510588c360::t_588b8923ee09cd 216-221,234-237
+src/mcp/codeMode.ts
+  s_bc2c510588c360::t_a094d4b40eaec4 67,75,86-87,90,92
+  s_bc2c510588c360::t_588b8923ee09cd 13-15,26-33,78-79,81-84
+  s_bc2c510588c360::t_a14246814ac8e8 8-9,45,102
+src/services/testScenarioService.ts
+  s_bc2c510588c360::t_588b8923ee09cd 768,770-771
+  s_bc2c510588c360::t_a14246814ac8e8 769
+src/mcp/actionMetadata.ts
+  s_bc2c510588c360::t_a14246814ac8e8 77,322
+  s_bc2c510588c360::t_588b8923ee09cd 144-145,305-307,309,311-321
+  s_bc2c510588c360::t_ca831d4da7dece 146-147,264-267
+src/mcp/codeSdk.ts
+  s_bc2c510588c360::t_588b8923ee09cd 29-51,55,57-75,77-78,82-83,89,92-112,114-115,118-145,148-153,155-166,168-175,178,180,182
+  s_bc2c510588c360::t_37c044cf86b8c3 1-28,52-54,56,76,79,81,84-88,90-91,146-147,167,176-177,179,181,183
+  s_bc2c510588c360::t_91a47bc36e000c 113,116-117
+  s_bc2c510588c360::t_a14246814ac8e8 80,154
+src/mcp/codeWorker.ts
+  s_bc2c510588c360::t_a094d4b40eaec4 55
+  s_bc2c510588c360::t_a14246814ac8e8 8,37-54,56-60
+scripts/tp80/writes.mjs
+  s_bc2c510588c360::t_4cb47235b01233 97,156,160,166,216,226,354,381
+  s_bc2c510588c360::t_588b8923ee09cd 72-73,233
+  s_bc2c510588c360::t_a094d4b40eaec4 27,98-99,357
+  s_bc2c510588c360::t_3d0bf8aa334b76 62
+  s_bc2c510588c360::t_8158cd3e22c64b 74
+scripts/tp80/sdk-check.mjs
+  s_bc2c510588c360::t_a251edc4c39a2d 1-12,16-17,98-103,161
+  s_bc2c510588c360::t_588b8923ee09cd 13-15,18-97,104-160,162
+scripts/tp80/writes.json
+  s_bc2c510588c360::t_e40fab5c9b02c5 14,21,34-35,42,49,62-63,70,77,90-91,98,105,112,119,126,133,139-140,147,154,161,167-168,175,182,189,195-196,203,210
+scripts/tp80/README.md
+  s_bc2c510588c360::t_39a52033ef4385 32
+  s_bc2c510588c360::t_6c7ed65d1d54b1 23
+  s_bc2c510588c360::t_3d0bf8aa334b76 13,33-55
+scripts/tp80/write-sessions.mjs
+  s_bc2c510588c360::t_8158cd3e22c64b 78
+src/mcp/actionCatalog.ts
+  s_bc2c510588c360::t_588b8923ee09cd 127
+  s_bc2c510588c360::t_a14246814ac8e8 6
+scripts/tp80/RESULTS.md
+  s_bc2c510588c360::t_3d0bf8aa334b76 3-14,51-58,60,78,88
+  s_bc2c510588c360::t_8aba1b5b6eee36 74,90
+  s_bc2c510588c360::t_6c7ed65d1d54b1 47,67
+  s_bc2c510588c360::t_39a52033ef4385 64,80
+scripts/tp80/check.mjs
+  s_bc2c510588c360::t_a094d4b40eaec4 68
+  s_bc2c510588c360::t_4cb47235b01233 41,43-44,47,62,87-88
+  s_bc2c510588c360::t_588b8923ee09cd 63,94-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9bd5c2892c3550b6542b4f7aa59f9e92fbbd9e28",
+  "prompts": {},
+  "sessions": {
+    "s_bc2c510588c360": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c5f0-c3f0-7a31-9533-37b68a33ddff",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
