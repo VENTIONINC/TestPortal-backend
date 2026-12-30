@@ -1,0 +1,39 @@
+__tests__/models/testScenarioModel.test.ts
+  s_8c4da00fa83f21::t_31dcca8f952f86 284-292
+__tests__/lib/openapi/testScenarios.test.ts
+  s_8089e77cf5b774::t_40926f3cc55b2c 43,62-71
+__tests__/services/testScenarioService.test.ts
+  s_8089e77cf5b774::t_f48c20e154f543 7,13-14,47,130
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_8089e77cf5b774::t_9e8bfd900636b6 6,694-728
+src/lib/openapi/testScenarios.ts
+  s_8089e77cf5b774::t_3cffccff433414 1346,1465
+src/models/testScenarioModel.ts
+  s_8089e77cf5b774::t_129fe10e79aaa7 7,841,844-846
+src/services/testScenarioService.ts
+  s_8089e77cf5b774::t_1f07ae001b12b2 580-581,583
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "419ebb7967bff48ed3f75fac03a74e56912ff6e6",
+  "prompts": {},
+  "sessions": {
+    "s_8089e77cf5b774": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be73-b962-7cf1-bf6b-04c5a1918b60",
+        "model": "unknown"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    },
+    "s_8c4da00fa83f21": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2be73-f6a9-73a3-bfdc-3d29236c27ee",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
