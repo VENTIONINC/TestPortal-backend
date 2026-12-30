@@ -1,42 +1,17 @@
-import dotenv from "dotenv";
-dotenv.config();
-import { initializeAiConfig } from "@/config/aiConfig";
-import express, { Request, Response, NextFunction } from "express";
-import cors from "cors";
-import parseCookie from "cookie-parser";
-import helmet from "helmet";
+import "dotenv/config";
 
-import getLogger from "@/lib/logger";
-import { errorHandler } from "@/middleware/error-handler";
-import { jsonBodyParser } from "@/middleware/json-body";
-import routes from "@/routes/index";
+import { app, createRetrievalServer } from "@/app";
+import { initializeAiConfig } from "@/config/aiConfig";
+import { isLocalRetrieval } from "@/lib/retrievalEnvironment";
 
 await initializeAiConfig();
 
-const logger = getLogger("server");
-const loggingMiddleware = (
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-): void => {
-  logger.info(`${req.method} - ${req.url}`);
-  next();
-};
-
-const app = express();
-app.use(helmet());
-app.use(cors());
-
-app.use(jsonBodyParser);
-
-app.use(parseCookie());
-app.use(loggingMiddleware);
-
-app.use("/api", routes);
-
-app.use(errorHandler);
-
 const PORT: number = parseInt(process.env.PORT ?? "3001", 10);
+const retrievalServer = createRetrievalServer();
+const host = isLocalRetrieval() ? "127.0.0.1" : "0.0.0.0";
+retrievalServer?.listen(8443, host, () => {
+  console.log("Retrieval listening on port 8443");
+});
 
 app.listen(PORT, () => {
   console.log(`Running on Port ${PORT}`);

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import "dotenv/config";
-import { createHash } from "node:crypto";
 import { lstatSync } from "node:fs";
 import { mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -10,7 +9,7 @@ import { parseArgs } from "node:util";
 
 import { z } from "zod";
 
-import { scenarioProjectionVersion } from "@/models/scenarioStructuredText";
+import { serializeSnapshot } from "@/lib/scenarioSnapshot";
 import { readTestScenarioSnapshot } from "@/models/testScenarioSnapshotModel";
 import { dbClient } from "@/prisma/client";
 
@@ -52,18 +51,7 @@ async function main(): Promise<void> {
     join(dirname(destination), ".scenario-snapshot-"),
   );
   try {
-    const jsonl = snapshot.scenarios
-      .map((row) => `${JSON.stringify(row)}\n`)
-      .join("");
-    const manifest = {
-      formatVersion: benchmark ? 2 : 1,
-      ...(benchmark ? { projectionVersion: scenarioProjectionVersion } : {}),
-      projectId: snapshot.projectId,
-      snapshotTime: snapshot.snapshotTime.toISOString(),
-      scenarioCount: snapshot.scenarios.length,
-      sha256: createHash("sha256").update(jsonl, "utf8").digest("hex"),
-    };
-
+    const { manifest, jsonl } = serializeSnapshot(snapshot, benchmark);
     await writeFile(join(staging, "scenarios.jsonl"), jsonl, { mode: 0o600 });
     await writeFile(
       join(staging, "manifest.json"),

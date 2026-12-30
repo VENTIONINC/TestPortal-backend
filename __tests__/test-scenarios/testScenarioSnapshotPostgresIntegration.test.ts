@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import "@/test-utils/testEnv";
+import express from "express";
+import request from "supertest";
+import retrieval from "@/routes/retrieval";
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { serializeSnapshot } from "@/lib/scenarioSnapshot";
 import { dbClient } from "@/prisma/client";
 import { readTestScenarioSnapshot } from "@/models/testScenarioSnapshotModel";
 
@@ -46,8 +50,14 @@ describePostgres("project scenario snapshots", () => {
 
   it("returns the exact saved Markdown and organization metadata for one project", async () => {
     expect(await readTestScenarioSnapshot(randomUUID())).toBeNull();
-    expect(await readTestScenarioSnapshot(projectId)).toMatchObject({
-      scenarios: [],
+    const empty = await readTestScenarioSnapshot(projectId, true);
+    if (!empty) throw new Error("Missing project");
+    expect(serializeSnapshot(empty, true)).toMatchObject({
+      jsonl: "",
+      manifest: {
+        scenarioCount: 0,
+        sha256: createHash("sha256").digest("hex"),
+      },
     });
 
     const folder = await dbClient.testScenarioFolder.create({
@@ -120,6 +130,12 @@ describePostgres("project scenario snapshots", () => {
       Buffer.from(saved.contentMd),
     );
 
+    if (!benchmark) throw new Error("Missing snapshot");
+    const original = serializeSnapshot(benchmark, true);
+    expect(original.jsonl).toBe(`${JSON.stringify(benchmark.scenarios[0])}\n`);
+    expect(original.manifest.sha256).toBe(
+      createHash("sha256").update(original.jsonl).digest("hex"),
+    );
     const temp = await mkdtemp(join(tmpdir(), "testportal-snapshot-test-"));
     try {
       for (const formatVersion of [1, 2]) {
@@ -162,6 +178,73 @@ describePostgres("project scenario snapshots", () => {
       }
     } finally {
       await rm(temp, { recursive: true, force: true });
+    }
+
+    await dbClient.$transaction(async (writer) => {
+      await writer.testScenario.update({
+        where: { id: scenario.id },
+        data: { revision: 4, contentMd: "Edited" },
+      });
+      await writer.testSuiteMember.deleteMany({
+        where: { testScenarioId: scenario.id },
+      });
+      const during = await readTestScenarioSnapshot(projectId, true);
+      if (!during) throw new Error("Missing project");
+      expect(serializeSnapshot(during, true).jsonl).toBe(original.jsonl);
+    });
+    const after = await readTestScenarioSnapshot(projectId, true);
+    expect(after?.scenarios[0]).toMatchObject({
+      revision: 4,
+      suiteIds: [],
+      contentMd: "Edited",
+    });
+  });
+  it("restricts discovery and project exports to the dev worker", async () => {
+    const app = express().use("/internal/v1/retrieval", retrieval);
+    const projects = "/internal/v1/retrieval/projects";
+    const snapshot = `${projects}/${projectId}/snapshot`;
+    const auth = { Authorization: "Bearer worker-token" };
+    const previous = process.env;
+    process.env = {
+      ...previous,
+      NODE_ENV: "development",
+      RETRIEVAL_ENV: "dev",
+      RETRIEVAL_EXPORT_TOKEN: "worker-token",
+    };
+    const fresh = randomUUID();
+    try {
+      for (const path of [projects, snapshot]) {
+        await request(app).get(path).expect(401);
+        await request(app)
+          .get(path)
+          .set("Authorization", "Bearer invalid-auth")
+          .expect(401);
+        await request(app).get(path).set("Cookie", "token=user").expect(401);
+      }
+      const before = await request(app).get(projects).set(auth).expect(200);
+      expect(before.body.projectIds).not.toContain(fresh);
+      await request(app)
+        .get(`${projects}/${fresh}/snapshot`)
+        .set(auth)
+        .expect(404);
+      await dbClient.project.create({
+        data: { id: fresh, name: fresh, ownerId: userId },
+      });
+      const after = await request(app).get(projects).set(auth).expect(200);
+      expect(after.body.projectIds).toContain(fresh);
+      const response = await request(app).get(snapshot).set(auth).expect(200);
+      const lines = response.text.trimEnd().split("\n");
+      expect(JSON.parse(lines[0] ?? "")).toMatchObject({
+        projectId,
+        scenarioCount: 1,
+      });
+      expect(JSON.parse(lines[1] ?? "").projectId).toBe(projectId);
+      expect(lines).toHaveLength(2);
+      process.env.RETRIEVAL_ENV = "prod";
+      await request(app).get(projects).set(auth).expect(404);
+    } finally {
+      process.env = previous;
+      await dbClient.project.deleteMany({ where: { id: fresh } });
     }
   });
 });
