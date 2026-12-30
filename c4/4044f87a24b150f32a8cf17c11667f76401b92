@@ -1,0 +1,29 @@
+__tests__/lib/openapi/testScenarios.test.ts
+  s_28a3b8854eab6f::t_e5f4dd20cfef38 52,58-60
+__tests__/schemas/testScenarioSchemas.test.ts
+  s_28a3b8854eab6f::t_5cc2c5ed0cce11 6-7,21-38
+__tests__/test-scenarios/testScenarioPostgresIntegration.test.ts
+  s_28a3b8854eab6f::t_98acebcb443112 729-788
+src/lib/openapi/testScenarios.ts
+  s_28a3b8854eab6f::t_d3431281298621 5,397,409
+src/schemas/testScenarioSchemas.ts
+  s_28a3b8854eab6f::t_5764f951e87182 285-294,306,318
+src/services/testScenarioService.ts
+  s_28a3b8854eab6f::t_390b183e433e0b 511,562
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c44044f87a24b150f32a8cf17c11667f76401b92",
+  "prompts": {},
+  "sessions": {
+    "s_28a3b8854eab6f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bc49-c9b0-7840-adc9-47e18464138e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Aleksandr Degterov <a.degterov@ventionteams.com>"
+    }
+  }
+}
