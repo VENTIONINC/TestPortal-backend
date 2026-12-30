@@ -12,6 +12,7 @@ import {
   testScenarioListQuerySchema,
   testScenarioSelectionQuerySchema,
   testScenarioAuthorsQuerySchema,
+  automationCoverageQuerySchema,
   testScenarioPriorityCountsQuerySchema,
   testScenarioProjectQuerySchema,
   testScenarioStepParamsSchema,
@@ -91,6 +92,21 @@ function sendServiceError(
 }
 
 export const testScenarioController = {
+  async automationCoverage(req: Request, res: Response): Promise<void> {
+    const parsed = automationCoverageQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      sendValidationError(res, validationMessage(parsed.error));
+      return;
+    }
+    try {
+      res
+        .status(200)
+        .json(await testScenarioService.automationCoverage(parsed.data));
+    } catch (error) {
+      sendServiceError(res, error, "read scenario automation coverage");
+    }
+  },
+
   async listPriorityCounts(req: Request, res: Response): Promise<void> {
     const parsed = testScenarioPriorityCountsQuerySchema.safeParse(req.query);
     if (!parsed.success) {

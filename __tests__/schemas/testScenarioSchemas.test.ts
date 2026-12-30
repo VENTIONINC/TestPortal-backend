@@ -3,6 +3,8 @@
 
 import {
   appendTestScenarioStepSchema,
+  automationCoverageQuerySchema,
+  testScenarioAuthorsQuerySchema,
   createTestScenarioSchema,
   reorderTestScenarioStepsSchema,
   testScenarioListQuerySchema,
@@ -16,6 +18,59 @@ const projectId = "11111111-1111-1111-1111-111111111111";
 const stepId = "22222222-2222-2222-2222-222222222222";
 
 describe("structured Test Scenario schemas", () => {
+  it.each(["1", "yesterday", "7", "30", "90", "180", undefined])(
+    "accepts the creation period %s for coverage and author counts",
+    (period) => {
+      for (const schema of [automationCoverageQuerySchema, testScenarioAuthorsQuerySchema]) {
+        expect(schema.parse({ projectId, period }).period).toBe(period);
+      }
+    },
+  );
+
+  it.each(["", "0", "-1", "7days", "1.5", "1000", ["7", "30"]])(
+    "rejects an invalid creation period %s",
+    (period) => {
+      for (const schema of [automationCoverageQuerySchema, testScenarioAuthorsQuerySchema]) {
+        expect(schema.safeParse({ projectId, period }).success).toBe(false);
+      }
+    },
+  );
+
+  it.each([true, false])(
+    "accepts an explicit automation boolean (%s)",
+    (isAutomated) => {
+      expect(
+        createTestScenarioSchema.parse({
+          projectId,
+          title: "Test",
+          isAutomated,
+        }).isAutomated,
+      ).toBe(isAutomated);
+      expect(updateTestScenarioSchema.parse({ isAutomated })).toEqual({
+        isAutomated,
+      });
+      expect(
+        updateTestScenarioSchema.parse({ title: "Test" }),
+      ).not.toHaveProperty("isAutomated");
+    },
+  );
+
+  it.each([null, "false", 1])(
+    "rejects non-boolean automation (%s)",
+    (isAutomated) => {
+      expect(
+        createTestScenarioSchema.safeParse({
+          projectId,
+          title: "Test",
+          isAutomated,
+        }).success,
+      ).toBe(false);
+      expect(updateTestScenarioSchema.safeParse({ isAutomated }).success).toBe(
+        false,
+      );
+    },
+  );
+
   it("accepts one author filter for priority counts", () => {
     const createdById = "44444444-4444-4444-8444-444444444444";
     expect(testScenarioPriorityCountsQuerySchema.safeParse({ projectId, createdByIds: createdById }).success).toBe(true);

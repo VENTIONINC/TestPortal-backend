@@ -161,6 +161,19 @@ export const testScenarioOrganizationController = {
     }
   },
 
+  async listSuiteOptions(
+    req: AuthenticatedRequest,
+    res: Response,
+  ): Promise<void> {
+    const query = parse(res, organizationProjectQuery, req.query);
+    if (!query) return;
+    try {
+      res.json(await service.listSuiteOptions(query.projectId));
+    } catch (e) {
+      error(res, e);
+    }
+  },
+
   async listSuites(req: AuthenticatedRequest, res: Response) {
     const query = parse(res, organizationProjectQuery, req.query);
     if (!query) return;

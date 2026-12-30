@@ -91,6 +91,7 @@ export const createTestScenarioSchema = z
     preconditions: nonBlankText.optional(),
     testData: nonBlankText.optional(),
     priority: testScenarioPrioritySchema.default("medium"),
+    isAutomated: z.boolean().optional(),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
     steps: z.array(createStepSchema).default([]),
     tagIds: z.array(uuidSchema).optional(),
@@ -109,6 +110,7 @@ export const updateTestScenarioSchema = z
     preconditions: updateFieldSchema.optional(),
     testData: updateFieldSchema.optional(),
     priority: testScenarioPrioritySchema.optional(),
+    isAutomated: z.boolean().optional(),
     relatedIssueUrl: testScenarioRelatedIssueUrlSchema.nullable().optional(),
     steps: z
       .array(editorStepSchema)
@@ -280,6 +282,16 @@ export const testScenarioSelectionQuerySchema = testScenarioListQueryBaseSchema
   })
   .strict()
   .superRefine(validateScenarioAuthorFilter);
+export const scenarioCreationPeriodSchema = z
+  .string()
+  .regex(
+    /^(?:yesterday|[1-9]\d{0,2})$/,
+    "Use yesterday or a positive day count up to 999",
+  )
+  .describe(
+    "Scenario creation period. Supply yesterday or a number of UTC calendar days including today. Omit for all dates.",
+  );
+
 export const testScenarioAuthorsQuerySchema = testScenarioListQueryBaseSchema
   .omit({
     page: true,
@@ -291,7 +303,24 @@ export const testScenarioAuthorsQuerySchema = testScenarioListQueryBaseSchema
     sortDirection: true,
     timeZone: true,
   })
+  .extend({ period: scenarioCreationPeriodSchema.optional() })
   .strict();
+export const automationCoverageQuerySchema = testScenarioListQueryBaseSchema
+  .pick({
+    projectId: true,
+    folderId: true,
+    includeDescendants: true,
+    suiteId: true,
+    priority: true,
+    tagIds: true,
+    createdByIds: true,
+  })
+  .extend({ period: scenarioCreationPeriodSchema.optional() })
+  .strict();
+export type AutomationCoverageQuery = z.infer<
+  typeof automationCoverageQuerySchema
+>;
+
 export const testScenarioPriorityCountsQuerySchema =
   testScenarioListQueryBaseSchema
     .omit({

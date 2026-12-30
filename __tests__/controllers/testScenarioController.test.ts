@@ -67,6 +67,7 @@ const scenario: TestScenarioResponse = {
   details: null,
   preconditions: null,
   testData: null,
+  isAutomated: false,
   priority: "medium",
   relatedIssueUrl: null,
   steps: [{ id: stepId, position: 0, action: "Open", expectedResult: null }],
@@ -161,12 +162,13 @@ describe("testScenarioController", () => {
       method: "PATCH",
       params: { scenarioId },
       query: { projectId },
-      body: { relatedIssueUrl: null },
+      body: { isAutomated: false, relatedIssueUrl: null },
     });
     expect(response.statusCode).toBe(200);
     expect(updateMock).toHaveBeenCalledWith({
       scenarioId,
       projectId,
+      isAutomated: false,
       relatedIssueUrl: null,
     });
   });

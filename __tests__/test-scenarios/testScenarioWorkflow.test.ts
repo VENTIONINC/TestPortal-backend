@@ -59,6 +59,7 @@ const scenario: TestScenarioResponse = {
   preconditions: null,
   testData: null,
   priority: "medium",
+  isAutomated: false,
   relatedIssueUrl: null,
   steps: [],
   contentMd:

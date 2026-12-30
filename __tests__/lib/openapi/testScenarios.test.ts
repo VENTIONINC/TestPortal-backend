@@ -32,6 +32,47 @@ describe("structured Test Scenario OpenAPI contract", () => {
         expect(schema.required ?? []).not.toContain("action");
     }
   });
+  it("documents coverage filters, counts and scoped errors", () => {
+    const spec = generateOpenAPISpec();
+    const read =
+      spec.paths?.["/api/v2/test-scenarios/automation-coverage"]?.get;
+    expect(Object.keys(read?.responses ?? {})).toEqual([
+      "200",
+      "400",
+      "401",
+      "403",
+      "404",
+    ]);
+    expect(
+      read?.parameters?.map((p) => ("name" in p ? p.name : "")).sort(),
+    ).toEqual([
+      "createdByIds",
+      "folderId",
+      "includeDescendants",
+      "period",
+      "priority",
+      "projectId",
+      "suiteId",
+      "tagIds",
+    ]);
+    expect(
+      spec.paths?.["/api/v2/test-scenarios/authors"]?.get?.parameters,
+    ).toContainEqual(expect.objectContaining({ name: "period", in: "query" }));
+    expect(spec.components?.schemas?.AutomationCoverage).toMatchObject({
+      required: ["total", "automated", "manual"],
+    });
+  });
+
+  it.each([
+    "/api/v2/test-scenarios/automation-coverage",
+    "/api/v2/test-suites/options",
+  ])("documents the inactive account response for GET %s", (path) => {
+    const read = generateOpenAPISpec().paths?.[path]?.get;
+    expect(
+      read?.responses?.["403"]?.content?.["application/json"]?.schema,
+    ).toEqual({ $ref: "#/components/schemas/ErrorResponse" });
+  });
+
   it("publishes non-null priority", () => {
     const schemas = generateOpenAPISpec().components?.schemas;
     for (const name of [
@@ -41,6 +82,7 @@ describe("structured Test Scenario OpenAPI contract", () => {
     ]) {
       const schema = schemas?.[name] as {
         properties?: Record<string, unknown>;
+        required?: string[];
       };
       expect(schema.properties?.priority).toEqual(
         expect.objectContaining({
@@ -48,6 +90,8 @@ describe("structured Test Scenario OpenAPI contract", () => {
           enum: ["low", "medium", "high"],
         }),
       );
+      expect(schema.properties?.isAutomated).toMatchObject({ type: "boolean" });
+      expect(schema.required?.includes("isAutomated") ?? false).toBe(name === "TestScenario");
       expect(schema.properties?.relatedIssueUrl).toBeDefined();
       for (const field of ["objective", "expectedResult", "notes"])
         expect(schema.properties).not.toHaveProperty(field);
@@ -66,6 +110,7 @@ describe("structured Test Scenario OpenAPI contract", () => {
       ["/api/v2/test-scenario-folders/restoration", "post"],
       ["/api/v2/test-scenarios/folder-restoration", "post"],
       ["/api/v2/test-suites", "get"],
+      ["/api/v2/test-suites/options", "get"],
       ["/api/v2/test-suites", "post"],
       ["/api/v2/test-suites/{suiteId}", "get"],
       ["/api/v2/test-suites/{suiteId}", "patch"],
@@ -203,6 +248,7 @@ describe("structured Test Scenario OpenAPI contract", () => {
     expect(create.properties?.scenarioKey).toBeUndefined();
     expect(update.properties?.scenarioKey).toBeUndefined();
     expect(summary.properties?.steps).toBeUndefined();
+    expect(summary.properties).not.toHaveProperty("isAutomated");
     expect(summary.properties?.priority).toEqual({ anyOf: expect.arrayContaining([{ type: "string", enum: ["low", "medium", "high"] }, { type: "null" }]) });
   });
 

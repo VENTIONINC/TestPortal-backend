@@ -86,18 +86,28 @@ const absentUserId = testUuid(6);
 const secret = "manual-run-transport-test-secret";
 
 describe("manual run Streamable HTTP MCP transport", () => {
+  let mcpRouter: express.Router;
   let server: ReturnType<typeof createServer>;
   let client: Client;
   let transport: StreamableHTTPClientTransport;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
+    // Keep the server's session cleanup interval out of the HTTP tests.
     jest.useFakeTimers({ doNotFake: ["setImmediate"] });
+    try {
+      mcpRouter = (await import("@/mcp/server")).default;
+    } finally {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    }
+  }, 15_000);
+
+  beforeEach(async () => {
     jest.clearAllMocks();
     process.env.MCP_SECRET = secret;
-    const { default: router } = await import("@/mcp/server");
     const app = express();
     app.use(jsonBodyParser);
-    app.use("/api", router);
+    app.use("/api", mcpRouter);
     server = createServer(app);
     await new Promise<void>((resolve) =>
       server.listen(0, "127.0.0.1", resolve),
@@ -126,7 +136,6 @@ describe("manual run Streamable HTTP MCP transport", () => {
     await new Promise<void>((resolve, reject) =>
       server.close((error) => (error ? reject(error) : resolve())),
     );
-    jest.useRealTimers();
     delete process.env.MCP_SECRET;
   });
 
@@ -219,7 +228,6 @@ describe("manual run Streamable HTTP MCP transport", () => {
   });
 
   it("dispatches start and update requests with large valid run details", async () => {
-    jest.useRealTimers();
     mockStart.mockResolvedValue({ id: runId });
     mockUpdate.mockResolvedValue({ id: runId });
     const environmentProperties = Array.from({ length: 100 }, (_, index) => ({

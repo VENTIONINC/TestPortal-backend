@@ -32,7 +32,7 @@ import type {
 export const createTestScenarioTool = (createdById: string) =>
   createMcpTool(
     "create-test-scenario",
-    "Create a project-scoped Test Scenario with optional initial steps, tags, low/medium/high priority and an absolute HTTP(S) related issue URL. Each tag selector contains tagId or name. The authenticated user is the creator. Omitted priority defaults to medium. The response includes ordered steps and the generated scenarioKey, formed from the saved project prefix (default TMS) and the next project number. Omit scenarioKey and supply a non-null priority if choosing one. Other omitted metadata defaults to null.",
+    "Create a project-scoped Test Scenario with optional initial steps, tags, low/medium/high priority and an absolute HTTP(S) related issue URL. Each tag selector contains tagId or name. The authenticated user is the creator. Omitted priority defaults to medium. The isAutomated boolean defaults to false. The response includes ordered steps and the generated scenarioKey, formed from the saved project prefix (default TMS) and the next project number. Omit scenarioKey and supply a non-null priority if choosing one. Other omitted metadata defaults to null.",
     createTestScenarioSchema,
     async (
       params: import("@/schemas/testScenarioSchemas").CreateTestScenarioInput,
@@ -95,7 +95,7 @@ export const getTestScenario = createMcpTool(
 export const createUpdateTestScenarioTool = (actorId: string) =>
   createMcpTool(
     "update-test-scenario",
-    "Partially update structured fields or replace tags on a project-scoped Test Scenario. An empty tags array clears assignments and omission preserves them. Provide at least one editable field. Use null for nullable fields. Use dedicated actions to edit steps, and omit the generated scenarioKey and Markdown.",
+    "Partially update structured fields or replace tags on a project-scoped Test Scenario. An empty tags array clears assignments and omission preserves them. Set isAutomated to true or false to declare automation status. Omission preserves it. Provide at least one editable field. Use null for nullable fields. Use dedicated actions to edit steps, and omit the generated scenarioKey and Markdown.",
     updateTestScenarioSchema,
     async (
       params: Omit<TestScenarioMcpUpdateParams, "actorId">,

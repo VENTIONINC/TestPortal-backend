@@ -20,6 +20,11 @@ router.get(
   testScenarioController.listAuthors,
 );
 router.get(
+  "/v2/test-scenarios/automation-coverage",
+  authMiddleware,
+  testScenarioController.automationCoverage,
+);
+router.get(
   "/v2/test-scenarios/priority-counts",
   authMiddleware,
   testScenarioController.listPriorityCounts,

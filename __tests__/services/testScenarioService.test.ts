@@ -4,11 +4,14 @@
 import "@/test-utils/testEnv";
 import { jest } from "@jest/globals";
 import type {
+  AutomationCoverage,
   TestScenarioSummary,
   TestScenarioResponse,
 } from "@/types/testScenarios";
 
 const projectExistsMock = jest.fn<() => Promise<boolean>>();
+const automationCoverageMock =
+  jest.fn<() => Promise<AutomationCoverage | null>>();
 const suiteBelongsToProjectMock = jest.fn<() => Promise<boolean>>();
 const priorityCountsMock = jest.fn<(...args: never[]) => Promise<{ low: number; medium: number; high: number; unprioritized: number }>>();
 const createMock =
@@ -41,6 +44,7 @@ jest.mock("@/models/projectModel", () => ({
 }));
 jest.mock("@/models/testScenarioModel", () => ({
   testScenarioModel: {
+    automationCoverage: automationCoverageMock,
     create: createMock,
     listSummaries: listSummariesMock,
     suiteBelongsToProject: suiteBelongsToProjectMock,
@@ -85,6 +89,7 @@ const scenario: TestScenarioResponse = {
   details: null,
   preconditions: null,
   testData: null,
+  isAutomated: false,
   priority: "medium",
   relatedIssueUrl: null,
   steps: [
@@ -121,6 +126,13 @@ describe("testScenarioService", () => {
     await expect(testScenarioService.resolveScenarioSelection({ projectId })).rejects.toBeInstanceOf(TestScenarioNotFoundError);
   });
 
+  it("rejects coverage for missing projects", async () => {
+    automationCoverageMock.mockResolvedValueOnce(null);
+    await expect(
+      testScenarioService.automationCoverage({ projectId }),
+    ).rejects.toBeInstanceOf(TestScenarioNotFoundError);
+  });
+
   it("scopes priority counts to the selected authors", async () => {
     const counts = { low: 1, medium: 0, high: 0, unprioritized: 0 };
     priorityCountsMock.mockResolvedValue(counts);
@@ -135,6 +147,7 @@ describe("testScenarioService", () => {
       createdById: scenario.createdById,
       title: "  Login  ",
       details: "  Details  ",
+      isAutomated: true,
       priority: "high",
       relatedIssueUrl: " https://example.com/issue/1 ",
       steps: [{ action: "  Open login  ", expectedResult: "  Form appears  " }],
@@ -145,6 +158,7 @@ describe("testScenarioService", () => {
       createdById: scenario.createdById,
       title: "Login",
       details: "Details",
+      isAutomated: true,
       priority: "high",
       relatedIssueUrl: "https://example.com/issue/1",
       preconditions: undefined,
@@ -180,7 +194,7 @@ describe("testScenarioService", () => {
       title: "Login",
     });
     expect(createMock).toHaveBeenCalledWith(
-      expect.objectContaining({ priority: "medium", relatedIssueUrl: null }),
+      expect.objectContaining({ priority: "medium", relatedIssueUrl: null, isAutomated: false }),
     );
     const otherProjectId = "99999999-9999-4999-8999-999999999999";
     updateMock.mockResolvedValueOnce(null);
@@ -200,6 +214,20 @@ describe("testScenarioService", () => {
     ).rejects.toBeInstanceOf(TestScenarioNotFoundError);
     expect(findByIdMock).toHaveBeenCalledWith(scenarioId, otherProjectId);
   });
+
+  it.each([true, false])(
+    "passes a flag-only edit (%s) through unchanged",
+    async (isAutomated) => {
+      await testScenarioService.updateScenario({
+        projectId,
+        scenarioId,
+        isAutomated,
+      });
+      expect(updateMock).toHaveBeenCalledWith(scenarioId, projectId, {
+        isAutomated,
+      });
+    },
+  );
 
   it("preserves omitted metadata and clears only a supplied field", async () => {
     await expect(
