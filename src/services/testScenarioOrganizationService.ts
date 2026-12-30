@@ -347,8 +347,9 @@ export const testScenarioOrganizationService = {
   async listSuiteOptions(
     projectId: string,
   ): Promise<Pick<TestSuite, "id" | "name">[]> {
-    await requireProject(projectId);
-    return await testScenarioModel.listSuiteOptions(projectId);
+    const options = await testScenarioModel.listSuiteOptions(projectId);
+    if (options === null) throw notFound();
+    return options;
   },
 
   async listSuites(projectId: string) {

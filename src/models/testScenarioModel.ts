@@ -929,12 +929,18 @@ export const testScenarioModel = {
 
   async listSuiteOptions(
     projectId: string,
-  ): Promise<Pick<TestSuite, "id" | "name">[]> {
-    return await dbClient.testSuite.findMany({
-      where: { projectId },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      select: { id: true, name: true },
-    });
+  ): Promise<Pick<TestSuite, "id" | "name">[] | null> {
+    return dbClient.$transaction(
+      async (transaction) => {
+        if (!(await projectModel.exists(projectId, transaction))) return null;
+        return transaction.testSuite.findMany({
+          where: { projectId },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+          select: { id: true, name: true },
+        });
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   },
 
   async suiteBelongsToProject(

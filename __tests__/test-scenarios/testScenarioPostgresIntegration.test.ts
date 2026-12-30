@@ -726,6 +726,44 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     }
   });
 
+  it("keeps the suite options snapshot when the project is deleted after lookup", async () => {
+    const app = express();
+    app.use("/api", organizationRouter);
+    const token = jwtService.generateAccessToken({
+      userId,
+      email: `${userId}@example.test`,
+    });
+    const project = await dbClient.project.create({
+      data: { name: randomUUID(), ownerId: userId },
+    });
+    const read = () =>
+      request(app)
+        .get("/api/v2/test-suites/options")
+        .set("Authorization", `Bearer ${token}`)
+        .query({ projectId: project.id });
+    const exists = projectModel.exists;
+    const lookup = jest.spyOn(projectModel, "exists");
+    try {
+      await read().expect(200, []);
+      const suite = await organization.createSuite({
+        projectId: project.id,
+        name: "Before deletion",
+      });
+      lookup.mockImplementationOnce(async (id, tx) => {
+        const found = await exists(id, tx);
+        // Commit on another connection before the suite query runs.
+        await projectModel.deleteWithCascade(project.id);
+        return found;
+      });
+
+      await read().expect(200, [{ id: suite.id, name: suite.name }]);
+      await read().expect(404);
+    } finally {
+      lookup.mockRestore();
+      await dbClient.project.deleteMany({ where: { id: project.id } });
+    }
+  });
+
   it("filters coverage and author counts by creation day in UTC, including both calendar boundaries", async () => {
     const app = express();
     app.use("/api", scenarioRouter);
