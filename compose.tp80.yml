@@ -1,0 +1,16 @@
+services:
+  postgres:
+    container_name: tp80-postgres
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:55880:5432"
+    environment:
+      POSTGRES_DB: tp80
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes: !override
+      - tp80_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tp80"]
+      interval: 1s
+volumes:
+  tp80_data:

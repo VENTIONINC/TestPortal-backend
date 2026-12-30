@@ -73,6 +73,7 @@ const core = new Set([
   "testportal-get-spec-by-id",
 ]);
 const tms = new Set([
+  "testportal-code",
   "testportal-list-test-scenario-spec-links",
   "testportal-add-test-scenario-spec-link",
   "testportal-remove-test-scenario-spec-link",

@@ -1,0 +1,110 @@
+[
+  {
+    "prompt": 0,
+    "mode": "direct",
+    "directReads": 17,
+    "programs": 0,
+    "reads": 0,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 0,
+    "mode": "agent",
+    "directReads": 0,
+    "programs": 3,
+    "reads": 18,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 0,
+    "mode": "server",
+    "directReads": 0,
+    "programs": 3,
+    "reads": 18,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 0,
+    "mode": "agent",
+    "directReads": 0,
+    "programs": 3,
+    "reads": 18,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 0,
+    "mode": "server",
+    "directReads": 0,
+    "programs": 4,
+    "reads": 19,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 0,
+    "mode": "direct",
+    "directReads": 17,
+    "programs": 0,
+    "reads": 0,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 1,
+    "mode": "agent",
+    "directReads": 0,
+    "programs": 3,
+    "reads": 18,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 1,
+    "mode": "server",
+    "directReads": 0,
+    "programs": 4,
+    "reads": 19,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 1,
+    "mode": "direct",
+    "directReads": 17,
+    "programs": 0,
+    "reads": 0,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 1,
+    "mode": "server",
+    "directReads": 0,
+    "programs": 3,
+    "reads": 20,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 1,
+    "mode": "direct",
+    "directReads": 17,
+    "programs": 0,
+    "reads": 0,
+    "pathVerified": true,
+    "success": true
+  },
+  {
+    "prompt": 1,
+    "mode": "agent",
+    "directReads": 0,
+    "programs": 3,
+    "reads": 18,
+    "pathVerified": true,
+    "success": true
+  }
+]

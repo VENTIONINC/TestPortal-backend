@@ -3,6 +3,7 @@
 
 import type { MCPToolSchema } from "@/types";
 import { actionAreas } from "@/mcp/actionMetadata";
+import { codeAction } from "@/mcp/codeMode";
 import { statusCheck } from "@/mcp/tools/status-check";
 import { currentTime } from "@/mcp/tools/current-time";
 import { getAvailableProjects } from "@/mcp/tools/projects";
@@ -116,6 +117,14 @@ export const createActionCatalog = (
     ...createScenarioTagTools(userId),
   ];
   const catalog = indexActions(tools);
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.TP80_CODE === "1" &&
+    process.env.DATABASE_URL ===
+      "postgresql://postgres:postgres@127.0.0.1:55880/tp80"
+  ) {
+    catalog.set("testportal-code", codeAction(catalog));
+  }
   for (const id of catalog.keys()) actionAreas(id);
   return catalog;
 };

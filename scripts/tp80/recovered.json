@@ -1,0 +1,44 @@
+[
+  {
+    "mode": "agent",
+    "input_tokens": 126084,
+    "output_tokens": 613,
+    "mcp_calls": 21,
+    "elapsed_ms": 21890
+  },
+  {
+    "mode": "server",
+    "input_tokens": 240675,
+    "output_tokens": 1172,
+    "mcp_calls": 8,
+    "elapsed_ms": 34930
+  },
+  {
+    "mode": "direct",
+    "input_tokens": 583020,
+    "output_tokens": 1793,
+    "mcp_calls": 20,
+    "elapsed_ms": 69263
+  },
+  {
+    "mode": "server",
+    "input_tokens": 126347,
+    "output_tokens": 782,
+    "mcp_calls": 7,
+    "elapsed_ms": 23960
+  },
+  {
+    "mode": "direct",
+    "input_tokens": 581991,
+    "output_tokens": 1694,
+    "mcp_calls": 20,
+    "elapsed_ms": 58535
+  },
+  {
+    "mode": "agent",
+    "input_tokens": 124524,
+    "output_tokens": 642,
+    "mcp_calls": 21,
+    "elapsed_ms": 23293
+  }
+]
