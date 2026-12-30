@@ -75,9 +75,7 @@ export async function compareSessions({
       const instruction = {
         direct: "Call execute once per scenario.",
         server:
-          "Submit one async JS body as source and a params object. Loop sequentially with await execute('" +
-          update +
-          "',{projectId,scenarioId,title,priority}), return only the number updated.",
+          "Submit an async function body as source and a params object. Call await testportal.scenarios.updateMany({projectId,edits}), each edit contains scenarioId, title, priority, expectedRevision:1. Return the updated count.",
         batch:
           "Submit a single edits array with expectedRevision 1 on each edit.",
       }[mode];

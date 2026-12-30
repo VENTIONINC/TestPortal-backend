@@ -24,7 +24,7 @@ const { createActionCatalog } = await import(
 );
 
 const { registerActionTools } = await import("../../dist/src/mcp/server.js");
-const { runProgram } = await import("../../dist/src/mcp/codeMode.js");
+const { codeAction } = await import("../../dist/src/mcp/codeMode.js");
 const { TestScenarioConflictError } = await import(
   "../../dist/src/types/testScenarios.js"
 );
@@ -59,7 +59,7 @@ const argsFor = (scenarioId, index) => ({
   title: "Reviewed " + (index + 1),
   priority: index % 2 ? "high" : "low",
 });
-// Only this in-memory server receives a write capability. The optional session adapter accepts programs on loopback.
+// The benchmark narrows the session catalog to exact fixture edits. The optional session adapter accepts programs on loopback.
 let approved = new Map();
 let dispatched = 0;
 const original = catalog.get(update);
@@ -69,7 +69,9 @@ const restricted = new Map([
     [
       ...original.slice(0, 3),
       async (args) => {
-        assert.deepEqual(args, approved.get(args.scenarioId));
+        const { expectedRevision, ...edit } = args;
+        if (expectedRevision !== undefined) assert.equal(expectedRevision, 1);
+        assert.deepEqual(edit, approved.get(args.scenarioId));
         approved.delete(args.scenarioId);
         dispatched++;
         return original[3](args);
@@ -92,27 +94,9 @@ const reviewedPatch = ({ scenarioId, title, priority }) => ({
   expectedRevision: 1,
 });
 const loop =
-  "const keys=[]; for (const edit of params.edits) keys.push((await execute(params.action,edit)).id); return keys";
-catalog.set(code, [
-  code,
-  "Fixture only",
-  z.object({ source: z.string(), params: z.record(z.unknown()) }).strict(),
-  async ({ source, params }) => {
-    try {
-      return reply(
-        JSON.parse(
-          await runProgram(
-            { source, params },
-            restricted,
-            new Set(restricted.keys()),
-          ),
-        ),
-      );
-    } catch (error) {
-      return { ...reply(error.message), isError: true };
-    }
-  },
-]);
+  "const keys=[]; for (const edit of params.edits) keys.push((await testportal.scenarios.update(edit)).id); return keys";
+// Keep model-generated benchmark programs confined to the synthetic edits.
+catalog.set(code, codeAction(restricted));
 const patch = z
   .object({
     scenarioId: z.string().uuid(),
@@ -169,17 +153,17 @@ catalog.set(batch, [
     return reply(statuses);
   },
 ]);
-restricted.set(batch, catalog.get(batch));
+
 const derive = `
  const edits=[]
  for(let page=1;page<=params.pages;page++){
- const {scenarios}=await execute(params.list,{projectId:params.projectId,suiteId:params.suiteId,page,limit:params.limit})
+ const {scenarios}=await testportal.suites.listScenarios({projectId:params.projectId,suiteId:params.suiteId,page,limit:params.limit})
  for(const row of scenarios){
  const n=Number(row.scenarioKey.split("-")[1])-300
  edits.push({scenarioId:row.id,title:"Reviewed "+n,priority:n%2?"low":"high",expectedRevision:1})
  }
  }
- return await execute(params.batch,{projectId:params.projectId,edits})
+ return await testportal.scenarios.updateMany({projectId:params.projectId,edits})
 `;
 const server = new McpServer({ name: "tp80-write", version: "1" });
 registerActionTools(server, actorId, catalog);
@@ -229,7 +213,7 @@ async function measure(n, mode) {
   } else if (mode === "server") {
     const response = await call(code, {
       source: loop,
-      params: { edits, action: update },
+      params: { edits },
     });
     assert.ok(!response.isError, response.content[0].text.slice(0, 100));
     assert.equal(dispatched, n);
@@ -239,15 +223,14 @@ async function measure(n, mode) {
       params: {
         projectId,
         suiteId: key(24),
-        list,
-        batch,
+
         pages: Math.ceil(n / 25),
         limit: Math.min(n, 25),
       },
     });
     assert.ok(!response.isError, response.content[0].text.slice(0, 140));
     assert.deepEqual(
-      JSON.parse(response.content[0].text),
+      JSON.parse(response.content[0].text).results.map((row) => row.status),
       Array(n).fill("updated"),
     );
   } else if (mode === "batch") {
@@ -282,22 +265,6 @@ async function measure(n, mode) {
 }
 try {
   await seed(database);
-  const localOnly = await runProgram(
-    { source: "return 1", params: {} },
-    catalog,
-  );
-  assert.equal(localOnly, "1");
-  await assert.rejects(
-    runProgram(
-      {
-        source: loop,
-        params: { action: update, edits: [argsFor(targets[0], 0)] },
-      },
-      catalog,
-    ),
-    /Forbidden action/,
-  );
-
   const template = await db.testScenario.findUniqueOrThrow({
     where: { id: key(101) },
   });
@@ -384,10 +351,10 @@ try {
     approve();
     const tooMany = await call(code, {
       source: loop,
-      params: { edits, action: update },
+      params: { edits },
     });
     assert.ok(tooMany.isError);
-    assert.match(tooMany.content[0].text, /Read limit/);
+    assert.match(tooMany.content[0].text, /Action limit/);
     const committed = async () =>
       (await snapshot()).filter((s) => s.revision > 1).length;
     const limit = await committed();
@@ -397,7 +364,6 @@ try {
     const partial = await call(code, {
       source: loop,
       params: {
-        action: update,
         edits: [
           ...edits.slice(0, 5),
           { ...edits[5], scenarioId: key(999) },
@@ -412,7 +378,7 @@ try {
     const edit = edits[0];
     const validProgram = await call(code, { source: "return 7", params: {} });
     assert.equal(validProgram.content[0].text, "7");
-    assert.ok((await call(update, { ...edit, expectedRevision: 1 })).isError);
+    assert.ok((await call(update, { ...edit, expectedRevision: 2 })).isError);
     assert.ok(
       !(await call(update, { ...edit, title: "Another editor" })).isError,
     );

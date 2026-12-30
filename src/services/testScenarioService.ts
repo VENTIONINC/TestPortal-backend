@@ -765,10 +765,10 @@ export const testScenarioService = {
     ].filter((value) => value !== undefined).length;
     if (
       (editorCount > 0 &&
-        (editorCount !== 3 ||
-          !Number.isInteger(params.expectedRevision) ||
-          (params.expectedRevision ?? 0) < 1)) ||
-      (editorCount === 0 && params.expectedRevision !== undefined)
+        (editorCount !== 3 || params.expectedRevision === undefined)) ||
+      (params.expectedRevision !== undefined &&
+        (!Number.isInteger(params.expectedRevision) ||
+          params.expectedRevision < 1))
     )
       throw new TestScenarioValidationError(
         "Editor saves require all collections and a positive expectedRevision",

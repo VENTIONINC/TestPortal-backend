@@ -5,7 +5,7 @@ import { getQuickJS } from "quickjs-emscripten";
 
 process.once("message", async (message: string) => {
   try {
-    const { source, params } = JSON.parse(message);
+    const { source, params, methods } = JSON.parse(message);
     const vm = (await getQuickJS()).newContext();
     vm.runtime.setMemoryLimit(32 * 1024 * 1024);
     vm.runtime.setMaxStackSize(512 * 1024);
@@ -34,11 +34,30 @@ process.once("message", async (message: string) => {
     });
     vm.setProp(vm.global, "read", bridge);
     bridge.dispose();
-    const program = `(async (params, execute) => {
-      ${source}
-    })(JSON.parse(${JSON.stringify(JSON.stringify(params))}),
-      async (actionId,args)=>JSON.parse(await read(JSON.stringify({actionId,arguments:args}))))
-      .then(value=>JSON.stringify(value))`;
+    const program = `((bridge, methods, body) => {
+        delete globalThis.read;
+        const sdk = Object.create(null);
+        for (const method of methods) {
+          const [group, name] = method.split(".");
+          sdk[group] ??= Object.create(null);
+          sdk[group][name] = async (args) => {
+            const result = JSON.parse(await bridge(JSON.stringify({method,args})));
+            const first = result.content[0];
+            if (result.isError) {
+              const error = new Error(first?.text || "SDK method failed: " + method);
+              error.result = result;
+              throw error;
+            }
+            if (result.structuredContent !== undefined) return result.structuredContent;
+            if (result.content.length !== 1 || first.type !== "text") return result;
+            try { return JSON.parse(first.text); } catch { return first.text; }
+          };
+        }
+        for(const group of Object.values(sdk)) Object.freeze(group);
+        return body(JSON.parse(${JSON.stringify(JSON.stringify(params))}),Object.freeze(sdk));
+      })(read,${JSON.stringify(methods)},async (params,testportal) => {
+          ${source}
+      }).then(value=>JSON.stringify(value))`;
     const promise = vm.unwrapResult(vm.evalCode(program));
     const result = vm.resolvePromise(promise);
     pump();

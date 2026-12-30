@@ -51,7 +51,7 @@ const instructions = {
   direct:
     "Make every read individually through MCP Execute. Do not use any code tool.",
   server:
-    "Find testportal-code and use it via Execute for your JavaScript. Use sequential await execute(actionId,args) returning decoded JSON.",
+    "Discover testportal-get-sdk-contract, execute it, then use testportal-code via Execute for your JavaScript. Use await testportal.suites.listScenarios(args), testportal.manualRuns.listForScenario(args) and testportal.manualRuns.get(args) sequentially. Methods return decoded JSON.",
 };
 async function session(mode, index) {
   process.env.TP80_CODE = mode === "server" ? "1" : "0";
@@ -87,12 +87,14 @@ async function session(mode, index) {
       "Execute an action",
       {
         actionId:
-          mode === "server" ? z.literal("testportal-code") : z.enum(ids),
+          mode === "server"
+            ? z.enum(["testportal-code", "testportal-get-sdk-contract"])
+            : z.enum(ids),
         arguments: z.record(z.unknown()),
       },
       { readOnlyHint: true, openWorldHint: false },
       async (a) => {
-        if (a.actionId !== "testportal-code") evidence.directReads++;
+        if (ids.includes(a.actionId)) evidence.directReads++;
         const result = await forward("testportal-execute-action", a);
         if (a.actionId === "testportal-code" && !result.isError)
           evidence.programs++;

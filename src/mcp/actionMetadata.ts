@@ -74,6 +74,7 @@ const core = new Set([
 ]);
 const tms = new Set([
   "testportal-code",
+  "testportal-get-sdk-contract",
   "testportal-list-test-scenario-spec-links",
   "testportal-add-test-scenario-spec-link",
   "testportal-remove-test-scenario-spec-link",
@@ -140,6 +141,10 @@ const mutation =
 const destructive = /testportal-(?:delete-|remove-manual-test-run-scenarios$)/;
 
 const responseSummary = (id: string): string => {
+  if (id === "testportal-get-sdk-contract")
+    return "Lists SDK methods and their argument schemas.";
+  if (id === "testportal-code")
+    return "Returns the JSON value returned by the program.";
   if (id === "testportal-list-manual-test-run-scenarios")
     return "Returns paged scenario snapshots, contextual tagCounts and whole-run progress.";
   if (
@@ -256,6 +261,10 @@ export const describeAction = ([
 ]: ActionTool): ActionDefinition => {
   const areas = actionAreas(actionId);
   const constraints: string[] = [];
+  if (actionId === "testportal-code")
+    constraints.push(
+      "Use sequential calls. Up to 100 actions in 10 seconds. Completed writes persist after errors.",
+    );
   if (
     /testportal-update-(?:test-scenario|test-scenario-step|manual-test-run-step|manual-run-environment-profile)$/.test(
       actionId,
@@ -293,19 +302,24 @@ export const describeAction = ([
       "Records manual execution; browser and API tests run on the client.",
     );
   const effects =
-    actionId === "testportal-add-test-scenario-spec-link"
-      ? [
-          "Creates one scenario–Spec association without creating either record.",
-        ]
-      : actionId === "testportal-remove-test-scenario-spec-link"
+    actionId === "testportal-code"
+      ? ["Reads data and can create and modify scenarios as the caller."]
+      : actionId === "testportal-add-test-scenario-spec-link"
         ? [
-            "Removes one association; Specs, execution evidence and other links are preserved.",
+            "Creates one scenario–Spec association without creating either record.",
           ]
-        : actionId === "testportal-update-assumption"
-          ? ["Changes an assumption; setting isConfirmed to false deletes it."]
-          : mutation.test(actionId)
-            ? [destructive.test(actionId) ? "Deletes data." : "Changes data."]
-            : ["Reads data without mutation."];
+        : actionId === "testportal-remove-test-scenario-spec-link"
+          ? [
+              "Removes one association; Specs, execution evidence and other links are preserved.",
+            ]
+          : actionId === "testportal-update-assumption"
+            ? [
+                "Changes an assumption; setting isConfirmed to false deletes it.",
+              ]
+            : mutation.test(actionId)
+              ? [destructive.test(actionId) ? "Deletes data." : "Changes data."]
+              : ["Reads data without mutation."];
+
   return {
     actionId,
     areas,

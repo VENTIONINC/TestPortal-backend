@@ -213,6 +213,12 @@ export const updateTestScenarioSchema = z
   .object({
     scenarioId: uuid().describe("The UUID of the Test Scenario"),
     projectId: uuid().describe("The UUID of the project"),
+    expectedRevision: z
+      .number()
+      .int()
+      .positive()
+      .optional()
+      .describe("Reject a stale edit if the scenario revision has changed."),
     title: z.string().trim().min(1).optional(),
     tags: z.array(scenarioTagSelectorSchema).optional(),
     details: z.string().trim().min(1).nullable().optional(),
@@ -225,7 +231,10 @@ export const updateTestScenarioSchema = z
   .refine(
     (value) =>
       Object.keys(value).some(
-        (key) => key !== "scenarioId" && key !== "projectId",
+        (key) =>
+          key !== "scenarioId" &&
+          key !== "projectId" &&
+          key !== "expectedRevision",
       ),
     {
       message: "At least one editable field is required",

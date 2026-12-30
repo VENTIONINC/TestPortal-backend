@@ -11,6 +11,34 @@
     "n": 10,
     "calls": 1,
     "bytes": 450,
+    "elapsedMs": 154
+  },
+  {
+    "mode": "batch",
+    "n": 10,
+    "calls": 1,
+    "bytes": 160,
+    "elapsedMs": 98
+  },
+  {
+    "mode": "tag",
+    "n": 10,
+    "calls": 1,
+    "bytes": 196,
+    "elapsedMs": 4
+  },
+  {
+    "mode": "compose",
+    "n": 10,
+    "calls": 1,
+    "bytes": 1042,
+    "elapsedMs": 148
+  },
+  {
+    "mode": "server",
+    "n": 10,
+    "calls": 1,
+    "bytes": 450,
     "elapsedMs": 141
   },
   {
@@ -18,35 +46,7 @@
     "n": 10,
     "calls": 1,
     "bytes": 160,
-    "elapsedMs": 99
-  },
-  {
-    "mode": "tag",
-    "n": 10,
-    "calls": 1,
-    "bytes": 196,
-    "elapsedMs": 4
-  },
-  {
-    "mode": "compose",
-    "n": 10,
-    "calls": 1,
-    "bytes": 160,
-    "elapsedMs": 157
-  },
-  {
-    "mode": "server",
-    "n": 10,
-    "calls": 1,
-    "bytes": 450,
-    "elapsedMs": 153
-  },
-  {
-    "mode": "batch",
-    "n": 10,
-    "calls": 1,
-    "bytes": 160,
-    "elapsedMs": 100
+    "elapsedMs": 98
   },
   {
     "mode": "tag",
@@ -59,22 +59,22 @@
     "mode": "compose",
     "n": 10,
     "calls": 1,
-    "bytes": 160,
-    "elapsedMs": 155
+    "bytes": 1042,
+    "elapsedMs": 154
   },
   {
     "mode": "direct",
     "n": 10,
     "calls": 10,
     "bytes": 12352,
-    "elapsedMs": 117
+    "elapsedMs": 96
   },
   {
     "mode": "batch",
     "n": 10,
     "calls": 1,
     "bytes": 160,
-    "elapsedMs": 97
+    "elapsedMs": 94
   },
   {
     "mode": "tag",
@@ -87,126 +87,126 @@
     "mode": "compose",
     "n": 10,
     "calls": 1,
-    "bytes": 160,
-    "elapsedMs": 152
-  },
-  {
-    "mode": "direct",
-    "n": 10,
-    "calls": 10,
-    "bytes": 12352,
-    "elapsedMs": 100
-  },
-  {
-    "mode": "server",
-    "n": 10,
-    "calls": 1,
-    "bytes": 450,
+    "bytes": 1042,
     "elapsedMs": 146
   },
   {
     "mode": "direct",
-    "n": 100,
-    "calls": 100,
-    "bytes": 123684,
-    "elapsedMs": 931
+    "n": 10,
+    "calls": 10,
+    "bytes": 12352,
+    "elapsedMs": 92
   },
   {
     "mode": "server",
-    "n": 100,
+    "n": 10,
     "calls": 1,
-    "bytes": 4140,
-    "elapsedMs": 1040
-  },
-  {
-    "mode": "batch",
-    "n": 100,
-    "calls": 1,
-    "bytes": 1240,
-    "elapsedMs": 1086
-  },
-  {
-    "mode": "tag",
-    "n": 100,
-    "calls": 1,
-    "bytes": 197,
-    "elapsedMs": 4
-  },
-  {
-    "mode": "compose",
-    "n": 100,
-    "calls": 1,
-    "bytes": 1240,
-    "elapsedMs": 1057
-  },
-  {
-    "mode": "server",
-    "n": 100,
-    "calls": 1,
-    "bytes": 4140,
-    "elapsedMs": 1035
-  },
-  {
-    "mode": "batch",
-    "n": 100,
-    "calls": 1,
-    "bytes": 1240,
-    "elapsedMs": 1054
-  },
-  {
-    "mode": "tag",
-    "n": 100,
-    "calls": 1,
-    "bytes": 197,
-    "elapsedMs": 4
-  },
-  {
-    "mode": "compose",
-    "n": 100,
-    "calls": 1,
-    "bytes": 1240,
-    "elapsedMs": 1024
+    "bytes": 450,
+    "elapsedMs": 135
   },
   {
     "mode": "direct",
     "n": 100,
     "calls": 100,
     "bytes": 123684,
-    "elapsedMs": 931
-  },
-  {
-    "mode": "batch",
-    "n": 100,
-    "calls": 1,
-    "bytes": 1240,
-    "elapsedMs": 1015
-  },
-  {
-    "mode": "tag",
-    "n": 100,
-    "calls": 1,
-    "bytes": 197,
-    "elapsedMs": 4
-  },
-  {
-    "mode": "compose",
-    "n": 100,
-    "calls": 1,
-    "bytes": 1240,
-    "elapsedMs": 1025
-  },
-  {
-    "mode": "direct",
-    "n": 100,
-    "calls": 100,
-    "bytes": 123684,
-    "elapsedMs": 924
+    "elapsedMs": 916
   },
   {
     "mode": "server",
     "n": 100,
     "calls": 1,
     "bytes": 4140,
-    "elapsedMs": 1069
+    "elapsedMs": 983
+  },
+  {
+    "mode": "batch",
+    "n": 100,
+    "calls": 1,
+    "bytes": 1240,
+    "elapsedMs": 945
+  },
+  {
+    "mode": "tag",
+    "n": 100,
+    "calls": 1,
+    "bytes": 197,
+    "elapsedMs": 3
+  },
+  {
+    "mode": "compose",
+    "n": 100,
+    "calls": 1,
+    "bytes": 9683,
+    "elapsedMs": 1023
+  },
+  {
+    "mode": "server",
+    "n": 100,
+    "calls": 1,
+    "bytes": 4140,
+    "elapsedMs": 962
+  },
+  {
+    "mode": "batch",
+    "n": 100,
+    "calls": 1,
+    "bytes": 1240,
+    "elapsedMs": 939
+  },
+  {
+    "mode": "tag",
+    "n": 100,
+    "calls": 1,
+    "bytes": 197,
+    "elapsedMs": 3
+  },
+  {
+    "mode": "compose",
+    "n": 100,
+    "calls": 1,
+    "bytes": 9683,
+    "elapsedMs": 960
+  },
+  {
+    "mode": "direct",
+    "n": 100,
+    "calls": 100,
+    "bytes": 123684,
+    "elapsedMs": 898
+  },
+  {
+    "mode": "batch",
+    "n": 100,
+    "calls": 1,
+    "bytes": 1240,
+    "elapsedMs": 908
+  },
+  {
+    "mode": "tag",
+    "n": 100,
+    "calls": 1,
+    "bytes": 197,
+    "elapsedMs": 3
+  },
+  {
+    "mode": "compose",
+    "n": 100,
+    "calls": 1,
+    "bytes": 9683,
+    "elapsedMs": 917
+  },
+  {
+    "mode": "direct",
+    "n": 100,
+    "calls": 100,
+    "bytes": 123684,
+    "elapsedMs": 896
+  },
+  {
+    "mode": "server",
+    "n": 100,
+    "calls": 1,
+    "bytes": 4140,
+    "elapsedMs": 964
   }
 ]

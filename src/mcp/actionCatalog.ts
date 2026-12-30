@@ -3,6 +3,7 @@
 
 import type { MCPToolSchema } from "@/types";
 import { actionAreas } from "@/mcp/actionMetadata";
+import { sdkContract } from "@/mcp/codeSdk";
 import { codeAction } from "@/mcp/codeMode";
 import { statusCheck } from "@/mcp/tools/status-check";
 import { currentTime } from "@/mcp/tools/current-time";
@@ -123,6 +124,7 @@ export const createActionCatalog = (
     process.env.DATABASE_URL ===
       "postgresql://postgres:postgres@127.0.0.1:55880/tp80"
   ) {
+    catalog.set("testportal-get-sdk-contract", sdkContract(catalog));
     catalog.set("testportal-code", codeAction(catalog));
   }
   for (const id of catalog.keys()) actionAreas(id);

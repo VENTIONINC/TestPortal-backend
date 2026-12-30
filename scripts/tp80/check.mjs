@@ -17,8 +17,6 @@ const { executeAction } = await import("../../dist/src/mcp/actionExecution.js");
 const { findAction } = await import("../../dist/src/mcp/actionDiscovery.js");
 const code = "testportal-code";
 const suite = "testportal-list-test-suite-scenarios";
-const history = "testportal-list-test-scenario-manual-runs";
-const detail = "testportal-get-manual-test-run";
 const args = { projectId: key(11), suiteId: key(21), page: 1, limit: 5 };
 const call = (actionId, input) =>
   executeAction(cat, { actionId, arguments: input });
@@ -40,13 +38,13 @@ const program = (source, params = {}) => call(code, { source, params });
 const dependent = await program(
   `
 const {projectId}=params.args
-const page=await execute(params.suite,params.args)
+const page=await testportal.suites.listScenarios(params.args)
 const scenarioId=page.scenarios[0].id
-const history=await execute(params.history,{projectId,scenarioId})
-const run=await execute(params.detail,{projectId,runId:history.runs[0].id})
+const history=await testportal.manualRuns.listForScenario({projectId,scenarioId})
+const run=await testportal.manualRuns.get({projectId,runId:history.runs[0].id})
 return run.scenarios.find(s=>s.sourceScenarioId===scenarioId).result
 `,
-  { suite, args, history, detail },
+  { args },
 );
 assert.equal(json(dependent), "passed");
 console.log("dependent reads passed");
@@ -61,14 +59,13 @@ mock.set(suite, [
     return { content: [{ type: "text", text: payload }] };
   },
 ]);
-const read = "await execute(params.suite,params.args)";
-const run = async (source) =>
-  runProgram({ source, params: { suite, args } }, mock);
+const read = "await testportal.suites.listScenarios(params.args)";
+const run = async (source) => runProgram({ source, params: { args } }, mock);
 await assert.rejects(run(" ".repeat(65537)), /Input limit/);
 await assert.rejects(run('return "x".repeat(65536)'), /Output limit/);
 await assert.rejects(
   run("for(let i=0;i<101;i++) " + read + ";return 0"),
-  /Read limit/,
+  /Action limit/,
 );
 assert.equal(calls, 100);
 payload = JSON.stringify("a".repeat(4194304));
@@ -87,24 +84,46 @@ assert.equal(json(await program("return 42")), 42);
 console.log("limits passed");
 const both = [args, { ...args, projectId: key(12), suiteId: key(22) }];
 const pair = await program(
-  "const results=[];for(const a of params.both) results.push(await execute(params.suite,a));return results",
-  { suite, both },
+  "const results=[];for(const a of params.both) results.push(await testportal.suites.listScenarios(a));return results",
+  { both },
 );
 assert.deepEqual(
   json(pair),
   await Promise.all(both.map(async (a) => json(await call(suite, a)))),
 );
-for (const actionId of [code, "testportal-delete-test-suite", suite]) {
-  const bad = await program(
-    'return await execute(params.actionId,{projectId:"bad"})',
-    { actionId },
-  );
-  assert.ok(bad.isError);
-  assert.match(
-    bad.content[0].text,
-    actionId === suite ? /Read failed/ : /Forbidden action/,
-  );
-}
+const shape = await call("testportal-get-sdk-contract", {
+  namespace: "scenarios",
+});
+assert.ok(!shape.isError, shape.content[0].text.slice(0, 200));
+assert.ok(
+  json(shape).methods.some((m) => m.name === "testportal.scenarios.updateMany"),
+);
+const bad = { projectId: "bad" };
+const direct = await call(suite, bad);
+assert.ok(direct.isError);
+const caught = await program(
+  "try { await testportal.suites.listScenarios(params.bad) } catch(error) { return error.result }",
+  { bad },
+);
+assert.deepEqual(json(json(caught)), {
+  ...json(direct),
+  actionId: "suites.listScenarios",
+});
+assert.ok(
+  (
+    await program("return await testportal.suites.listScenarios(params.bad)", {
+      bad,
+    })
+  ).isError,
+);
+assert.deepEqual(
+  json(
+    await program(
+      "return [typeof execute,typeof read,typeof testportal.execute,typeof testportal.code,typeof testportal.scenarios.delete]",
+    ),
+  ),
+  Array(5).fill("undefined"),
+);
 assert.deepEqual(
   json(
     await program(
