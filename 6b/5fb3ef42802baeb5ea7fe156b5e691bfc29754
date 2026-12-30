@@ -1,0 +1,69 @@
+src/app.ts
+  s_51ffed9de89f98::t_6d3a902ae134eb 1-3
+  s_51ffed9de89f98::t_58b62652b3704d 8-13,50-54,58-60,66-73
+  s_51ffed9de89f98::t_3b767534eedcb5 7,14-49,61-65,74
+  s_51ffed9de89f98::t_acce17520f9fa0 4-6,55-57
+index.ts
+  s_51ffed9de89f98::t_3b767534eedcb5 1,3,5,8,12
+  s_51ffed9de89f98::t_0d6dc5022f2714 9-11
+__tests__/test-scenarios/testScenarioSnapshotPostgresIntegration.test.ts
+  s_51ffed9de89f98::t_c949421342083b 14,53-54,56,133-134,182,192,200
+  s_51ffed9de89f98::t_fa6bbd561a5ee5 55,57-60,136-138,183-191,193-199
+  s_51ffed9de89f98::t_71110cf478dab5 237,241
+  s_51ffed9de89f98::t_8d6dd8b1612379 202-204,206-209,211-214,216,218-222,224,226,228-233,235-236,238-240,243,246-247
+  s_51ffed9de89f98::t_3b767534eedcb5 210
+  s_51ffed9de89f98::t_c88eb4b44bf453 5-7,201,215,217,223,225,234,242,244-245,248
+  s_51ffed9de89f98::t_59c76b845c512f 135,205,227
+docs/retrieval-export.md
+  s_51ffed9de89f98::t_f3dc322f23a0cc 1-2,27-29,40-52
+  s_51ffed9de89f98::t_59c76b845c512f 35
+  s_51ffed9de89f98::t_58b62652b3704d 3-26,30-34,36-39
+README.md
+  s_51ffed9de89f98::t_1884ff90728dd8 164-170
+src/models/testScenarioSnapshotModel.ts
+  s_51ffed9de89f98::t_006c398a5bc862 103-110
+  s_51ffed9de89f98::t_c949421342083b 19
+__tests__/routes/retrievalHttps.test.ts
+  s_51ffed9de89f98::t_a4421124ab070b 1-3
+  s_51ffed9de89f98::t_1884ff90728dd8 11,74-90
+  s_51ffed9de89f98::t_5ac46db15ab87e 4-10,12-14,17-43,48,54-65,73,91,103-106,129,134-136,140,151,160,162-164
+  s_51ffed9de89f98::t_58b62652b3704d 15-16,44-45,47,49-53,93-102,107-128,130-133,141-150,152-159,161
+  s_51ffed9de89f98::t_59c76b845c512f 46,137-139
+  s_51ffed9de89f98::t_bc8066f0a96cd1 66-72,92
+src/routes/retrieval.ts
+  s_51ffed9de89f98::t_006c398a5bc862 1-3,13,21,25-27,36-41,43,48-49,51,73-74
+  s_51ffed9de89f98::t_58b62652b3704d 15,17-18
+  s_51ffed9de89f98::t_15b59522ce325e 29,66-68
+  s_51ffed9de89f98::t_3b767534eedcb5 14,19-20,24
+  s_51ffed9de89f98::t_8d6dd8b1612379 5-12,22-23,28,30-35,42,44-47,50,52-62,70-72
+  s_51ffed9de89f98::t_05db1de3c66c48 63-65,69
+  s_51ffed9de89f98::t_4750452e16a0af 4,16
+src/lib/scenarioSnapshot.ts
+  s_51ffed9de89f98::t_fa6bbd561a5ee5 8-22,24
+  s_51ffed9de89f98::t_c949421342083b 1-7,23,25
+__tests__/test-scenarios/scenarioSearchPostgresIntegration.test.ts
+  s_51ffed9de89f98::t_f9555cf7b848db 96-100,112,115,120-124
+src/lib/scenarioSearchClient.ts
+  s_51ffed9de89f98::t_217508b5d2054b 65-69
+  s_51ffed9de89f98::t_e5f84d6cfe4e92 4,61-64
+scripts/export-scenario-snapshot.ts
+  s_51ffed9de89f98::t_c949421342083b 12,54
+src/lib/retrievalEnvironment.ts
+  s_51ffed9de89f98::t_a3cf55ba76b203 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b5fb3ef42802baeb5ea7fe156b5e691bfc29754",
+  "prompts": {},
+  "sessions": {
+    "s_51ffed9de89f98": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bd24-e9cf-7683-bd98-d0b579661265",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Ihar Mikailau <ihar.mikailau@ventionteams.com>"
+    }
+  }
+}
