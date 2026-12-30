@@ -7,8 +7,6 @@ import { dbClient } from "@/prisma/client";
 import {
   mapEnvironmentProperties,
   mapHasBeenReopened,
-  mapScenarioEvidence,
-  mapStepEvidence,
 } from "@/lib/manualTestRunResponseMapper";
 import {
   ScenarioTransactionRetryError,
@@ -16,6 +14,10 @@ import {
   lockSuites,
   withScenarioTransaction,
 } from "@/models/testScenarioTransactions";
+import {
+  mapRunScenarios,
+  runScenarioInclude,
+} from "@/models/manualTestRunScenarioModel";
 import { TestScenarioNotFoundError } from "@/types/testScenarios";
 import type {
   CreateManualTestRunParams,
@@ -43,20 +45,7 @@ const detailSelect = {
   intervals: { select: { id: true } },
   executedBy: { select: { id: true, name: true, email: true } },
   completedBy: { select: { id: true, name: true, email: true } },
-  scenarios: {
-    orderBy: { position: "asc" as const },
-    include: {
-      assignee: { select: { id: true, name: true, email: true } },
-      resultBy: { select: { id: true, name: true, email: true } },
-      resultHistory: {
-        orderBy: { id: "desc" as const },
-        include: {
-          resultBy: { select: { id: true, name: true, email: true } },
-        },
-      },
-      steps: { orderBy: { position: "asc" as const } },
-    },
-  },
+  scenarios: { orderBy: { position: "asc" }, include: runScenarioInclude },
 } satisfies Prisma.ManualTestRunSelect;
 
 async function findDetail(
@@ -74,14 +63,7 @@ async function findDetail(
     ...run,
     hasBeenReopened: mapHasBeenReopened(intervals),
     environmentProperties: mapEnvironmentProperties(run.environmentProperties),
-    scenarios: run.scenarios.map((scenario) => ({
-      ...scenario,
-      ...mapScenarioEvidence(scenario),
-      steps: scenario.steps.map((step) => ({
-        ...step,
-        ...mapStepEvidence(step),
-      })),
-    })),
+    scenarios: await mapRunScenarios(client, projectId, run.scenarios),
   };
 }
 

@@ -20,6 +20,14 @@ export function generateMcpToken(userId: string, secret: string): string {
   return `${payload}.${signature}`;
 }
 
+// Metadata for stored credentials, including expired ones. Does not authorize access.
+export function mcpTokenExpiry(token?: string | null): Date | null {
+  const match = token?.match(/^mcp_[^_]+_(\d+)_[a-f0-9]{32}\.[a-f0-9]{64}$/);
+  if (!match) return null;
+  const deadline = new Date(Number(match[1]) + 30 * 24 * 60 * 60 * 1000);
+  return Number.isNaN(deadline.getTime()) ? null : deadline;
+}
+
 /**
  * Validates an MCP token without database lookup
  * Returns user info if valid, null if invalid
@@ -44,10 +52,8 @@ export function validateMcpToken(
 
     if (expectedSig !== signature) return null;
 
-    // Check expiration (30 days)
-    const timestamp = parseInt(timestampStr);
-    const maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days in milliseconds
-    if (Date.now() - timestamp > maxAge) return null;
+    const deadline = mcpTokenExpiry(token);
+    if (!deadline || Date.now() > deadline.getTime()) return null;
 
     // UUID validation pattern
     const uuidPattern =

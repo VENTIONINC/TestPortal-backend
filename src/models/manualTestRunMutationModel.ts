@@ -6,12 +6,20 @@ import { dbClient } from "@/prisma/client";
 import { manualTestRunCreationModel } from "@/models/manualTestRunCreationModel";
 import { randomUUID } from "node:crypto";
 import { lockScenarios } from "@/models/testScenarioTransactions";
+import { manualTestRunScenarioModel } from "@/models/manualTestRunScenarioModel";
 import { TestScenarioNotFoundError } from "@/types/testScenarios";
 import {
   ManualTestRunConflictError,
+  MAX_MANUAL_RUN_SCENARIOS,
+  ManualTestRunRemovalConfirmationError,
   ManualTestRunValidationError,
   type BulkUpdateManualTestRunScenariosParams,
+  type ChangeManualTestRunMembershipParams,
   type ManualTestRunResponse,
+  type ManualTestRunMembershipResponse,
+  type ManualTestRunRemovalConfirmation,
+  type ManualTestRunScenarioResult,
+  type RemovedManualTestRunResults,
   type ReorderManualTestRunScenariosParams,
   type UpdateManualTestRunScenarioAssigneeParams,
   type UpdateManualTestRunScenarioResultParams,
@@ -110,6 +118,23 @@ async function writeScenarioPositions(
   `;
 }
 
+function verifyRemoval(
+  removed: ReadonlyArray<{ result: ManualTestRunScenarioResult }>,
+  confirmation: ManualTestRunRemovalConfirmation,
+): RemovedManualTestRunResults {
+  const counts = { passed: 0, failed: 0, blocked: 0, skipped: 0 };
+  for (const { result } of removed) {
+    if (result !== "untested") counts[result]++;
+  }
+  if (
+    confirmation.confirmResultRemoval !== true &&
+    Object.values(counts).some((count) => count > 0)
+  ) {
+    throw new ManualTestRunRemovalConfirmationError(counts);
+  }
+  return counts;
+}
+
 export const manualTestRunMutationModel = {
   async updateScenarioEvidence(
     params: UpdateManualTestRunScenarioEvidenceParams,
@@ -198,24 +223,62 @@ export const manualTestRunMutationModel = {
 
   async updateDetails(
     params: UpdateManualTestRunDetailsParams,
-  ): Promise<ManualTestRunResponse | null> {
+    confirmation?: ManualTestRunRemovalConfirmation,
+  ): Promise<ManualTestRunMembershipResponse | null> {
+    return await manualTestRunMutationModel.changeMembership(
+      params,
+      "replace",
+      confirmation,
+      params,
+    );
+  },
+
+  async changeMembership(
+    params: ChangeManualTestRunMembershipParams,
+    operation: "add" | "remove" | "replace",
+    confirmation?: ManualTestRunRemovalConfirmation,
+    details?: UpdateManualTestRunDetailsParams,
+  ): Promise<ManualTestRunMembershipResponse | null> {
     return await dbClient.$transaction(async (tx) => {
       if (!(await lockRun(tx, params.projectId, params.runId))) return null;
       const current = await tx.manualTestRunScenario.findMany({
         where: { projectId: params.projectId, manualTestRunId: params.runId },
-        select: { id: true, sourceScenarioId: true },
+        select: { id: true, sourceScenarioId: true, result: true },
         orderBy: [{ position: "asc" }, { id: "asc" }],
       });
       const currentSourceIds = new Set(
         current.map(({ sourceScenarioId }) => sourceScenarioId),
       );
-      const requestedSourceIds = new Set(params.scenarioIds);
-      const retained = current.filter((scenario) =>
-        requestedSourceIds.has(scenario.sourceScenarioId),
-      );
-      const additions = params.scenarioIds.filter(
-        (id) => !currentSourceIds.has(id),
-      );
+      const requestedIds = new Set(params.scenarioIds);
+      const removed = current.filter(({ id, sourceScenarioId }) => {
+        if (operation === "remove") return requestedIds.has(id);
+        return operation === "replace" && !requestedIds.has(sourceScenarioId);
+      });
+      if (operation === "remove" && removed.length !== requestedIds.size) {
+        return null;
+      }
+      const removedIds = new Set(removed.map(({ id }) => id));
+      const retained = current.filter(({ id }) => !removedIds.has(id));
+      const additions =
+        operation === "remove"
+          ? []
+          : params.scenarioIds.filter((id) => !currentSourceIds.has(id));
+      if (retained.length + additions.length === 0) {
+        throw new ManualTestRunValidationError(
+          "A run must keep at least one scenario",
+        );
+      }
+      if (
+        operation === "add" &&
+        retained.length + additions.length > MAX_MANUAL_RUN_SCENARIOS
+      ) {
+        throw new ManualTestRunValidationError(
+          "A run may contain at most 10000 scenarios",
+        );
+      }
+      const removedResultCounts = confirmation
+        ? verifyRemoval(removed, confirmation)
+        : undefined;
       let sources: Array<{
         id: string;
         scenarioKey: string;
@@ -233,13 +296,17 @@ export const manualTestRunMutationModel = {
           expectedResult: string | null;
         }>;
       }> = [];
-      if (additions.length) {
+      const sourceIdsToValidate =
+        operation === "add" ? params.scenarioIds : additions;
+      if (sourceIdsToValidate.length) {
         try {
-          await lockScenarios(tx, params.projectId, additions);
+          await lockScenarios(tx, params.projectId, sourceIdsToValidate);
         } catch (error) {
           if (error instanceof TestScenarioNotFoundError) return null;
           throw error;
         }
+      }
+      if (additions.length) {
         sources = await tx.testScenario.findMany({
           where: { id: { in: additions }, projectId: params.projectId },
           include: {
@@ -257,9 +324,6 @@ export const manualTestRunMutationModel = {
         sources.flatMap((source) => (source.folderId ? [source.folderId] : [])),
       );
 
-      const removed = current.filter(
-        (scenario) => !requestedSourceIds.has(scenario.sourceScenarioId),
-      );
       if (removed.length) {
         await tx.manualTestRunScenario.deleteMany({
           where: {
@@ -270,7 +334,7 @@ export const manualTestRunMutationModel = {
         });
       }
       const retainedOffset = current.length + additions.length + 1;
-      if (retained.length) {
+      if (removed.length && retained.length) {
         await tx.manualTestRunScenario.updateMany({
           where: { id: { in: retained.map(({ id }) => id) } },
           data: { position: { increment: retainedOffset } },
@@ -342,15 +406,16 @@ export const manualTestRunMutationModel = {
           await tx.manualTestRunScenarioStep.createMany({ data: steps });
       }
 
-      const properties =
-        params.environmentProperties as unknown as Prisma.InputJsonValue;
-      const propertyValue = (name: string): string | null =>
-        params.environmentProperties.find((property) => property.name === name)
-          ?.value ?? null;
-      await tx.manualTestRun.update({
-        where: { id: params.runId },
-        data: {
-          title: params.title,
+      let metadata: Prisma.ManualTestRunUpdateInput = {};
+      if (details) {
+        const properties =
+          details.environmentProperties as unknown as Prisma.InputJsonValue;
+        const propertyValue = (name: string): string | null =>
+          details.environmentProperties.find(
+            (property) => property.name === name,
+          )?.value ?? null;
+        metadata = {
+          title: details.title,
           environmentProperties: properties,
           browser: propertyValue("browser"),
           operatingSystem: propertyValue("operatingSystem"),
@@ -358,14 +423,18 @@ export const manualTestRunMutationModel = {
           apiEnvironment: propertyValue("apiEnvironment"),
           build: propertyValue("build"),
           deployment: propertyValue("deployment"),
-          updatedAt: new Date(),
-        },
+        };
+      }
+      await tx.manualTestRun.update({
+        where: { id: params.runId },
+        data: { ...metadata, updatedAt: new Date() },
       });
-      return await manualTestRunCreationModel.findByIdInTransaction(
+      const run = await manualTestRunCreationModel.findByIdInTransaction(
         tx,
         params.projectId,
         params.runId,
       );
+      return run && removedResultCounts ? { ...run, removedResultCounts } : run;
     });
   },
 
@@ -471,19 +540,30 @@ export const manualTestRunMutationModel = {
         !(await lockActiveUser(tx, params.assigneeId))
       )
         return null;
-      const targets = await tx.manualTestRunScenario.findMany({
-        where: {
-          projectId: params.projectId,
-          manualTestRunId: params.runId,
-          id: { in: params.scenarioIds },
-        },
-        select: { id: true, result: true },
-      });
-      if (targets.length !== params.scenarioIds.length) return null;
+      const { filters, scenarioIds } = params;
+      const targets = filters
+        ? await manualTestRunScenarioModel.findUpdateTargets(
+            tx,
+            params,
+            filters,
+          )
+        : await tx.manualTestRunScenario.findMany({
+            where: {
+              projectId: params.projectId,
+              manualTestRunId: params.runId,
+              id: { in: scenarioIds ?? [] },
+            },
+            select: { id: true, result: true },
+          });
+      if (scenarioIds && targets.length !== scenarioIds.length) return null;
+      if (!targets.length)
+        throw new ManualTestRunValidationError(
+          "No run scenarios match the selection",
+        );
       if (params.assigneeId !== undefined) {
         await tx.manualTestRunScenario.updateMany({
           where: {
-            id: { in: params.scenarioIds },
+            id: { in: targets.map(({ id }) => id) },
             projectId: params.projectId,
             manualTestRunId: params.runId,
           },

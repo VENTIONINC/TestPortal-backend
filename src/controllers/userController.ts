@@ -1,6 +1,7 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
+import { mcpTokenExpiry } from "@/lib/mcp-token";
 import { Request, Response } from "express";
 import { authProviderService } from "@/services/authProviderService";
 import type { AuthenticatedRequest } from "@/middleware/authMiddleware";
@@ -63,7 +64,10 @@ export const userController = {
 
       const user = await userService.getUserById(userId);
       const safeUser = toSafeUser(user);
-      res.status(200).json(safeUser);
+      res.status(200).json({
+        ...safeUser,
+        mcpTokenExpiresAt: mcpTokenExpiry(safeUser.mcpToken),
+      });
     } catch (error) {
       handleUserError(res, error, 404);
     }
@@ -162,6 +166,7 @@ export const userController = {
 
       res.status(200).json({
         mcpToken,
+        expiresAt: mcpTokenExpiry(mcpToken),
         message: "MCP token generated successfully",
       });
     } catch (error) {

@@ -79,6 +79,51 @@ describePostgres("scenario project allocator", () => {
       ).scenarioKey,
     ).toBe("TMS-6");
   });
+  it("uses the prefix in effect at each serialized allocation", async () => {
+    const create = (title: string) =>
+      testScenarioService.createScenario({ projectId, createdById, title });
+    const previous = await dbClient.project.findUniqueOrThrow({
+      where: { id: projectId },
+    });
+    const [early, edit, late] = await Promise.all([
+      Promise.all([create("First"), create("Second")]),
+      dbClient.project.update({
+        where: { id: projectId },
+        data: { scenarioKeyPrefix: "QAT" },
+        select: { lastScenarioNumber: true },
+      }),
+      Promise.all([create("Third"), create("Fourth")]),
+    ]);
+    // The edit holds the same project row lock as each allocation. Its returned
+    // counter records exactly where the prefix changed in the committed sequence.
+    const expectedKeys = Array.from({ length: 4 }, (_, index) => {
+      const number = previous.lastScenarioNumber + index + 1;
+      return `${number <= edit.lastScenarioNumber ? "TMS" : "QAT"}-${number}`;
+    });
+    expect(
+      [...early, ...late].map(({ scenarioKey }) => scenarioKey).sort(),
+    ).toEqual(expectedKeys.sort());
+    const next = await create("After edit");
+    expect(next.scenarioKey).toBe(`QAT-${previous.lastScenarioNumber + 5}`);
+    const other = await dbClient.project.update({
+      where: { id: otherProjectId },
+      data: { scenarioKeyPrefix: "QAT" },
+    });
+    await testScenarioService.deleteScenario(next.id, projectId);
+    await dbClient.project.update({
+      where: { id: projectId },
+      data: { scenarioKeyPrefix: "TMS" },
+    });
+    expect((await create("Restored prefix")).scenarioKey).toBe(
+      `TMS-${previous.lastScenarioNumber + 6}`,
+    );
+    const independent = await testScenarioService.createScenario({
+      projectId: otherProjectId,
+      createdById,
+      title: "Independent project",
+    });
+    expect(independent.scenarioKey).toBe(`QAT-${other.lastScenarioNumber + 1}`);
+  });
   it("rolls allocation back with the transaction", async () => {
     const before = await dbClient.project.findUniqueOrThrow({
       where: { id: projectId },

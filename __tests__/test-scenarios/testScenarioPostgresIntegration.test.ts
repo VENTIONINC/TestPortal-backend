@@ -757,6 +757,7 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       "priority",
       "projectId",
       "scenarioKey",
+      "tags",
       "title",
       "updatedAt",
     ]);
@@ -974,12 +975,24 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       search: "checkout",
       createdByIds: `${userId},${otherUserId}`,
       priority: "high,medium",
-      sort: "title_asc",
       limit: 1,
     };
 
-    for (const [index, expected] of [first, second].entries()) {
-      const args = { ...filters, page: index + 1 };
+    await dbClient.testScenario.update({
+      where: { id: first.id },
+      data: { updatedAt: new Date("2026-12-07T14:35:08Z") },
+    });
+    await dbClient.testScenario.update({
+      where: { id: second.id },
+      data: { updatedAt: new Date("2026-12-07T14:35:52Z") },
+    });
+    for (const { order, pageNumber, expected } of [
+      { order: { sort: "title_asc" }, pageNumber: 1, expected: first },
+      { order: { sort: "title_asc" }, pageNumber: 2, expected: second },
+      { order: { sortField: "updatedAt" }, pageNumber: 1, expected: second },
+      { order: { sortField: "updatedAt" }, pageNumber: 2, expected: first },
+    ]) {
+      const args = { ...filters, ...order, page: pageNumber };
       const result = await executeAction(catalog, {
         actionId,
         arguments: args,
@@ -1078,6 +1091,70 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     expect(defaultOrder.scenarios.map(({ id }) => id)).toEqual([zeta.id, alpha.id]);
   });
 
+  it.each([
+    {
+      name: "numeric keys",
+      prefixes: ["TMS", "TMS", "TMS", "TMS", "TMS", "TMS", "TMS"],
+      limit: 2,
+      selected: [8, 12, 13, 14],
+      ascending: [["TMS-8", "TMS-12"], ["TMS-13", "TMS-14"]],
+      descending: [["TMS-14", "TMS-13"], ["TMS-12", "TMS-8"]],
+    },
+    {
+      name: "mixed prefixes and numeric keys",
+      prefixes: ["TMM", "EMM", "EMM", "TMM", "TMM", "TMM"],
+      limit: 3,
+      selected: [8, 9, 10, 12, 13],
+      ascending: [["EMM-9", "EMM-10", "TMM-8"], ["TMM-12", "TMM-13"]],
+      descending: [["TMM-13", "TMM-12", "TMM-8"], ["EMM-10", "EMM-9"]],
+    },
+  ])("orders $name across filtered pages", async ({
+    prefixes, selected, limit, ascending, descending,
+  }) => {
+    const project = await dbClient.project.create({
+      data: {
+        name: `Numeric key order ${randomUUID()}`,
+        ownerId: userId,
+        lastScenarioNumber: 7,
+      },
+    });
+
+    try {
+      let currentPrefix = project.scenarioKeyPrefix;
+      for (const [index, prefix] of prefixes.entries()) {
+        if (prefix !== currentPrefix) {
+          await dbClient.project.update({
+            where: { id: project.id },
+            data: { scenarioKeyPrefix: prefix },
+          });
+          currentPrefix = prefix;
+        }
+        const number = index + 8;
+        await createScenarioFor(project.id, userId, {
+          title: selected.includes(number) ? `Selected ${number}` : `Excluded ${number}`,
+        });
+      }
+
+      for (const direction of ["asc", "desc", undefined] as const) {
+        const pages = direction === "asc" ? ascending : descending;
+        for (const [index, keys] of pages.entries()) {
+          const result = await testScenarioService.listScenarios({
+            projectId: project.id,
+            title: "Selected",
+            sortField: "scenarioKey",
+            ...(direction && { sortDirection: direction }),
+            page: index + 1,
+            limit,
+          });
+          expect(result).toMatchObject({ total: selected.length, totalPages: 2 });
+          expect(result.scenarios.map(({ scenarioKey }) => scenarioKey)).toEqual(keys);
+        }
+      }
+    } finally {
+      await dbClient.project.delete({ where: { id: project.id } });
+    }
+  });
+
   it("orders generated keys and nullable details with stable ID ties", async () => {
     const keyed = await createScenario({ title: "Nullable keyed", details: "Present" });
     const noKey = await createScenario({ title: "Nullable without key" });
@@ -1085,9 +1162,9 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     const tiedSecond = await createScenario({ title: "Tie" });
 
     const keyAscending = await testScenarioService.listScenarios({ projectId, title: "Nullable", sortField: "scenarioKey", sortDirection: "asc" });
-    expect(keyAscending.scenarios.map(({ id }) => id)).toEqual([keyed, noKey].sort((a, b) => a.scenarioKey.localeCompare(b.scenarioKey)).map(({ id }) => id));
+    expect(keyAscending.scenarios.map(({ id }) => id)).toEqual([keyed.id, noKey.id]);
     const keyDescending = await testScenarioService.listScenarios({ projectId, title: "Nullable", sortField: "scenarioKey", sortDirection: "desc" });
-    expect(keyDescending.scenarios.map(({ id }) => id)).toEqual([keyed, noKey].sort((a, b) => b.scenarioKey.localeCompare(a.scenarioKey)).map(({ id }) => id));
+    expect(keyDescending.scenarios.map(({ id }) => id)).toEqual([noKey.id, keyed.id]);
     const detailsAscending = await testScenarioService.listScenarios({ projectId, title: "Nullable", sortField: "details", sortDirection: "asc" });
     expect(detailsAscending.scenarios.map(({ id }) => id)).toEqual([keyed.id, noKey.id]);
     const titleTies = await testScenarioService.listScenarios({ projectId, title: "Tie", sortField: "title", sortDirection: "asc" });
@@ -1403,6 +1480,82 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     await expectProjectionConsistency(persisted);
   });
 
+  it.each(["REST", "MCP"] as const)("enforces folder depth through %s", async (transport) => {
+    const app = express();
+    app.use(express.json());
+    app.use("/api", organizationRouter);
+    const token = jwtService.generateAccessToken({
+      userId,
+      email: `test-scenario-postgres-${userId}@example.test`,
+    });
+    const api = request(app);
+    const catalog = createActionCatalog(userId);
+    async function call(
+      operation: "create" | "update" | "list",
+      args: Record<string, unknown> = {},
+      folderId?: string,
+      valid = true,
+    ) {
+      if (transport === "MCP") {
+        const action = operation === "list"
+          ? "testportal-list-test-scenario-folders"
+          : `testportal-${operation}-test-scenario-folder`;
+        const result = await executeAction(catalog, {
+          actionId: action,
+          arguments: { projectId, ...args, ...(folderId ? { folderId } : {}) },
+        });
+        const first = result.content[0];
+        if (first?.type !== "text") throw new Error("Expected MCP text");
+        expect(result.isError === true).toBe(!valid);
+        if (!valid) {
+          expect(first.text).toContain("Folder depth cannot exceed three levels");
+          return;
+        }
+        return JSON.parse(first.text);
+      }
+
+      const path = "/api/v2/test-scenario-folders";
+      const response = operation === "create"
+        ? api.post(path).send({ projectId, ...args })
+        : operation === "update"
+          ? api.patch(`${path}/${folderId}`).query({ projectId }).send(args)
+          : api.get(path).query({ projectId });
+      return (await response
+        .set("Authorization", `Bearer ${token}`)
+        .expect(valid ? (operation === "create" ? 201 : 200) : 400)).body;
+    }
+
+    const root = await call("create", { name: "Root" });
+    const child = await call("create", { name: "Child", parentId: root.id });
+    const third = await call("create", { name: "Third", parentId: child.id });
+    expect(third.parentId).toBe(child.id);
+    await call("create", { name: "Fourth", parentId: third.id }, undefined, false);
+
+    const moving = await call("create", { name: "Moving" });
+    const descendant = await call("create", { name: "Descendant", parentId: moving.id });
+    await call("update", { parentId: child.id }, moving.id, false);
+    expect(await call("update", { parentId: root.id }, moving.id)).toMatchObject({
+      parentId: root.id,
+    });
+
+    const legacy = await dbClient.testScenarioFolder.create({
+      data: { projectId, name: "Legacy fourth", parentId: third.id },
+    });
+    expect(await call("update", {
+      name: "Still readable",
+      parentId: third.id.toUpperCase(),
+    }, legacy.id)).toMatchObject({ name: "Still readable", parentId: third.id });
+    expect(await call("list")).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: root.id, children: expect.arrayContaining([
+        expect.objectContaining({ id: child.id, children: [expect.objectContaining({
+          id: third.id,
+          children: [expect.objectContaining({ id: legacy.id, name: "Still readable" })],
+        })] }),
+        expect.objectContaining({ id: moving.id, children: [expect.objectContaining({ id: descendant.id })] }),
+      ]) }),
+    ]));
+  });
+
   it("executes organization workflows and list filters through the MCP catalog", async () => {
     const catalog = createActionCatalog(otherUserId);
     const call = async (actionId: string, args: Record<string, unknown>) => {
@@ -1418,9 +1571,14 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       };
     };
 
+    const folderDescription = "Checkout scenarios for Payments";
     const root = (
-      await call("create-test-scenario-folder", { name: "MCP root" })
+      await call("create-test-scenario-folder", {
+        name: "MCP root",
+        description: `  ${folderDescription}  `,
+      })
     ).data;
+    expect(root.description).toBe(folderDescription);
     const child = (
       await call("create-test-scenario-folder", {
         name: "Child",
@@ -1428,18 +1586,19 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
       })
     ).data;
 
-    const folderDescription = "Checkout scenarios for Payments";
-    await organization.updateFolder({
-      projectId,
-      folderId: root.id,
-      description: folderDescription,
-    });
     expect((await call("list-test-scenario-folders", {})).data).toMatchObject([
       {
         id: root.id,
         description: folderDescription,
         children: [{ id: child.id, description: null }],
       },
+    ]);
+    expect((await call("update-test-scenario-folder", {
+      folderId: root.id,
+      description: null,
+    })).data).toMatchObject({ description: null });
+    expect((await call("list-test-scenario-folders", {})).data).toMatchObject([
+      { id: root.id, description: null },
     ]);
     expect(
       (
@@ -1854,9 +2013,7 @@ describePostgres("test scenario PostgreSQL aggregate integration", () => {
     expect(tree.find(({ id }) => id === root.id)?.children.map(({ id }) => id)).toEqual([billing.id, child.id]);
     await expect(organization.updateFolder({ projectId, folderId: root.id, parentId: child.id })).rejects.toMatchObject({ status: 400 });
     const level3 = await organization.createFolder({ projectId, name: "Level 3", parentId: child.id });
-    const level4 = await organization.createFolder({ projectId, name: "Level 4", parentId: level3.id });
-    const level5 = await organization.createFolder({ projectId, name: "Level 5", parentId: level4.id });
-    await expect(organization.createFolder({ projectId, name: "Too deep", parentId: level5.id })).rejects.toMatchObject({ status: 400 });
+    await expect(organization.createFolder({ projectId, name: "Level 4", parentId: level3.id })).rejects.toMatchObject({ status: 400 });
     const foreignParent = await organization.createFolder({ projectId: otherProjectId, name: "Foreign parent" });
     await expect(organization.createFolder({ projectId, name: "Cross-project child", parentId: foreignParent.id })).rejects.toMatchObject({ status: 404 });
     const first = await createScenario({ title: "Login" });

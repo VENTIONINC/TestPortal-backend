@@ -1,8 +1,9 @@
 // Copyright 2026 VENSOLUTIONSGROUP LTD
 // SPDX-License-Identifier: Apache-2.0
 
-import type { TestScenarioStep } from "@prisma/client";
+import type { Project, TestScenarioStep } from "@prisma/client";
 import { Prisma } from "@prisma/client";
+import { changeScenarioTags } from "@/models/scenarioTagAssignment";
 import { dbClient } from "@/prisma/client";
 import {
   hashTestScenarioMarkdown,
@@ -22,7 +23,10 @@ import type {
   UpdateTestScenarioParams,
   UpdateTestScenarioStepParams,
 } from "@/types/testScenarios";
-import { TestScenarioConflictError } from "@/types/testScenarios";
+import {
+  TestScenarioNotFoundError,
+  TestScenarioConflictError,
+} from "@/types/testScenarios";
 
 import { withScenarioTransaction } from "@/models/testScenarioTransactions";
 import {
@@ -40,7 +44,12 @@ export type UpdateTestScenarioData = Omit<
 >;
 
 const safeAuthorSelect = { id: true, name: true, email: true } as const;
+const tagAssignments = {
+  select: { tag: { select: { id: true, name: true, description: true } } },
+  orderBy: { tag: { position: "asc" as const } },
+};
 const aggregateInclude = {
+  tagAssignments,
   steps: { orderBy: { position: "asc" as const } },
   createdBy: { select: safeAuthorSelect },
   updatedBy: { select: safeAuthorSelect },
@@ -59,6 +68,7 @@ export type ReorderTestScenarioResult =
   | { kind: "success"; scenario: TestScenarioResponse };
 
 const summarySelect = {
+  tagAssignments,
   id: true,
   projectId: true,
   createdById: true,
@@ -91,6 +101,8 @@ type SummaryListParams = Pick<
   | "sort"
   | "folderId"
   | "includeDescendants"
+  | "timeZone"
+  | "tagIds"
   | "suiteId"
   | "sortField"
   | "sortDirection"
@@ -107,6 +119,7 @@ type ScenarioAuthorCountFilters = Pick<
   | "priority"
   | "folderId"
   | "includeDescendants"
+  | "tagIds"
   | "suiteId"
   | "scenarioKey"
   | "title"
@@ -183,6 +196,11 @@ async function buildSummaryPredicate(
     );
   else if (params.createdById)
     where.push(Prisma.sql`s."createdById" = ${params.createdById}::uuid`);
+  if (params.tagIds) {
+    const ids = params.tagIds.split(",").map((id) => Prisma.sql`${id}::uuid`);
+    where.push(Prisma.sql`EXISTS (SELECT 1 FROM "ScenarioTagAssignment" a
+      WHERE a."scenarioId" = s.id AND a."tagId" IN (${Prisma.join(ids)}))`);
+  }
   if (params.priority)
     where.push(
       Prisma.sql`s."priority" IN (${Prisma.join(params.priority.split(",").map((value) => Prisma.sql`${value}::"TestScenarioPriority"`))})`,
@@ -350,6 +368,7 @@ function toResponse(scenario: ScenarioAggregate): TestScenarioResponse {
     revision: scenario.revision,
     createdBy: scenario.createdBy,
     updatedBy: scenario.updatedBy,
+    tags: scenario.tagAssignments.map(({ tag }) => tag),
     suites: scenario.suiteMemberships.map(({ suite }) => suite),
     steps: scenario.steps.map(({ id, position, action, expectedResult }) => ({
       id,
@@ -478,14 +497,14 @@ async function compactSteps(
 function contentCreateData(
   data: CreateTestScenarioData,
   contentMd: string,
-  scenarioNumber: number,
+  allocation: Pick<Project, "scenarioKeyPrefix" | "lastScenarioNumber">,
 ): Prisma.TestScenarioUncheckedCreateInput {
   return {
     projectId: data.projectId,
     folderId: data.folderId ?? null,
     title: data.title,
-    scenarioKey: `TMS-${scenarioNumber}`,
-    scenarioNumber,
+    scenarioKey: `${allocation.scenarioKeyPrefix}-${allocation.lastScenarioNumber}`,
+    scenarioNumber: allocation.lastScenarioNumber,
     updatedById: data.createdById,
     details: data.details ?? null,
     preconditions: data.preconditions ?? null,
@@ -500,6 +519,37 @@ function contentCreateData(
 }
 
 export const testScenarioModel = {
+  async clone(
+    projectId: string,
+    sourceId: string,
+    createdById: string,
+  ): Promise<TestScenarioResponse | null> {
+    return await withScenarioTransaction(async (tx) => {
+      const source = await findAggregate(tx, sourceId, projectId);
+      if (!source) return null;
+      return await testScenarioModel.create(
+        {
+          projectId,
+          createdById,
+          title: source.title,
+          folderId: source.folderId,
+          details: source.details ?? undefined,
+          preconditions: source.preconditions ?? undefined,
+          testData: source.testData ?? undefined,
+          priority: source.priority,
+          relatedIssueUrl: source.relatedIssueUrl,
+          steps: source.steps.map(({ action, expectedResult }) => ({
+            action,
+            expectedResult: expectedResult ?? undefined,
+          })),
+          tagIds: source.tagAssignments.map(({ tag }) => tag.id),
+          suiteIds: source.suiteMemberships.map(({ suiteId }) => suiteId),
+        },
+        tx,
+      );
+    });
+  },
+
   async create(
     data: CreateTestScenarioData,
     tx?: Prisma.TransactionClient,
@@ -518,7 +568,7 @@ export const testScenarioModel = {
       const allocation = await client.project.update({
         where: { id: data.projectId },
         data: { lastScenarioNumber: { increment: 1 } },
-        select: { lastScenarioNumber: true },
+        select: { lastScenarioNumber: true, scenarioKeyPrefix: true },
       });
       await validateScenarioFolder(client, data.projectId, data.folderId);
       const steps = data.steps ?? [];
@@ -535,7 +585,7 @@ export const testScenarioModel = {
         relatedIssueUrl: data.relatedIssueUrl ?? null,
       });
       const scenario = await client.testScenario.create({
-        data: contentCreateData(data, contentMd, allocation.lastScenarioNumber),
+        data: contentCreateData(data, contentMd, allocation),
       });
 
       if (steps.length > 0) {
@@ -549,6 +599,27 @@ export const testScenarioModel = {
         });
       }
 
+      if (data.tagIds?.length) {
+        const tagIds = [...new Set(data.tagIds)];
+        const count = await client.scenarioTag.count({
+          where: { projectId: data.projectId, id: { in: tagIds } },
+        });
+        if (count !== tagIds.length)
+          throw new TestScenarioNotFoundError("Tag not found in project");
+        await client.scenarioTagAssignment.createMany({
+          data: tagIds.map((tagId) => ({
+            tagId,
+            projectId: data.projectId,
+            scenarioId: scenario.id,
+          })),
+        });
+      }
+      if (data.tags !== undefined) {
+        await changeScenarioTags(client, data.projectId, scenario.id, {
+          tags: data.tags,
+          operation: "set",
+        });
+      }
       if (data.suiteIds !== undefined || data.newSuites !== undefined) {
         await replaceScenarioSuites(
           client,
@@ -580,18 +651,24 @@ export const testScenarioModel = {
     tx?: Prisma.TransactionClient,
   ): Promise<TestScenarioSummary[]> {
     const client = tx ?? dbClient;
-    return await client.testScenario.findMany({
+    const rows = await client.testScenario.findMany({
       where: summaryWhere({ projectId, page, limit }),
       select: summarySelect,
       skip: (page - 1) * limit,
       take: limit,
       orderBy: summaryOrderBy(),
     });
+    return rows.map(({ tagAssignments, ...row }) => ({
+      ...row,
+      tags: tagAssignments.map(({ tag }) => tag),
+    }));
   },
 
-  async listSummaries(
-    params: SummaryListParams,
-  ): Promise<{ scenarios: TestScenarioSummary[]; total: number }> {
+  async listSummaries(params: SummaryListParams): Promise<{
+    scenarios: TestScenarioSummary[];
+    total: number;
+    tagCounts: Record<string, number>;
+  }> {
     const page = params.page ?? 1;
     const limit = params.limit ?? 30;
     const sortField = params.sortField;
@@ -599,7 +676,7 @@ export const testScenarioModel = {
       params.sortDirection ?? (params.sort === "title_asc" ? "asc" : "desc");
     const sortColumn =
       sortField === "scenarioKey"
-        ? Prisma.sql`s."scenarioKey"`
+        ? Prisma.sql`ROW(split_part(s."scenarioKey", '-', 1) COLLATE "C", s."scenarioNumber")`
         : sortField === "title"
           ? Prisma.sql`s."title"`
           : sortField === "details"
@@ -616,11 +693,15 @@ export const testScenarioModel = {
                     ? Prisma.sql`s."createdAt"`
                     : Prisma.sql`s."title"`;
     const sqlDirection = Prisma.raw(direction.toUpperCase());
+    const tieBreaker =
+      sortField === "updatedAt"
+        ? Prisma.sql`s."scenarioNumber"`
+        : Prisma.sql`s."id"`;
     const orderBy =
       params.suiteId && !sortField && !params.sort
         ? Prisma.sql`ORDER BY (SELECT sm."position" FROM "TestSuiteMember" sm WHERE sm."suiteId" = ${params.suiteId}::uuid AND sm."testScenarioId" = s."id") ASC, s."id" ASC`
         : sortField
-          ? Prisma.sql`ORDER BY ${sortColumn} ${sqlDirection}, s."id" ASC`
+          ? Prisma.sql`ORDER BY ${sortColumn} ${sqlDirection}, ${tieBreaker} ASC`
           : params.sort === "title_asc"
             ? Prisma.sql`ORDER BY s."title" ASC, s."id" ASC`
             : params.sort === "recently_updated"
@@ -646,10 +727,11 @@ export const testScenarioModel = {
             })
           : [];
         const byId = new Map(
-          rows.map(({ folder, ...row }) => [
+          rows.map(({ folder, tagAssignments, ...row }) => [
             row.id,
             {
               ...row,
+              tags: tagAssignments.map(({ tag }) => tag),
               folderName: folder?.name ?? null,
               matchedSuiteId: params.suiteId ?? null,
             },
@@ -662,23 +744,46 @@ export const testScenarioModel = {
         }
         const total = Number(totalRows[0]?.total ?? 0n);
 
-        return { scenarios, total };
+        const scope = params.tagIds
+          ? await buildSummaryPredicate(transaction, {
+              ...params,
+              tagIds: undefined,
+            })
+          : predicate;
+        const counts = await transaction.$queryRaw<
+          Array<{ tagId: string; count: bigint }>
+        >(Prisma.sql`
+          ${scope.folderCte} SELECT a."tagId", COUNT(*) AS count ${scope.from}
+          JOIN "ScenarioTagAssignment" a ON a."scenarioId"=s.id WHERE ${scope.where} GROUP BY a."tagId"
+        `);
+        return {
+          scenarios,
+          total,
+          tagCounts: Object.fromEntries(
+            counts.map((row) => [row.tagId, Number(row.count)]),
+          ),
+        };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
   },
 
-  async resolveSelection(params: SummaryListParams): Promise<string[]> {
-    return await dbClient.$transaction(
-      async (transaction) => {
-        const predicate = await buildSummaryPredicate(transaction, params);
-        const rows = await transaction.$queryRaw<Array<{ id: string }>>(
-          Prisma.sql`${predicate.folderCte} SELECT s."id" ${predicate.from} WHERE ${predicate.where} ORDER BY s."id" ASC`,
-        );
-        return [...new Set(rows.map(({ id }) => id))];
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
-    );
+  async resolveSelection(
+    params: SummaryListParams,
+    tx?: Prisma.TransactionClient,
+  ): Promise<string[]> {
+    const resolve = async (transaction: Prisma.TransactionClient) => {
+      const predicate = await buildSummaryPredicate(transaction, params);
+      const rows = await transaction.$queryRaw<Array<{ id: string }>>(
+        Prisma.sql`${predicate.folderCte} SELECT s."id" ${predicate.from} WHERE ${predicate.where} ORDER BY s."id" ASC`,
+      );
+      return [...new Set(rows.map(({ id }) => id))];
+    };
+    return tx
+      ? await resolve(tx)
+      : await dbClient.$transaction(resolve, {
+          isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+        });
   },
 
   async listScenarioAuthors(
@@ -766,9 +871,10 @@ export const testScenarioModel = {
   async folderBelongsToProject(
     folderId: string,
     projectId: string,
+    tx?: Prisma.TransactionClient,
   ): Promise<boolean> {
     return (
-      (await dbClient.testScenarioFolder.findFirst({
+      (await (tx ?? dbClient).testScenarioFolder.findFirst({
         where: { id: folderId, projectId },
         select: { id: true },
       })) !== null
@@ -778,9 +884,10 @@ export const testScenarioModel = {
   async suiteBelongsToProject(
     suiteId: string,
     projectId: string,
+    tx?: Prisma.TransactionClient,
   ): Promise<boolean> {
     return (
-      (await dbClient.testSuite.findFirst({
+      (await (tx ?? dbClient).testSuite.findFirst({
         where: { id: suiteId, projectId },
         select: { id: true },
       })) !== null
@@ -830,6 +937,9 @@ export const testScenarioModel = {
         )
           throw new TestScenarioConflictError();
         await validateScenarioFolder(client, projectId, data.folderId);
+        if (data.tagChange) {
+          await changeScenarioTags(client, projectId, id, data.tagChange);
+        }
         const stepsChanged =
           data.steps !== undefined &&
           (data.steps.length !== scenario.steps.length ||

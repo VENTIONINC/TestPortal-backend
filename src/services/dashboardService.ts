@@ -15,6 +15,11 @@ import getLogger from "@/lib/logger";
 
 const logger = getLogger("dashboard-service");
 
+type DashboardClient = Pick<
+  typeof dbClient,
+  "execution" | "result" | "dailyExecutionMetric"
+>;
+
 type AggregationResult = {
   total: number;
   passed: number;
@@ -87,7 +92,7 @@ export const dashboardService = {
   async updateStats(
     executionId: string,
     projectId: string,
-    client: Prisma.TransactionClient,
+    client: DashboardClient,
   ): Promise<void> {
     logger.info(`Updating dashboard stats for execution ${executionId}`);
 
@@ -141,7 +146,7 @@ export const dashboardService = {
     date: Date,
     environment: string,
     type: string,
-    client: Prisma.TransactionClient,
+    client: DashboardClient,
   ): Promise<void> {
     const dateStr = date.toISOString().split("T")[0] ?? "";
     const startDate = new Date(dateStr);

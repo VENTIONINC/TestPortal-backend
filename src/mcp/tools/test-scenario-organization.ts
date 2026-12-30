@@ -29,13 +29,13 @@ export const createOrganizationTools = (updatedById?: string) => [
   ),
   action(
     "create-test-scenario-folder",
-    "Create a root or child folder; names are 1–200 characters and position is nonnegative.",
+    "Create a folder within three levels (root is level one). Names are 1–200 characters, position is nonnegative, and an optional description is trimmed or stored as null.",
     schemas.createFolderSchema,
     handler.createFolder,
   ),
   action(
     "update-test-scenario-folder",
-    "Rename, move or reorder a folder; provide at least one editable field. Null parentId moves to root.",
+    "Rename, describe, move or reorder a folder. Null description clears it. Null parentId moves to root, and the moved subtree must fit within three levels.",
     schemas.updateFolderSchema,
     handler.updateFolder,
   ),
@@ -51,7 +51,7 @@ export const createOrganizationTools = (updatedById?: string) => [
   ),
   action(
     "move-test-scenarios-to-folder",
-    "Atomically move 1–100 distinct scenarios to an existing folder UUID or null for Unfiled. Read scenario detail to verify the saved folder, revision, and authenticated updater.",
+    "Atomically move scenarios to an existing folder UUID or null for Unfiled. Supply 1–100 distinct scenarioIds or catalog filters across all pages.",
     schemas.moveScenariosSchema,
     (input: z.infer<typeof schemas.moveScenariosSchema>) =>
       handler.moveScenarios({
@@ -92,7 +92,7 @@ export const createOrganizationTools = (updatedById?: string) => [
   ),
   action(
     "add-test-suite-members",
-    "Atomically add 1–100 distinct project scenario IDs; existing members are unchanged.",
+    "Atomically add scenarios to a suite using 1–100 distinct scenarioIds or catalog filters across all pages. Existing members are unchanged.",
     schemas.mutateMembersSchema,
     (input: z.infer<typeof schemas.mutateMembersSchema>) =>
       handler.addMembers({
@@ -102,7 +102,7 @@ export const createOrganizationTools = (updatedById?: string) => [
   ),
   action(
     "remove-test-suite-members",
-    "Atomically remove 1–100 distinct project scenario IDs; non-members are unchanged.",
+    "Atomically remove scenarios from a suite using 1–100 distinct scenarioIds or catalog filters across all pages. Non-members are unchanged.",
     schemas.mutateMembersSchema,
     (input: z.infer<typeof schemas.mutateMembersSchema>) =>
       handler.removeMembers({

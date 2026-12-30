@@ -272,7 +272,7 @@ returned using the standard MCP error response with `isError: true`.
 - **Parameters:** Required `projectId` and nonblank `title`; optional `folderId`, `details`, `preconditions`, `testData`, and initial `steps` (`action`, optional `expectedResult`).
 - **Metadata:** `priority` accepts `low`, `medium`, or `high`; null is rejected. `relatedIssueUrl` accepts an absolute HTTP(S) URL (trimmed) or null. Omitted priority defaults to medium; omitted related issue URL defaults to null.
 - **Authentication:** The creator is bound to the authenticated MCP session owner. Caller-supplied `createdById` is rejected, and resumed sessions validate that the authenticated token still belongs to the session owner.
-- **Response:** Complete persisted scenario with the generated project-local `TMS-N` key, generated Markdown, and ordered steps. Omit `scenarioKey` from create and update inputs. Uses the same creation service and project/folder checks as REST.
+- **Response:** Complete persisted scenario with the key issued from the saved project prefix and the next project number (for example, `TMS-41` followed by `QA-42` after a prefix change), generated Markdown, and ordered steps. Omit `scenarioKey` from create and update inputs. Uses the same creation service and project/folder checks as REST.
 
 #### `testportal-list-test-scenarios`
 
@@ -314,7 +314,7 @@ Scenario detail includes the revision, safe creator and updater metadata (`id`, 
   - `scenarioId` (required): Test Scenario UUID
   - `projectId` (required): Owning project UUID
   - `title`, `details`, `preconditions`, or `testData` (optional): Structured field updates; text is trimmed and `null` clears nullable fields
-  - `scenarioKey` is immutable, generated as `TMS-N` per project and rejected as input.
+  - `scenarioKey` is immutable and rejected as input. The prefix defaults to `TMS`. Each creation uses the saved prefix and continues the project sequence.
 - `priority` (optional): `low`, `medium`, or `high`; omitted values are preserved and null is rejected.
 - `relatedIssueUrl` (optional): Trimmed absolute HTTP(S) URL or null, with the same preserve/clear semantics.
 - **Response:** The complete persisted Test Scenario, including structured fields, ordered steps, exact generated `contentMd`, hash, and format version. At least one editable field is required; omitted fields are preserved. `contentMd`, projection metadata, and steps are rejected as inputs. Creation identity and project ownership cannot be changed.
@@ -366,6 +366,16 @@ After a move or membership change, read scenario detail to verify the saved fold
 - **Response:** Complete updated scenario with positions matching the requested order; IDs and text are preserved.
 - **Behavior:** One call atomically validates current membership and applies the order. Duplicates, foreign IDs, omissions, and stale membership are rejected without mutation. After a stale-order error, call `testportal-get-test-scenario` and resubmit the complete order from the returned current steps.
 
+#### Scenario tags, suites and folders
+
+Use `testportal-list-project-scenario-tags` to see tag IDs, names, descriptions and use counts. Create and rename tags with `testportal-create-project-scenario-tag` and `testportal-update-project-scenario-tag`. Use `testportal-preview-project-scenario-tag-deletion` to obtain the affected count and revision, then send that revision, the same tag IDs and a client-generated operation UUID to `testportal-delete-project-scenario-tags`. The same actor can undo it with `testportal-undo-project-scenario-tag-deletion` and that operation UUID.
+
+Create and update scenario actions accept `tags` as a replacement assignment. Each selector contains `tagId` or `name`. An empty array clears tags. For set, add or remove by scenario, use `testportal-change-test-scenario-tags`. The bulk state, add and remove actions are `testportal-list-test-scenario-tag-states`, `testportal-bulk-add-test-scenario-tag` and `testportal-bulk-remove-test-scenario-tag`. Bulk removal requires every selected scenario to have the tag.
+
+Catalog and suite table reads return current tag summaries and contextual `tagCounts`. Use `testportal-list-test-suite-scenarios` with `suiteId` to read a suite's table. Catalog `tagIds` is comma-separated. Use `testportal-clone-test-scenario` to create an independent scenario with copied folder, suite and tag assignments.
+
+Folder create and update accept a nullable `description`. New folders and moved subtrees must fit within three levels. Folder moves and suite membership add and remove accept at most 100 explicit scenario IDs or catalog `filters` matching across pages.
+
 ### Manual Test Runs
 
 These actions save observed results and evidence on run snapshots. Use the run's scenario and step UUIDs for writes. Execution of the application under test happens on the client.
@@ -376,14 +386,27 @@ Authenticated MCP POST requests accept JSON bodies up to 2 MiB. The limit applie
 | --- | --- | --- |
 | `testportal-start-manual-test-run` | `projectId` and either `scenarioIds` or `suiteId` | Create a run with saved scenario snapshots. Accepts a title, environment properties, and environment fields. The authenticated session user starts the run. |
 | `testportal-get-manual-test-run` | `projectId`, `runId` | Read run status, environment, scenario results, step evidence, and safe user metadata. |
-| `testportal-update-manual-test-run` | `projectId`, `runId`, `title`, `scenarioIds`, `environmentProperties` | Replace the editable details with the desired full sets. Read current detail first. |
+| `testportal-list-manual-test-run-scenarios` | `projectId`, `runId` | Read paged scenario snapshots, live tags, contextual tag counts and whole-run progress. |
+| `testportal-update-manual-test-run` | `projectId`, `runId`, `title`, `scenarioIds`, `environmentProperties` | Replace the editable details with the full desired sets. Use `confirmResultRemoval: true` to confirm removal of recorded results. |
+| `testportal-add-manual-test-run-scenarios` | `projectId`, `runId`, `sourceScenarioIds` | Append new untested snapshots in the supplied order. |
+| `testportal-remove-manual-test-run-scenarios` | `projectId`, `runId`, `scenarioIds` (snapshot IDs) | Remove selected snapshots, keeping at least one. Use `confirmResultRemoval: true` to confirm removal of recorded results. |
 | `testportal-update-manual-test-run-step` | `projectId`, `runId`, snapshot `scenarioId`, snapshot `stepId`, at least one evidence field | Record `comment`, `failedFlag`, `failedComment`, `blockedFlag`, or `blockedComment`. |
 | `testportal-update-manual-test-run-scenario-result` | `projectId`, `runId`, snapshot `scenarioId`, `result` | Record `untested`, `passed`, `failed`, `blocked`, or `skipped`. The authenticated session user is attributed in result history. |
+| `testportal-update-manual-test-run-scenario-evidence` | `projectId`, `runId`, snapshot `scenarioId` and at least one evidence field | Set or clear `executionComment` and `defectReference` on an active run. |
+| `testportal-reopen-manual-test-run` | `projectId`, `runId` | Reopen a completed run and preserve snapshot order, results, evidence and assignees. |
+| `testportal-delete-manual-test-run` | `projectId`, `runId` | Delete the run and execution history, preserving catalog scenarios and suites. |
 | `testportal-complete-manual-test-run` | `projectId`, `runId` | Complete the run as the authenticated session user. Untested scenarios become skipped. Set `requireAllMarked: true` to reject completion while untested scenarios remain. |
 | `testportal-list-manual-test-runs` | `projectId` | Search and filter project history by `show`, `period`, and `timeZone`. Custom periods require `dateFrom` and `dateTo` in YYYY-MM-DD format. |
 | `testportal-list-test-scenario-manual-runs` | `projectId`, source `scenarioId` | Apply the same history filters to runs with snapshots of the specified source scenario. |
 | `testportal-list-active-users` | Empty object `{}` | List active assignee candidates with ID, name, and email. |
 | `testportal-reassign-manual-test-run-executor` | `projectId`, `runId`, snapshot `scenarioId`, `assigneeId` | Change the scenario's assignee using an active user ID or null to clear. The run's starter stays intact. |
+| `testportal-reorder-manual-test-run-scenarios` | `projectId`, `runId`, `scenarioIds` | Reorder an active run using all snapshot IDs exactly once. |
+| `testportal-bulk-update-manual-test-run-scenario-results` | `projectId`, `runId`, `result`, and one selection | Change results with session actor attribution. |
+| `testportal-bulk-update-manual-test-run-scenario-assignees` | `projectId`, `runId`, `assigneeId`, and one selection | Assign an active user UUID or clear with null. |
+
+Bulk run writes accept either explicit snapshot `scenarioIds` or `filters` using `search`, `results`, `folderPaths`, `assigneeIds` and `tagIds`. Filters select rows across all pages. Full updates and removals return `removedResultCounts` by status. A request missing confirmation fails atomically if it would discard recorded results. Review the counts from the error before explicitly confirming.
+
+When confirmation is required, the MCP error includes `structuredContent.code` set to `MANUAL_TEST_RUN_REMOVAL_CONFIRMATION_REQUIRED` and `structuredContent.removedResultCounts` with the current result counts.
 
 History returns `{runs,total,page,limit,totalPages}`. Page and limit are numbers and default to 1 and 30. The default filters are `show: "in_progress"`, `period: "recent"`, and `timeZone: "UTC"`. Use `show: "all"` and `period: "any_time"` for unrestricted history within the project.
 

@@ -34,6 +34,7 @@ export const createSuccessResponse = (
 export const createErrorResponse = (
   operation: string,
   error: Error | string,
+  structuredContent?: MCPToolResponse["structuredContent"],
 ): MCPToolResponse => {
   const errorMessage = error instanceof Error ? error.message : error;
 
@@ -45,6 +46,7 @@ export const createErrorResponse = (
       },
     ],
     isError: true,
+    ...(structuredContent === undefined ? {} : { structuredContent }),
   };
 };
 
